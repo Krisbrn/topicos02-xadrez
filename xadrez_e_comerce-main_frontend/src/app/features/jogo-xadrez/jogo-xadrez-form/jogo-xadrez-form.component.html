@@ -1,0 +1,133 @@
+<div class="page-container">
+  <mat-card class="form-card">
+    <mat-card-header class="card-header">
+      <div class="header-title">
+        <mat-card-title>
+          {{ isEditMode ? 'Editar Jogo de Xadrez' : 'Novo Jogo de Xadrez' }}
+        </mat-card-title>
+        <mat-card-subtitle>
+          {{ isEditMode ? 'Atualize as informações do jogo selecionado' : 'Preencha os campos para adicionar um novo jogo ao catálogo' }}
+        </mat-card-subtitle>
+      </div>
+    </mat-card-header>
+
+    @if (isLoading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <mat-card-content class="card-content">
+      <form [formGroup]="form" (ngSubmit)="salvar()" class="form-layout">
+
+        <!-- Linha 1: Nome -->
+        <div class="form-row full-width">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nome do Jogo</mat-label>
+            <input matInput formControlName="nome" placeholder="Ex: Conjunto Xadrez Torneio Luxo">
+            <mat-icon matPrefix>sports_esports</mat-icon>
+            @if (form.get('nome')?.hasError('required') && form.get('nome')?.touched) {
+              <mat-error>O nome é obrigatório.</mat-error>
+            }
+            @if (form.get('nome')?.hasError('maxlength')) {
+              <mat-error>O nome não pode exceder 100 caracteres.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Linha 2: Preço de Venda e Custo de Produção -->
+        <div class="form-grid-2">
+          <mat-form-field appearance="outline">
+            <mat-label>Preço de Venda (R$)</mat-label>
+            <input matInput type="number" step="0.01" formControlName="preco" placeholder="0.00">
+            <mat-icon matPrefix>attach_money</mat-icon>
+            @if (form.get('preco')?.hasError('required') && form.get('preco')?.touched) {
+              <mat-error>O preço é obrigatório.</mat-error>
+            }
+            @if (form.get('preco')?.hasError('min')) {
+              <mat-error>O preço deve ser maior que zero.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Custo de Produção (R$)</mat-label>
+            <input matInput type="number" step="0.01" formControlName="custoProducao" placeholder="0.00">
+            <mat-icon matPrefix>payments</mat-icon>
+            @if (form.get('custoProducao')?.hasError('required') && form.get('custoProducao')?.touched) {
+              <mat-error>O custo de produção é obrigatório.</mat-error>
+            }
+            @if (form.get('custoProducao')?.hasError('min')) {
+              <mat-error>O custo deve ser maior que zero.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Linha 3: Estoque Disponível -->
+        <div class="form-grid-2">
+          <mat-form-field appearance="outline">
+            <mat-label>Estoque Disponível (unidades)</mat-label>
+            <input matInput type="number" formControlName="estoqueDisponivel" placeholder="0">
+            <mat-icon matPrefix>inventory_2</mat-icon>
+            @if (form.get('estoqueDisponivel')?.hasError('required') && form.get('estoqueDisponivel')?.touched) {
+              <mat-error>O estoque disponível é obrigatório.</mat-error>
+            }
+            @if (form.get('estoqueDisponivel')?.hasError('min')) {
+              <mat-error>O estoque não pode ser negativo.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>ID do Kit de Peças</mat-label>
+            <input matInput type="number" formControlName="kitPecaId" placeholder="1">
+            <mat-icon matPrefix>extension</mat-icon>
+            @if (form.get('kitPecaId')?.hasError('required') && form.get('kitPecaId')?.touched) {
+              <mat-error>O kit de peças é obrigatório.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="form-grid-2">
+          <mat-form-field appearance="outline">
+            <mat-label>ID do Tabuleiro</mat-label>
+            <input matInput type="number" formControlName="tabuleiroId" placeholder="1">
+            <mat-icon matPrefix>grid_on</mat-icon>
+            @if (form.get('tabuleiroId')?.hasError('required') && form.get('tabuleiroId')?.touched) {
+              <mat-error>O tabuleiro é obrigatório.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>ID do Relógio (Opcional)</mat-label>
+            <input matInput type="number" formControlName="relogioId" placeholder="Opcional">
+            <mat-icon matPrefix>schedule</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <!-- Linha 4: Descrição -->
+        <div class="form-row full-width">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Descrição detalhada</mat-label>
+            <textarea matInput formControlName="descricao" rows="4" placeholder="Descreva os materiais, acabamento, dimensões..."></textarea>
+            <mat-icon matPrefix>description</mat-icon>
+            @if (form.get('descricao')?.hasError('required') && form.get('descricao')?.touched) {
+              <mat-error>A descrição é obrigatória.</mat-error>
+            }
+            @if (form.get('descricao')?.hasError('maxlength')) {
+              <mat-error>A descrição não pode exceder 255 caracteres.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Ações do Formulário -->
+        <div class="form-actions">
+          <button mat-button type="button" (click)="cancelar()" [disabled]="isSubmitting">
+            Cancelar
+          </button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || isSubmitting">
+            <mat-icon>save</mat-icon>
+            {{ isEditMode ? 'Salvar Alterações' : 'Cadastrar Jogo' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
+

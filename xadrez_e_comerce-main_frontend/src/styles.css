@@ -1,0 +1,33 @@
+/* Global styles */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Material Form field enhancements */
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+/* Material Snack Bar customization */
+.mat-mdc-snack-bar-container .mdc-snackbar__surface {
+  border-radius: 8px !important;
+}
+
+/* Material Icons rendering guarantee */
+.material-icons, mat-icon {
+  font-family: 'Material Icons', 'Material Icons Outlined', 'Material Symbols Outlined' !important;
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  display: inline-block;
+  vertical-align: middle;
+}
+

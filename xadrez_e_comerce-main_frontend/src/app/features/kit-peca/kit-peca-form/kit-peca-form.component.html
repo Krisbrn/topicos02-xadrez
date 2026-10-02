@@ -1,0 +1,145 @@
+<div class="page-container">
+  <mat-card class="form-card">
+    <mat-card-header class="card-header">
+      <div class="header-title">
+        <mat-card-title>
+          {{ isEditMode ? 'Editar Kit de Peças' : 'Novo Kit de Peças' }}
+        </mat-card-title>
+        <mat-card-subtitle>
+          Estrutura correspondente ao KitPecaRequestDTO (Fabricante, Custo e Itens)
+        </mat-card-subtitle>
+      </div>
+    </mat-card-header>
+
+    @if (isLoading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <mat-card-content class="card-content">
+      <form [formGroup]="form" (ngSubmit)="salvar()" class="form-layout">
+
+        <!-- Informações Principais do Kit -->
+        <div class="form-grid-2">
+          <!-- Fabricante -->
+          <mat-form-field appearance="outline">
+            <mat-label>Fabricante</mat-label>
+            @if (fabricantes.length > 0) {
+              <mat-select formControlName="fabricanteId">
+                @for (fab of fabricantes; track fab.id) {
+                  <mat-option [value]="fab.id">
+                    {{ fab.nome }} (#{{ fab.id }})
+                  </mat-option>
+                }
+              </mat-select>
+            } @else {
+              <input matInput type="number" formControlName="fabricanteId" placeholder="ID do Fabricante (ex: 1)">
+            }
+            <mat-icon matPrefix>factory</mat-icon>
+            @if (form.get('fabricanteId')?.hasError('required') && form.get('fabricanteId')?.touched) {
+              <mat-error>O fabricante é obrigatório.</mat-error>
+            }
+            @if (form.get('fabricanteId')?.hasError('min')) {
+              <mat-error>O ID do fabricante deve ser positivo.</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- Custo de Produção -->
+          <mat-form-field appearance="outline">
+            <mat-label>Custo de Produção (R$)</mat-label>
+            <input matInput type="number" step="0.01" formControlName="custoProducao" placeholder="0.00">
+            <mat-icon matPrefix>payments</mat-icon>
+            @if (form.get('custoProducao')?.hasError('required') && form.get('custoProducao')?.touched) {
+              <mat-error>O custo de produção é obrigatório.</mat-error>
+            }
+            @if (form.get('custoProducao')?.hasError('min')) {
+              <mat-error>O custo deve ser maior que zero.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <!-- Seção Dinâmica de Itens / Peças -->
+        <div class="items-section">
+          <div class="items-header">
+            <div>
+              <h3>Peças do Kit (Itens)</h3>
+              <p class="section-subtitle">Adicione as peças e as respectivas quantidades que compõem este kit.</p>
+            </div>
+            <button mat-stroked-button color="primary" type="button" (click)="adicionarItem()">
+              <mat-icon>add</mat-icon>
+              Adicionar Peça
+            </button>
+          </div>
+
+          <div formArrayName="itens" class="items-list">
+            @for (item of itensFormArray.controls; track $index; let i = $index) {
+              <div [formGroupName]="i" class="item-row">
+                <span class="item-index">#{{ i + 1 }}</span>
+
+                <!-- Seleção da Peça -->
+                <mat-form-field appearance="outline" class="item-field-peca">
+                  <mat-label>Peça</mat-label>
+                  @if (pecas.length > 0) {
+                    <mat-select formControlName="pecaId">
+                      @for (p of pecas; track p.id) {
+                        <mat-option [value]="p.id">
+                          {{ p.tipo }} ({{ p.cor }}) - #{{ p.id }}
+                        </mat-option>
+                      }
+                    </mat-select>
+                  } @else {
+                    <input matInput type="number" formControlName="pecaId" placeholder="ID da Peça (ex: 1)">
+                  }
+                  <mat-icon matPrefix>extension</mat-icon>
+                  @if (item.get('pecaId')?.hasError('required') && item.get('pecaId')?.touched) {
+                    <mat-error>Peça obrigatória.</mat-error>
+                  }
+                  @if (item.get('pecaId')?.hasError('min')) {
+                    <mat-error>ID inválido.</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Quantidade da Peça -->
+                <mat-form-field appearance="outline" class="item-field-qtd">
+                  <mat-label>Quantidade</mat-label>
+                  <input matInput type="number" formControlName="quantidade" placeholder="Ex: 8" min="1">
+                  <mat-icon matPrefix>format_list_numbered</mat-icon>
+                  @if (item.get('quantidade')?.hasError('required') && item.get('quantidade')?.touched) {
+                    <mat-error>Obrigatório.</mat-error>
+                  }
+                  @if (item.get('quantidade')?.hasError('min')) {
+                    <mat-error>Mínimo 1.</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Botão Remover -->
+                <button
+                  mat-icon-button
+                  color="warn"
+                  type="button"
+                  (click)="removerItem(i)"
+                  matTooltip="Remover este item"
+                  class="remove-button"
+                >
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Ações do Formulário -->
+        <div class="form-actions">
+          <button mat-button type="button" (click)="cancelar()" [disabled]="isSubmitting">
+            Cancelar
+          </button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || isSubmitting">
+            <mat-icon>save</mat-icon>
+            {{ isEditMode ? 'Salvar Alterações' : 'Cadastrar Kit' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

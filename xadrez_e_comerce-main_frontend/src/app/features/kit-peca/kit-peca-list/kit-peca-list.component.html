@@ -1,0 +1,144 @@
+<div class="page-container">
+  <mat-card class="content-card">
+    <mat-card-header class="card-header">
+      <div class="header-title">
+        <mat-card-title>Kits de Peças</mat-card-title>
+        <mat-card-subtitle>Gerenciamento de kits de peças de xadrez</mat-card-subtitle>
+      </div>
+      <div class="header-actions">
+        <a mat-raised-button color="primary" routerLink="/kits/novo">
+          <mat-icon>add</mat-icon>
+          Novo Kit
+        </a>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Barra de Filtro -->
+      <div class="filter-container">
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Buscar kit</mat-label>
+          <input
+            matInput
+            (input)="aplicarFiltro($event)"
+            placeholder="Ex: Fabricante ou ID"
+            #input
+          >
+          @if (input.value) {
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="limparFiltro(input)"
+              matTooltip="Limpar filtro"
+              aria-label="Limpar filtro"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          } @else {
+            <mat-icon matSuffix>search</mat-icon>
+          }
+        </mat-form-field>
+      </div>
+
+      <!-- Barra de Progresso -->
+      @if (isLoading) {
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      }
+
+      <!-- Tabela Material -->
+      <div class="table-responsive">
+        <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1 full-width-table">
+
+          <!-- Coluna ID -->
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> ID </th>
+            <td mat-cell *matCellDef="let row"> #{{ row.id }} </td>
+          </ng-container>
+
+          <!-- Coluna Fabricante -->
+          <ng-container matColumnDef="fabricante">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> Fabricante </th>
+            <td mat-cell *matCellDef="let row" class="bold-text">
+              {{ row.fabricante?.nome || 'Não informado' }}
+            </td>
+          </ng-container>
+
+          <!-- Coluna Custo Produção -->
+          <ng-container matColumnDef="custoProducao">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> Custo Produção </th>
+            <td mat-cell *matCellDef="let row"> {{ row.custoProducao | currency:'BRL':'symbol':'1.2-2' }} </td>
+          </ng-container>
+
+          <!-- Coluna Itens / Peças -->
+          <ng-container matColumnDef="itens">
+            <th mat-header-cell *matHeaderCellDef> Peças do Kit </th>
+            <td mat-cell *matCellDef="let row">
+              <span class="stock-badge">
+                {{ row.itens?.length || 0 }} tipo(s) / {{ totalPecas(row) }} peças
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Data de Cadastro -->
+          <ng-container matColumnDef="dataCadastro">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> Data Cadastro </th>
+            <td mat-cell *matCellDef="let row">
+              {{ row.dataCadastro | date:'dd/MM/yyyy HH:mm' }}
+            </td>
+          </ng-container>
+
+          <!-- Coluna Ações: Lápis (Editar) e Lixeira (Excluir) -->
+          <ng-container matColumnDef="acoes">
+            <th mat-header-cell *matHeaderCellDef class="action-column"> Ações </th>
+            <td mat-cell *matCellDef="let row" class="action-column">
+              <div class="actions-wrapper">
+                <!-- Botão Editar (Lápis) -->
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="action-btn edit-btn"
+                  (click)="editarKit(row, $event)"
+                  matTooltip="Editar Kit de Peças"
+                  aria-label="Editar Kit"
+                >
+                  <mat-icon>edit</mat-icon>
+                </button>
+
+                <!-- Botão Excluir (Lixeira) -->
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="action-btn delete-btn"
+                  (click)="excluirKit(row, $event)"
+                  matTooltip="Excluir Kit de Peças"
+                  aria-label="Excluir Kit"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Linha de cabeçalho e dados -->
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+          <!-- Linha quando não houver dados -->
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+              @if (input.value) {
+                Nenhum kit encontrado para o filtro: "{{ input.value }}"
+              } @else {
+                Nenhum kit de peças cadastrado no momento.
+              }
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Paginação -->
+      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50]" pageSize="10" showFirstLastButtons aria-label="Selecione a página de kits"></mat-paginator>
+    </mat-card-content>
+  </mat-card>
+</div>

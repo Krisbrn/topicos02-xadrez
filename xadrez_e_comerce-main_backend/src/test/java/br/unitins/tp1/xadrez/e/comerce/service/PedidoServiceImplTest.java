@@ -1,0 +1,293 @@
+package br.unitins.tp1.xadrez.e.comerce.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoItemRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
+import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
+import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
+import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
+import br.unitins.tp1.xadrez.e.comerce.model.TipoCupomDesconto;
+import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
+import br.unitins.tp1.xadrez.e.comerce.repository.CupomDescontoRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.JogoXadrezRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.PedidoItemRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.UsuarioRepository;
+import io.quarkus.hibernate.orm.panache.PanacheQuery;
+import io.quarkus.test.InjectMock;
+import io.quarkus.test.junit.QuarkusTest;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.WebApplicationException;
+
+@QuarkusTest
+class PedidoServiceImplTest {
+
+    @Inject
+    PedidoService pedidoService;
+
+    @InjectMock
+    PedidoRepository pedidoRepository;
+
+    @InjectMock
+    PedidoItemRepository pedidoItemRepository;
+
+    @InjectMock
+    UsuarioRepository usuarioRepository;
+
+    @InjectMock
+    JogoXadrezRepository jogoXadrezRepository;
+
+    @InjectMock
+    CupomDescontoRepository cupomRepository;
+
+    @Test
+    void shouldRejectPedidoWhenCadastroIsIncomplete() {
+        Usuario usuario = new Usuario();
+        usuario.setId(1L);
+        usuario.setEmail("cliente@mail.com");
+        usuario.setKeycloakId("kc-cliente-1");
+        usuario.setCadastroCompleto(false);
+
+        when(usuarioRepository.findById(1L)).thenReturn(usuario);
+
+        PedidoRequestDTO dto = new PedidoRequestDTO(
+                1L,
+            List.of(new PedidoItemRequestDTO(1L, 1)),
+                null,
+                null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class, () -> pedidoService.create(dto));
+
+        assertEquals(412, exception.getResponse().getStatus());
+    }
+
+    @Test
+    void shouldCreatePedidoWhenCadastroIsComplete() {
+        Usuario usuario = new Usuario();
+        usuario.setId(1L);
+        usuario.setEmail("cliente@mail.com");
+        usuario.setKeycloakId("kc-cliente-1");
+        usuario.setCadastroCompleto(true);
+
+        when(usuarioRepository.findById(1L)).thenReturn(usuario);
+        when(jogoXadrezRepository.findById(1L)).thenAnswer(invocation -> {
+            br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez jogo = new br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez();
+            jogo.setId(1L);
+            jogo.setNome("Jogo Teste");
+            jogo.setPreco(10.0);
+            return jogo;
+        });
+
+        PedidoRequestDTO dto = new PedidoRequestDTO(
+                1L,
+            List.of(new PedidoItemRequestDTO(1L, 2)),
+                null,
+                null);
+
+        Pedido pedido = pedidoService.create(dto);
+
+        assertEquals(1L, pedido.getUsuario().getId());
+        assertEquals(PedidoStatus.AGUARDANDO_PAGAMENTO, pedido.getStatus());
+        assertEquals(new BigDecimal("20.00"), pedido.getSubtotal());
+        assertEquals(new BigDecimal("20.00"), pedido.getFrete());
+        assertEquals(new BigDecimal("41.00"), pedido.getValorTotal());
+    }
+
+    @Test
+    void shouldApplyFixedCouponDiscount() {
+        Usuario usuario = buildUsuarioCompleto();
+        JogoXadrez jogo = buildJogo(100.0);
+        CupomDesconto cupom = buildCupom(TipoCupomDesconto.FIXO, BigDecimal.valueOf(25));
+        cupom.setCodigo("CUPOM_FIXO");
+
+        when(usuarioRepository.findById(1L)).thenReturn(usuario);
+        when(jogoXadrezRepository.findById(1L)).thenReturn(jogo);
+        
+        // Mocka o PanacheQuery para o find por código
+        @SuppressWarnings("unchecked")
+        PanacheQuery<CupomDesconto> query = mock(PanacheQuery.class);
+        when(cupomRepository.find(anyString(), any(Object[].class))).thenReturn(query);
+        when(query.firstResult()).thenReturn(cupom);
+
+        PedidoRequestDTO dto = new PedidoRequestDTO(
+                1L,
+                List.of(new PedidoItemRequestDTO(1L, 1)),
+                null,
+                "CUPOM_FIXO");
+
+        Pedido pedido = pedidoService.create(dto);
+
+        assertEquals(new BigDecimal("100.00"), pedido.getSubtotal());
+        assertEquals(new BigDecimal("25.00"), pedido.getDesconto());
+        assertEquals(new BigDecimal("20.00"), pedido.getFrete());
+        assertEquals(new BigDecimal("100.00"), pedido.getValorTotal());
+    }
+
+    @Test
+    void shouldBlockCouponReuseForSameUserWhenPorUsuarioIsTrue() {
+        Usuario usuario = buildUsuarioCompleto();
+        JogoXadrez jogo = buildJogo(100.0);
+        CupomDesconto cupom = buildCupom(TipoCupomDesconto.FIXO, BigDecimal.valueOf(25));
+        cupom.setCodigo("CUPOM_POR_USUARIO");
+        cupom.setPorUsuario(true);
+
+        when(usuarioRepository.findById(1L)).thenReturn(usuario);
+        when(jogoXadrezRepository.findById(1L)).thenReturn(jogo);
+
+        @SuppressWarnings("unchecked")
+        PanacheQuery<CupomDesconto> query = mock(PanacheQuery.class);
+        when(cupomRepository.find(anyString(), any(Object[].class))).thenReturn(query);
+        when(query.firstResult()).thenReturn(cupom);
+        when(pedidoRepository.countByUsuarioAndCupom(usuario, cupom)).thenReturn(1L);
+
+        PedidoRequestDTO dto = new PedidoRequestDTO(
+                1L,
+                List.of(new PedidoItemRequestDTO(1L, 1)),
+                null,
+                "CUPOM_POR_USUARIO");
+
+        BadRequestException exception = assertThrows(BadRequestException.class, () -> pedidoService.create(dto));
+        assertEquals("Você já utilizou este cupom", exception.getMessage());
+    }
+
+    @Test
+    void shouldAllowCouponUseForDifferentUserWhenPorUsuarioIsTrue() {
+        Usuario outroUsuario = new Usuario();
+        outroUsuario.setId(2L);
+        outroUsuario.setEmail("outro@mail.com");
+        outroUsuario.setKeycloakId("kc-cliente-2");
+        outroUsuario.setCadastroCompleto(true);
+
+        JogoXadrez jogo = buildJogo(100.0);
+        CupomDesconto cupom = buildCupom(TipoCupomDesconto.FIXO, BigDecimal.valueOf(25));
+        cupom.setCodigo("CUPOM_POR_USUARIO");
+        cupom.setPorUsuario(true);
+
+        when(usuarioRepository.findById(2L)).thenReturn(outroUsuario);
+        when(jogoXadrezRepository.findById(1L)).thenReturn(jogo);
+
+        @SuppressWarnings("unchecked")
+        PanacheQuery<CupomDesconto> query = mock(PanacheQuery.class);
+        when(cupomRepository.find(anyString(), any(Object[].class))).thenReturn(query);
+        when(query.firstResult()).thenReturn(cupom);
+        when(pedidoRepository.countByUsuarioAndCupom(outroUsuario, cupom)).thenReturn(0L);
+
+        PedidoRequestDTO dto = new PedidoRequestDTO(
+                2L,
+                List.of(new PedidoItemRequestDTO(1L, 1)),
+                null,
+                "CUPOM_POR_USUARIO");
+
+        Pedido pedido = pedidoService.create(dto);
+
+        assertEquals(new BigDecimal("100.00"), pedido.getSubtotal());
+        assertEquals(new BigDecimal("25.00"), pedido.getDesconto());
+        assertEquals(new BigDecimal("20.00"), pedido.getFrete());
+        assertEquals(new BigDecimal("100.00"), pedido.getValorTotal());
+    }
+
+    @Test
+    void shouldApplyPercentualCouponDiscount() {
+        Usuario usuario = buildUsuarioCompleto();
+        JogoXadrez jogo = buildJogo(100.0);
+        CupomDesconto cupom = buildCupom(TipoCupomDesconto.PERCENTUAL, BigDecimal.valueOf(10));
+        cupom.setCodigo("CUPOM_PERCENT");
+
+        when(usuarioRepository.findById(1L)).thenReturn(usuario);
+        when(jogoXadrezRepository.findById(1L)).thenReturn(jogo);
+        
+        // Mocka o PanacheQuery
+        @SuppressWarnings("unchecked")
+        PanacheQuery<CupomDesconto> query = mock(PanacheQuery.class);
+        when(cupomRepository.find(anyString(), any(Object[].class))).thenReturn(query);
+        when(query.firstResult()).thenReturn(cupom);
+
+        PedidoRequestDTO dto = new PedidoRequestDTO(
+                1L,
+                List.of(new PedidoItemRequestDTO(1L, 2)),
+                null,
+                "CUPOM_PERCENT");
+
+        Pedido pedido = pedidoService.create(dto);
+
+        assertEquals(new BigDecimal("200.00"), pedido.getSubtotal());
+        assertEquals(new BigDecimal("20.00"), pedido.getDesconto());
+        assertEquals(new BigDecimal("20.00"), pedido.getFrete());
+        assertEquals(new BigDecimal("210.00"), pedido.getValorTotal());
+    }
+
+    @Test
+    void shouldApplyFreeShippingCoupon() {
+        Usuario usuario = buildUsuarioCompleto();
+        JogoXadrez jogo = buildJogo(100.0);
+        CupomDesconto cupom = buildCupom(TipoCupomDesconto.FRETEGRATIS, BigDecimal.ZERO);
+        cupom.setCodigo("CUPOM_FRETE");
+
+        when(usuarioRepository.findById(1L)).thenReturn(usuario);
+        when(jogoXadrezRepository.findById(1L)).thenReturn(jogo);
+        
+        // Mocka o PanacheQuery
+        @SuppressWarnings("unchecked")
+        PanacheQuery<CupomDesconto> query = mock(PanacheQuery.class);
+        when(cupomRepository.find(anyString(), any(Object[].class))).thenReturn(query);
+        when(query.firstResult()).thenReturn(cupom);
+
+        PedidoRequestDTO dto = new PedidoRequestDTO(
+                1L,
+                List.of(new PedidoItemRequestDTO(1L, 1)),
+                null,
+                "CUPOM_FRETE");
+
+        Pedido pedido = pedidoService.create(dto);
+
+        assertEquals(new BigDecimal("100.00"), pedido.getSubtotal());
+        assertEquals(BigDecimal.ZERO.setScale(2), pedido.getDesconto());
+        assertEquals(BigDecimal.ZERO.setScale(2), pedido.getFrete());
+        assertEquals(new BigDecimal("105.00"), pedido.getValorTotal());
+    }
+
+    private Usuario buildUsuarioCompleto() {
+        Usuario usuario = new Usuario();
+        usuario.setId(1L);
+        usuario.setEmail("cliente@mail.com");
+        usuario.setKeycloakId("kc-cliente-1");
+        usuario.setCadastroCompleto(true);
+        return usuario;
+    }
+
+    private JogoXadrez buildJogo(double preco) {
+        JogoXadrez jogo = new JogoXadrez();
+        jogo.setId(1L);
+        jogo.setNome("Jogo Teste");
+        jogo.setPreco(preco);
+        jogo.setCustoProducao(BigDecimal.valueOf(preco / 2));
+        return jogo;
+    }
+
+    private CupomDesconto buildCupom(TipoCupomDesconto tipo, BigDecimal valor) {
+        CupomDesconto cupom = new CupomDesconto();
+        cupom.setId(1L);
+        cupom.setCodigo("CUPOM-TESTE");
+        cupom.setTipo(tipo);
+        cupom.setAtivo(true);
+        cupom.setValor(valor);
+        cupom.setPorUsuario(false);
+        cupom.setUsoMaximo(100);
+        cupom.setUsosRealizados(0);
+        return cupom;
+    }
+}
