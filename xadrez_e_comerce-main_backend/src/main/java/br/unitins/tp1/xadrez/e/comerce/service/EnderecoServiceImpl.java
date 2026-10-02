@@ -69,7 +69,7 @@ public class EnderecoServiceImpl implements EnderecoService {
         endereco.setCep(dto.cep());
         endereco.setCidade(dto.cidade());
         endereco.setEstado(dto.estado());
-        endereco.setPais(dto.pais());
+        endereco.setBairro(dto.bairro());
     }
 
     @Override

@@ -123,7 +123,7 @@ public class PedidoServiceImpl implements PedidoService {
             enderecoPedido.setCep(endereco.getCep());
             enderecoPedido.setCidade(endereco.getCidade());
             enderecoPedido.setEstado(endereco.getEstado());
-            enderecoPedido.setPais(endereco.getPais());
+            enderecoPedido.setBairro(endereco.getBairro());
             pedido.setEnderecoPedido(enderecoPedido);
         }
 

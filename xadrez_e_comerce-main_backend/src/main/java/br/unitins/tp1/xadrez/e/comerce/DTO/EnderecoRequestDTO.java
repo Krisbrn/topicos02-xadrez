@@ -23,7 +23,7 @@ public record EnderecoRequestDTO(
         @NotBlank(message = "estado não pode estar em branco")
         @Size(max = 80, message = "estado deve ter no máximo 80 caracteres")
         String estado,
-        @NotBlank(message = "pais não pode estar em branco")
-        @Size(max = 80, message = "pais deve ter no máximo 80 caracteres")
-        String pais) {
+        @NotBlank(message = "bairro não pode estar em branco")
+        @Size(max = 80, message = "bairro deve ter no máximo 80 caracteres")
+        String bairro) {
 }

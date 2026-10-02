@@ -49,6 +49,27 @@ export const routes: Routes = [
       )
   },
   {
+    path: 'clientes',
+    loadComponent: () =>
+      import('./features/cliente/cliente-list/cliente-list.component').then(
+        (m) => m.ClienteListComponent
+      )
+  },
+  {
+    path: 'clientes/novo',
+    loadComponent: () =>
+      import('./features/cliente/cliente-form/cliente-form.component').then(
+        (m) => m.ClienteFormComponent
+      )
+  },
+  {
+    path: 'clientes/editar/:id',
+    loadComponent: () =>
+      import('./features/cliente/cliente-form/cliente-form.component').then(
+        (m) => m.ClienteFormComponent
+      )
+  },
+  {
     path: '**',
     redirectTo: 'jogos'
   }

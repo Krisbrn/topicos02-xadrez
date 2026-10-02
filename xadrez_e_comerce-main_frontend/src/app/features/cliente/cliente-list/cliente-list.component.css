@@ -1,0 +1,83 @@
+.page-container {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.list-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.card-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.header-content mat-card-title {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+.header-content mat-card-subtitle {
+  font-size: 0.875rem;
+  color: #718096;
+}
+
+.card-content {
+  padding: 24px;
+}
+
+.filter-container {
+  margin-bottom: 16px;
+}
+
+.filter-field {
+  width: 100%;
+  max-width: 400px;
+}
+
+.table-container {
+  border-radius: 8px;
+  overflow: hidden;
+  background: white;
+}
+
+table {
+  width: 100%;
+}
+
+.cell-primary {
+  font-weight: 500;
+  color: #2b6cb0;
+}
+
+.actions-header {
+  text-align: center;
+  width: 110px;
+}
+
+.actions-cell {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.empty-table {
+  text-align: center;
+  padding: 32px !important;
+  color: #a0aec0;
+  font-style: italic;
+}
+
+.text-muted {
+  color: #a0aec0;
+  font-style: italic;
+}
