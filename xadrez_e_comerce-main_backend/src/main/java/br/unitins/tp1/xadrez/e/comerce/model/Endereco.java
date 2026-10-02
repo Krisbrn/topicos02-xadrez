@@ -29,7 +29,7 @@ public class Endereco extends DefaultEntity {
     private String estado;
 
     @Column(length = 80)
-    private String pais;
+    private String bairro;
 
     @ManyToOne
     @JoinColumn(name = "usuario_id")
@@ -83,12 +83,12 @@ public class Endereco extends DefaultEntity {
         this.estado = estado;
     }
 
-    public String getPais() {
-        return pais;
+    public String getBairro() {
+        return bairro;
     }
 
-    public void setPais(String pais) {
-        this.pais = pais;
+    public void setBairro(String bairro) {
+        this.bairro = bairro;
     }
 
     public Usuario getUsuario() {

@@ -7,5 +7,5 @@ public record EnderecoPedidoResponseDTO(
         String cep,
         String cidade,
         String estado,
-        String pais) {
+        String bairro) {
 }

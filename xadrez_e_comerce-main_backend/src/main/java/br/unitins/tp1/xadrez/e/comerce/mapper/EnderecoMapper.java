@@ -19,7 +19,7 @@ public class EnderecoMapper {
         endereco.setCep(dto.cep());
         endereco.setCidade(dto.cidade());
         endereco.setEstado(dto.estado());
-        endereco.setPais(dto.pais());
+        endereco.setBairro(dto.bairro());
         endereco.setUsuario(usuario);
 
         return endereco;
@@ -34,7 +34,7 @@ public class EnderecoMapper {
                 e.getCep(),
                 e.getCidade(),
                 e.getEstado(),
-                e.getPais(),
+                e.getBairro(),
                 e.getDataCadastro());
     }
 

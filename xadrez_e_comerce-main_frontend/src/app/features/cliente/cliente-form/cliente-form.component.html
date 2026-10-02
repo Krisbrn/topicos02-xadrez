@@ -1,0 +1,198 @@
+<div class="page-container">
+  <mat-card class="form-card">
+    <mat-card-header class="card-header">
+      <div class="header-title">
+        <mat-card-title>
+          {{ isEditMode ? 'Editar Cliente' : 'Novo Cliente' }}
+        </mat-card-title>
+        <mat-card-subtitle>
+          {{ isEditMode ? 'Atualize os dados pessoais e endereço do cliente' : 'Preencha os dados e informe o CEP para autocompletar o endereço' }}
+        </mat-card-subtitle>
+      </div>
+    </mat-card-header>
+
+    @if (isLoading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <mat-card-content class="card-content">
+      <form [formGroup]="form" (ngSubmit)="salvar()" class="form-layout">
+
+        <!-- SEÇÃO: DADOS PESSOAIS -->
+        <div class="section-title">
+          <mat-icon>person</mat-icon>
+          <span>Dados Pessoais</span>
+        </div>
+
+        <!-- Nome Completo -->
+        <div class="form-row full-width">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nome Completo</mat-label>
+            <input matInput formControlName="nome" placeholder="Ex: Lucas Henrique Silva">
+            <mat-icon matPrefix>badge</mat-icon>
+            @if (form.get('nome')?.hasError('required') && form.get('nome')?.touched) {
+              <mat-error>O nome é obrigatório.</mat-error>
+            }
+            @if (form.get('nome')?.hasError('maxlength')) {
+              <mat-error>O nome não pode exceder 120 caracteres.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- CPF e Telefone -->
+        <div class="form-grid-2">
+          <mat-form-field appearance="outline">
+            <mat-label>CPF</mat-label>
+            <input matInput formControlName="cpf" placeholder="000.000.000-00">
+            <mat-icon matPrefix>credit_card</mat-icon>
+            @if (form.get('cpf')?.hasError('required') && form.get('cpf')?.touched) {
+              <mat-error>O CPF é obrigatório.</mat-error>
+            }
+            @if (form.get('cpf')?.hasError('cpfInvalido') && form.get('cpf')?.touched && !form.get('cpf')?.hasError('required')) {
+              <mat-error>CPF inválido (dígitos verificadores incorretos).</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Telefone / Celular</mat-label>
+            <input matInput formControlName="telefone" placeholder="(63) 99999-9999">
+            <mat-icon matPrefix>phone</mat-icon>
+            @if (form.get('telefone')?.hasError('required') && form.get('telefone')?.touched) {
+              <mat-error>O telefone é obrigatório.</mat-error>
+            }
+            @if (form.get('telefone')?.hasError('pattern') && form.get('telefone')?.touched) {
+              <mat-error>Informe DDD e telefone válido (ex: 63999998888).</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- E-mail -->
+        <div class="form-row full-width">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>E-mail</mat-label>
+            <input matInput type="email" formControlName="email" placeholder="cliente@exemplo.com">
+            <mat-icon matPrefix>email</mat-icon>
+            @if (form.get('email')?.hasError('required') && form.get('email')?.touched) {
+              <mat-error>O e-mail é obrigatório.</mat-error>
+            }
+            @if (form.get('email')?.hasError('email') && form.get('email')?.touched) {
+              <mat-error>Informe um formato de e-mail válido.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- SEÇÃO: ENDEREÇO (ViaCEP) -->
+        <div class="section-title section-title-spacing">
+          <mat-icon>home</mat-icon>
+          <span>Endereço (Consulta ViaCEP)</span>
+        </div>
+
+        <div formGroupName="endereco" class="form-layout">
+          <!-- CEP com Consulta Integrada -->
+          <div class="form-grid-2">
+            <mat-form-field appearance="outline">
+              <mat-label>CEP</mat-label>
+              <input
+                matInput
+                formControlName="cep"
+                placeholder="77001-000"
+                (blur)="consultarCep()"
+                (keyup.enter)="consultarCep()">
+              <mat-icon matPrefix>markunread_mailbox</mat-icon>
+              @if (isSearchingCep) {
+                <mat-spinner matSuffix [diameter]="20"></mat-spinner>
+              } @else {
+                <button
+                  mat-icon-button
+                  matSuffix
+                  type="button"
+                  (click)="consultarCep()"
+                  matTooltip="Buscar CEP no ViaCEP"
+                  [disabled]="isSearchingCep">
+                  <mat-icon>search</mat-icon>
+                </button>
+              }
+              @if (form.get('endereco.cep')?.hasError('required') && form.get('endereco.cep')?.touched) {
+                <mat-error>O CEP é obrigatório.</mat-error>
+              }
+              @if (form.get('endereco.cep')?.hasError('pattern') && form.get('endereco.cep')?.touched) {
+                <mat-error>CEP deve ter 8 dígitos (ex: 77001-000 ou 77001000).</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Bairro</mat-label>
+              <input matInput formControlName="bairro" placeholder="Preenchido pelo CEP">
+              <mat-icon matPrefix>holiday_village</mat-icon>
+              @if (form.get('endereco.bairro')?.hasError('required') && form.get('endereco.bairro')?.touched) {
+                <mat-error>O bairro é obrigatório.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <!-- Logradouro (Rua) e Número -->
+          <div class="form-grid-3-1">
+            <mat-form-field appearance="outline" class="field-rua">
+              <mat-label>Logradouro (Rua / Avenida)</mat-label>
+              <input matInput formControlName="rua" placeholder="Preenchido pelo CEP">
+              <mat-icon matPrefix>navigation</mat-icon>
+              @if (form.get('endereco.rua')?.hasError('required') && form.get('endereco.rua')?.touched) {
+                <mat-error>A rua é obrigatória.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="field-numero">
+              <mat-label>Número</mat-label>
+              <input id="inputNumero" matInput formControlName="numero" placeholder="Ex: 120">
+              <mat-icon matPrefix>pin</mat-icon>
+              @if (form.get('endereco.numero')?.hasError('required') && form.get('endereco.numero')?.touched) {
+                <mat-error>Número é obrigatório.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <!-- Complemento -->
+          <div class="form-row full-width">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Complemento (Opcional)</mat-label>
+              <input matInput formControlName="complemento" placeholder="Apto, Bloco, Casa...">
+              <mat-icon matPrefix>info</mat-icon>
+            </mat-form-field>
+          </div>
+
+          <!-- Cidade e Estado -->
+          <div class="form-grid-2">
+            <mat-form-field appearance="outline">
+              <mat-label>Cidade / Município</mat-label>
+              <input matInput formControlName="cidade" placeholder="Preenchido pelo CEP">
+              <mat-icon matPrefix>location_city</mat-icon>
+              @if (form.get('endereco.cidade')?.hasError('required') && form.get('endereco.cidade')?.touched) {
+                <mat-error>A cidade é obrigatória.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Estado (UF)</mat-label>
+              <input matInput formControlName="estado" placeholder="Preenchido pelo CEP (ex: TO)">
+              <mat-icon matPrefix>map</mat-icon>
+              @if (form.get('endereco.estado')?.hasError('required') && form.get('endereco.estado')?.touched) {
+                <mat-error>O estado é obrigatório.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Ações do Formulário -->
+        <div class="form-actions">
+          <button mat-button type="button" (click)="cancelar()" [disabled]="isSubmitting">
+            Cancelar
+          </button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || isSubmitting">
+            <mat-icon>save</mat-icon>
+            {{ isEditMode ? 'Salvar Alterações' : 'Cadastrar Cliente' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

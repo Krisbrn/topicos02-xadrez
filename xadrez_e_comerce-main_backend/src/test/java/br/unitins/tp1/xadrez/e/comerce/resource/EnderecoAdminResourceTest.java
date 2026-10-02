@@ -56,7 +56,7 @@ class EnderecoAdminResourceTest {
         endereco.setCep("77000000");
         endereco.setCidade("Palmas");
         endereco.setEstado("TO");
-        endereco.setPais("Brasil");
+        endereco.setBairro("Centro");
         endereco.setUsuario(usuario);
         return endereco;
     }

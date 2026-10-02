@@ -58,7 +58,7 @@ class MeEnderecoResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"rua\":\"Rua A\",\"numero\":\"10\",\"complemento\":\"Apto 1\",\"cep\":\"77000000\",\"cidade\":\"Palmas\",\"estado\":\"TO\",\"pais\":\"Brasil\"}")
+                .body("{\"rua\":\"Rua A\",\"numero\":\"10\",\"complemento\":\"Apto 1\",\"cep\":\"77000000\",\"cidade\":\"Palmas\",\"estado\":\"TO\",\"bairro\":\"Centro\"}")
                 .when()
                 .post("/me/enderecos")
                 .then()
@@ -71,7 +71,7 @@ class MeEnderecoResourceTest {
     void shouldFailCreateWhenPayloadIsInvalid() {
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"rua\":\"\",\"numero\":\"\",\"cep\":\"\",\"cidade\":\"\",\"estado\":\"\",\"pais\":\"\"}")
+                .body("{\"rua\":\"\",\"numero\":\"\",\"cep\":\"\",\"cidade\":\"\",\"estado\":\"\",\"bairro\":\"\"}")
                 .when()
                 .post("/me/enderecos")
                 .then()
@@ -90,7 +90,7 @@ class MeEnderecoResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"rua\":\"Rua B\",\"numero\":\"20\",\"complemento\":\"Casa\",\"cep\":\"77001000\",\"cidade\":\"Palmas\",\"estado\":\"TO\",\"pais\":\"Brasil\"}")
+                .body("{\"rua\":\"Rua B\",\"numero\":\"20\",\"complemento\":\"Casa\",\"cep\":\"77001000\",\"cidade\":\"Palmas\",\"estado\":\"TO\",\"bairro\":\"Centro\"}")
                 .when()
                 .put("/me/enderecos/1")
                 .then()
@@ -125,7 +125,7 @@ class MeEnderecoResourceTest {
         endereco.setCep("77000000");
         endereco.setCidade("Palmas");
         endereco.setEstado("TO");
-        endereco.setPais("Brasil");
+        endereco.setBairro("Centro");
         endereco.setUsuario(usuario);
         return endereco;
     }
