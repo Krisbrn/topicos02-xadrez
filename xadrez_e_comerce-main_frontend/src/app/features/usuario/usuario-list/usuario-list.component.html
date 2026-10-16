@@ -1,0 +1,120 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Gestão de Usuários</h1>
+      <p class="subtitle">Controle de acessos, privilégios administrativos e exclusão de contas sincronizadas com Keycloak.</p>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="carregarUsuarios()" [disabled]="isLoading">
+        <mat-icon>refresh</mat-icon>
+        <span>Atualizar</span>
+      </button>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    <div class="filter-header">
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Filtrar por nome, email ou ID</mat-label>
+        <input matInput (keyup)="aplicarFiltro($event)" placeholder="Digite para filtrar...">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+    </div>
+
+    @if (isLoading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1">
+        <!-- ID -->
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header># ID</th>
+          <td mat-cell *matCellDef="let u"><strong>#{{ u.id }}</strong></td>
+        </ng-container>
+
+        <!-- Nome -->
+        <ng-container matColumnDef="nome">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Nome</th>
+          <td mat-cell *matCellDef="let u">
+            <div class="user-cell">
+              <mat-icon class="user-icon">person</mat-icon>
+              <span>{{ u.nome || 'Sem nome cadastrado' }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Email -->
+        <ng-container matColumnDef="email">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
+          <td mat-cell *matCellDef="let u">{{ u.email }}</td>
+        </ng-container>
+
+        <!-- Keycloak ID -->
+        <ng-container matColumnDef="keycloakId">
+          <th mat-header-cell *matHeaderCellDef>Keycloak ID</th>
+          <td mat-cell *matCellDef="let u" class="keycloak-id">
+            <code>{{ u.keycloakId || '—' }}</code>
+          </td>
+        </ng-container>
+
+        <!-- Data Cadastro -->
+        <ng-container matColumnDef="dataCadastro">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Data Cadastro</th>
+          <td mat-cell *matCellDef="let u">{{ u.dataCadastro | date:'dd/MM/yyyy HH:mm' }}</td>
+        </ng-container>
+
+        <!-- Ações -->
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef class="acoes-th">Ações</th>
+          <td mat-cell *matCellDef="let u" class="acoes-td">
+            <!-- Promover Admin -->
+            <button
+              mat-icon-button
+              color="primary"
+              (click)="promoverAdmin(u)"
+              matTooltip="Promover a Administrador">
+              <mat-icon>military_tech</mat-icon>
+            </button>
+
+            <!-- Remover Admin -->
+            <button
+              mat-icon-button
+              color="accent"
+              (click)="removerAdmin(u)"
+              matTooltip="Remover Privilégio de Admin">
+              <mat-icon>remove_moderator</mat-icon>
+            </button>
+
+            <!-- Excluir Conta -->
+            <button
+              mat-icon-button
+              color="warn"
+              (click)="excluirUsuario(u)"
+              matTooltip="Excluir Conta">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+            @if (!isLoading) {
+              Nenhum usuário encontrado.
+            }
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [pageSize]="10"
+      [pageSizeOptions]="[5, 10, 25, 50]"
+      showFirstLastButtons>
+    </mat-paginator>
+  </mat-card>
+</div>
+

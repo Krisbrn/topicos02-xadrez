@@ -1,13 +1,29 @@
-export interface JogoXadrez {
-  id?: number;
+import { KitPecaResponseDTO } from './kit-peca.model';
+import { TabuleiroResponseDTO } from './tabuleiro.model';
+import { RelogioResponseDTO } from './relogio.model';
+
+export interface JogoXadrezRequestDTO {
   nome: string;
   preco: number;
   descricao: string;
   estoqueDisponivel: number;
-  custoProducao: number;
-  kitPecaId?: number | null;
-  tabuleiroId?: number | null;
+  kitPecaId: number;
+  tabuleiroId: number;
   relogioId?: number | null;
-  dataCadastro?: string | Date;
 }
 
+export interface JogoXadrezResponseDTO {
+  id: number;
+  nome: string;
+  preco: number;
+  custoProducao: number;
+  descricao: string;
+  estoqueDisponivel: number;
+  kitPeca: KitPecaResponseDTO;
+  tabuleiro: TabuleiroResponseDTO;
+  relogio?: RelogioResponseDTO | null;
+  dataCadastro: string;
+}
+
+// Compatibilidade retroativa para tipagem flexível se necessário
+export type JogoXadrez = JogoXadrezResponseDTO;

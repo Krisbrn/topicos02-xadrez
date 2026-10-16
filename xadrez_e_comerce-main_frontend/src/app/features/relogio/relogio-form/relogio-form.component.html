@@ -1,0 +1,189 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-titles">
+      <div class="back-link">
+        <a mat-button routerLink="/admin/relogio">
+          <mat-icon>arrow_back</mat-icon>
+          <span>Voltar para Lista de Relógios</span>
+        </a>
+      </div>
+      <h1>{{ isEditMode ? 'Editar Relógio #' + relogioId : 'Cadastrar Relógio de Xadrez' }}</h1>
+      <p class="subtitle">Formulário polimórfico com suporte a modelos digitais e analógicos.</p>
+    </div>
+  </div>
+
+  <mat-card class="form-card">
+    @if (isLoading || isSubmitting) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="salvar()" class="form-layout">
+        <!-- Seletor do Tipo Polimórfico (Discriminador) -->
+        <div class="tipo-selector-box">
+          <span class="tipo-label">Tipo de Relógio:</span>
+          <mat-radio-group formControlName="tipo" color="primary" class="tipo-radio-group">
+            <mat-radio-button value="DIGITAL">
+              <strong>Digital</strong> (Controles eletrônicos, modos Fischer/Delay, display duplo)
+            </mat-radio-button>
+            <mat-radio-button value="ANALOGICO">
+              <strong>Analógico</strong> (Mecanismo corda/quartz com queda de bandeira)
+            </mat-radio-button>
+          </mat-radio-group>
+          @if (isEditMode) {
+            <p class="tipo-immutable-hint">
+              <mat-icon inline>lock</mat-icon> O tipo do relógio não pode ser alterado após a criação.
+            </p>
+          }
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <!-- Informações Base Compartilhadas -->
+        <h3 class="section-title">Informações Gerais</h3>
+
+        <div class="form-row">
+          <!-- Modelo -->
+          <mat-form-field appearance="outline" class="col-half">
+            <mat-label>Modelo do Relógio</mat-label>
+            <input matInput formControlName="modelo" placeholder="Ex: DGT 2010 Oficial FIDE">
+            <mat-icon matSuffix>timer</mat-icon>
+            @if (form.get('modelo')?.hasError('required')) {
+              <mat-error>O modelo é obrigatório.</mat-error>
+            }
+            @if (form.get('modelo')?.hasError('serverError')) {
+              <mat-error>{{ form.get('modelo')?.getError('serverError') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- Dimensões -->
+          <mat-form-field appearance="outline" class="col-half">
+            <mat-label>Dimensões</mat-label>
+            <input matInput formControlName="dimensoes" placeholder="Ex: 19x10x5 cm">
+            <mat-icon matSuffix>aspect_ratio</mat-icon>
+            @if (form.get('dimensoes')?.hasError('required')) {
+              <mat-error>As dimensões são obrigatórias.</mat-error>
+            }
+            @if (form.get('dimensoes')?.hasError('serverError')) {
+              <mat-error>{{ form.get('dimensoes')?.getError('serverError') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <!-- Fabricante -->
+          <mat-form-field appearance="outline" class="col-half">
+            <mat-label>Fabricante</mat-label>
+            <mat-select formControlName="fabricanteId">
+              @for (fab of fabricantes; track fab.id) {
+                <mat-option [value]="fab.id">{{ fab.nome }}</mat-option>
+              }
+            </mat-select>
+            @if (form.get('fabricanteId')?.hasError('required')) {
+              <mat-error>O fabricante é obrigatório.</mat-error>
+            }
+            @if (form.get('fabricanteId')?.hasError('serverError')) {
+              <mat-error>{{ form.get('fabricanteId')?.getError('serverError') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- Custo de Produção -->
+          <mat-form-field appearance="outline" class="col-half">
+            <mat-label>Custo de Produção (R$)</mat-label>
+            <input matInput type="number" formControlName="custoProducao" min="0.01" step="0.5" placeholder="0.00">
+            <mat-icon matSuffix>payments</mat-icon>
+            @if (form.get('custoProducao')?.hasError('required')) {
+              <mat-error>O custo é obrigatório.</mat-error>
+            }
+            @if (form.get('custoProducao')?.hasError('serverError')) {
+              <mat-error>{{ form.get('custoProducao')?.getError('serverError') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <!-- Seção Específica para DIGITAL -->
+        @if (tipoSelecionado === 'DIGITAL') {
+          <h3 class="section-title text-blue">Especificações do Relógio Digital</h3>
+
+          <div class="form-row">
+            <!-- Incremento -->
+            <mat-form-field appearance="outline" class="col-half">
+              <mat-label>Incremento Padrão (segundos)</mat-label>
+              <input matInput type="number" formControlName="incremento" min="0" placeholder="Ex: 5">
+              <span matSuffix class="suffix-text">s</span>
+              @if (form.get('incremento')?.hasError('required')) {
+                <mat-error>O incremento é obrigatório.</mat-error>
+              }
+            </mat-form-field>
+
+            <!-- Modo Tempo Múltiplo -->
+            <mat-form-field appearance="outline" class="col-half">
+              <mat-label>Modos de Tempo Suportados</mat-label>
+              <mat-select formControlName="modoTempo" multiple>
+                @for (modo of modosTempo; track modo.id) {
+                  <mat-option [value]="modo.nome.toUpperCase()">{{ modo.nome }}</mat-option>
+                }
+              </mat-select>
+              <mat-icon matSuffix>tune</mat-icon>
+              @if (form.get('modoTempo')?.hasError('required')) {
+                <mat-error>Selecione ao menos um modo de tempo.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="switches-box">
+            <mat-slide-toggle formControlName="displayDuplo" color="primary">
+              Possui Display Duplo (Duas telas independentes)
+            </mat-slide-toggle>
+
+            <mat-slide-toggle formControlName="temBuzzer" color="primary">
+              Possui Alarme Sonoro (Buzzer)
+            </mat-slide-toggle>
+          </div>
+        }
+
+        <!-- Seção Específica para ANALÓGICO -->
+        @if (tipoSelecionado === 'ANALOGICO') {
+          <h3 class="section-title text-orange">Especificações do Relógio Analógico</h3>
+
+          <div class="form-row">
+            <!-- Mecanismo -->
+            <mat-form-field appearance="outline" class="col-half">
+              <mat-label>Tipo de Mecanismo</mat-label>
+              <mat-select formControlName="mecanismo">
+                @for (mec of mecanismos; track mec.id) {
+                  <mat-option [value]="mec.id">{{ mec.nome }}</mat-option>
+                }
+              </mat-select>
+              <mat-icon matSuffix>settings</mat-icon>
+              @if (form.get('mecanismo')?.hasError('required')) {
+                <mat-error>Selecione o tipo de mecanismo.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="switches-box">
+            <mat-slide-toggle formControlName="temBandeira" color="accent">
+              Queda de Bandeira (Flag Fall)
+            </mat-slide-toggle>
+
+            <mat-slide-toggle formControlName="necessitaPilha" color="accent">
+              Necessita Pilha / Bateria
+            </mat-slide-toggle>
+          </div>
+        }
+
+        <div class="form-actions">
+          <button mat-button type="button" routerLink="/admin/relogio">Cancelar</button>
+          <button mat-flat-button color="primary" type="submit" [disabled]="isSubmitting">
+            <mat-icon>save</mat-icon>
+            <span>{{ isEditMode ? 'Atualizar Relógio' : 'Salvar Relógio' }}</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
+

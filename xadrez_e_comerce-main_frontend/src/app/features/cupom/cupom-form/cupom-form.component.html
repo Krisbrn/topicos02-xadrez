@@ -1,0 +1,111 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-titles">
+      <div class="back-link">
+        <a mat-button routerLink="/admin/cupom">
+          <mat-icon>arrow_back</mat-icon>
+          <span>Voltar para Lista de Cupons</span>
+        </a>
+      </div>
+      <h1>{{ isEditMode ? 'Editar Cupom #' + cupomId : 'Novo Cupom de Desconto' }}</h1>
+      <p class="subtitle">Defina regras de vigência, percentuais, limites e restrições de uso.</p>
+    </div>
+  </div>
+
+  <mat-card class="form-card">
+    @if (isLoading || isSubmitting) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="salvar()" class="form-layout">
+        <!-- Linha 1: Código e Tipo -->
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="col-half">
+            <mat-label>Código do Cupom</mat-label>
+            <input matInput formControlName="codigo" placeholder="Ex: GAMBITO10" uppercase>
+            <mat-icon matSuffix>confirmation_number</mat-icon>
+            @if (form.get('codigo')?.hasError('required')) {
+              <mat-error>O código é obrigatório.</mat-error>
+            }
+            @if (form.get('codigo')?.hasError('serverError')) {
+              <mat-error>{{ form.get('codigo')?.getError('serverError') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="col-half">
+            <mat-label>Tipo do Cupom</mat-label>
+            <mat-select formControlName="tipo">
+              @for (tipo of tiposCupom; track tipo) {
+                <mat-option [value]="tipo">{{ tipo }}</mat-option>
+              }
+            </mat-select>
+            @if (form.get('tipo')?.hasError('serverError')) {
+              <mat-error>{{ form.get('tipo')?.getError('serverError') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Linha 2: Valor, Validade e Limites -->
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="col-third">
+            <mat-label>Valor (R$ ou %)</mat-label>
+            <input matInput type="number" formControlName="valor" min="0" step="0.5">
+            <mat-icon matSuffix>attach_money</mat-icon>
+            @if (form.get('valor')?.hasError('required')) {
+              <mat-error>O valor é obrigatório.</mat-error>
+            }
+            @if (form.get('valor')?.hasError('serverError')) {
+              <mat-error>{{ form.get('valor')?.getError('serverError') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="col-third">
+            <mat-label>Data de Validade</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="dataValidade">
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            @if (form.get('dataValidade')?.hasError('required')) {
+              <mat-error>A data de validade é obrigatória.</mat-error>
+            }
+            @if (form.get('dataValidade')?.hasError('serverError')) {
+              <mat-error>{{ form.get('dataValidade')?.getError('serverError') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="col-third">
+            <mat-label>Uso Máximo</mat-label>
+            <input matInput type="number" formControlName="usoMaximo" min="1">
+            <mat-icon matSuffix>tag</mat-icon>
+            @if (form.get('usoMaximo')?.hasError('required')) {
+              <mat-error>Informe a quantidade máxima de usos.</mat-error>
+            }
+            @if (form.get('usoMaximo')?.hasError('serverError')) {
+              <mat-error>{{ form.get('usoMaximo')?.getError('serverError') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Linha 3: Toggles / Checkboxes -->
+        <div class="form-row switches-row">
+          <mat-slide-toggle formControlName="ativo" color="primary">
+            Cupom Ativo
+          </mat-slide-toggle>
+
+          <mat-checkbox formControlName="porUsuario" color="primary">
+            Restringir a um único uso por usuário
+          </mat-checkbox>
+        </div>
+
+        <div class="form-actions">
+          <button mat-button type="button" routerLink="/admin/cupom">Cancelar</button>
+          <button mat-flat-button color="primary" type="submit" [disabled]="isSubmitting">
+            <mat-icon>save</mat-icon>
+            <span>{{ isEditMode ? 'Atualizar Cupom' : 'Cadastrar Cupom' }}</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
+

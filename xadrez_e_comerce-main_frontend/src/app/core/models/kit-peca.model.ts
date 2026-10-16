@@ -1,53 +1,27 @@
-export interface ItemKitRequest {
+import { FabricanteResponseDTO } from './fabricante.model';
+import { PecaResponseDTO } from './peca.model';
+
+export interface ItemKitRequestDTO {
   pecaId: number;
   quantidade: number;
 }
 
-export interface PecaResponse {
+export interface ItemKitResponseDTO {
   id: number;
-  cor?: string;
-  tipo?: string;
-  material?: { id: number; nome: string };
-  diametroCm?: number;
-  alturaCm?: number;
-}
-
-export interface ItemKitResponse {
-  id?: number;
-  peca?: PecaResponse;
+  peca: PecaResponseDTO;
   quantidade: number;
 }
 
-export interface FabricanteResponse {
-  id: number;
-  nome: string;
-  cnpj?: string;
-  telefone?: string;
-}
-
-// DTO de Envio (Request) exatamente como esperado pelo Quarkus
-export interface KitPecaRequest {
-  itens: ItemKitRequest[];
+export interface KitPecaRequestDTO {
+  itens: ItemKitRequestDTO[];
   fabricanteId: number;
   custoProducao: number;
 }
 
-// DTO de Resposta (Response) retornado pelo Quarkus
-export interface KitPecaResponse {
+export interface KitPecaResponseDTO {
   id: number;
-  itens: ItemKitResponse[];
+  itens: ItemKitResponseDTO[];
   custoProducao: number;
-  fabricante?: FabricanteResponse;
-  dataCadastro?: string | Date;
-}
-
-// Interface unificada para tipagem no front-end
-export interface KitPeca {
-  id?: number;
-  nome?: string;
-  itens: ItemKitRequest[] | ItemKitResponse[];
-  fabricanteId?: number;
-  fabricante?: FabricanteResponse;
-  custoProducao: number;
-  dataCadastro?: string | Date;
+  fabricante: FabricanteResponseDTO;
+  dataCadastro: string;
 }

@@ -1,0 +1,148 @@
+<div class="admin-shell">
+  <!-- Barra de Progresso Superior para Feedback HTTP -->
+  @if (loadingService.isLoading()) {
+    <mat-progress-bar mode="indeterminate" class="global-progress-bar" color="accent"></mat-progress-bar>
+  }
+
+  <!-- Header / Toolbar Superior -->
+  <mat-toolbar color="primary" class="admin-header">
+    <button mat-icon-button (click)="toggleSidebar()" aria-label="Alternar navegação lateral">
+      <mat-icon>menu</mat-icon>
+    </button>
+
+    <div class="brand">
+      <mat-icon class="brand-icon">military_tech</mat-icon>
+      <span class="brand-title">Xeque-Mate</span>
+      <span class="brand-badge">Admin</span>
+    </div>
+
+    <span class="spacer"></span>
+
+    <!-- Identificação do Usuário Logado -->
+    <div class="user-profile">
+      @if (authService.user; as user) {
+        <div class="user-chip" [matMenuTriggerFor]="userMenu">
+          <mat-icon class="user-avatar-icon">account_circle</mat-icon>
+          <div class="user-info">
+            <span class="user-name">{{ user.nome }}</span>
+            <span class="user-email">{{ user.email || user.username }}</span>
+          </div>
+          <span class="role-badge">ADMIN</span>
+          <mat-icon>arrow_drop_down</mat-icon>
+        </div>
+      } @else {
+        <button mat-stroked-button color="inherit" (click)="openTokenModal()">
+          <mat-icon>vpn_key</mat-icon>
+          <span>Conectar / Token</span>
+        </button>
+      }
+
+      <mat-menu #userMenu="matMenu">
+        <button mat-menu-item (click)="openTokenModal()">
+          <mat-icon>key</mat-icon>
+          <span>Gerenciar Token Bearer</span>
+        </button>
+        <button mat-menu-item (click)="logout()">
+          <mat-icon color="warn">logout</mat-icon>
+          <span>Sair</span>
+        </button>
+      </mat-menu>
+    </div>
+  </mat-toolbar>
+
+  <!-- Container com Sidenav e Área de Conteúdo -->
+  <mat-sidenav-container class="admin-container">
+    <mat-sidenav [opened]="sidebarOpened" mode="side" class="admin-sidenav">
+      <mat-nav-list class="sidenav-list">
+        <!-- Vendas e Pagamentos -->
+        <div class="nav-section-title">Vendas & Pagamentos</div>
+        <a mat-list-item routerLink="/admin/pedidos" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>shopping_bag</mat-icon>
+          <span matListItemTitle>Pedidos</span>
+        </a>
+        <a mat-list-item routerLink="/admin/pagamentos" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>payments</mat-icon>
+          <span matListItemTitle>Histórico Pagamentos</span>
+        </a>
+
+        <!-- Gestão Administrativa -->
+        <div class="nav-section-title">Administração</div>
+        <a mat-list-item routerLink="/admin/usuarios" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>people</mat-icon>
+          <span matListItemTitle>Usuários</span>
+        </a>
+        <a mat-list-item routerLink="/admin/cupom" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>confirmation_number</mat-icon>
+          <span matListItemTitle>Cupons</span>
+        </a>
+
+        <!-- Catálogo de Produtos -->
+        <div class="nav-section-title">Catálogo</div>
+        <a mat-list-item routerLink="/admin/jogo-xadrez" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>sports_esports</mat-icon>
+          <span matListItemTitle>Jogos de Xadrez</span>
+        </a>
+        <a mat-list-item routerLink="/admin/kit-peca" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>category</mat-icon>
+          <span matListItemTitle>Kits de Peças</span>
+        </a>
+        <a mat-list-item routerLink="/admin/tabuleiro" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>grid_view</mat-icon>
+          <span matListItemTitle>Tabuleiros</span>
+        </a>
+        <a mat-list-item routerLink="/admin/peca" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>extension</mat-icon>
+          <span matListItemTitle>Peças Avulsas</span>
+        </a>
+        <a mat-list-item routerLink="/admin/relogio" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>timer</mat-icon>
+          <span matListItemTitle>Relógios</span>
+        </a>
+        <a mat-list-item routerLink="/admin/fabricante" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>factory</mat-icon>
+          <span matListItemTitle>Fabricantes</span>
+        </a>
+        <a mat-list-item routerLink="/admin/material" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>texture</mat-icon>
+          <span matListItemTitle>Materiais</span>
+        </a>
+      </mat-nav-list>
+    </mat-sidenav>
+
+    <!-- Conteúdo Principal das Rotas Filhas -->
+    <mat-sidenav-content class="admin-content">
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>
+
+<!-- Modal para Configuração / Injeção Manual de Token Keycloak -->
+@if (showTokenDialog) {
+  <div class="token-modal-overlay">
+    <div class="token-modal-card">
+      <h3>
+        <mat-icon>vpn_key</mat-icon>
+        <span>Autenticação Keycloak (OIDC)</span>
+      </h3>
+      <p class="modal-description">
+        Informe o token JWT (Bearer) emitido pelo Realm <code>xadrez-e-comerce</code> do Keycloak (<code>http://localhost:8180</code>). O token será injetado automaticamente em todas as requisições à API Quarkus.
+      </p>
+
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Bearer Token</mat-label>
+        <textarea matInput rows="5" [(ngModel)]="manualToken" placeholder="Cole o token JWT aqui..."></textarea>
+      </mat-form-field>
+
+      <div class="modal-actions">
+        <button mat-button type="button" (click)="closeTokenModal()">Cancelar</button>
+        <button mat-flat-button color="primary" type="button" (click)="salvarToken()">
+          <mat-icon>check</mat-icon>
+          Salvar Token
+        </button>
+      </div>
+    </div>
+  </div>
+}
+

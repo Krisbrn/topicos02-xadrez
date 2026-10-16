@@ -1,0 +1,78 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Catálogo de Materiais</h1>
+      <p class="subtitle">Materiais usados na confecção de tabuleiros e peças (Madeira Nobre, Mármore, Metal, etc.).</p>
+    </div>
+    <div class="header-actions">
+      <a mat-flat-button color="primary" routerLink="/admin/material/novo">
+        <mat-icon>add</mat-icon>
+        <span>Novo Material</span>
+      </a>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    @if (isLoading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1">
+        <!-- ID -->
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header># ID</th>
+          <td mat-cell *matCellDef="let mat">#{{ mat.id }}</td>
+        </ng-container>
+
+        <!-- Nome -->
+        <ng-container matColumnDef="nome">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Nome do Material</th>
+          <td mat-cell *matCellDef="let mat">
+            <div class="mat-name-cell">
+              <mat-icon class="mat-icon">texture</mat-icon>
+              <strong>{{ mat.nome }}</strong>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Data de Cadastro -->
+        <ng-container matColumnDef="dataCadastro">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Data de Cadastro</th>
+          <td mat-cell *matCellDef="let mat">{{ mat.dataCadastro | date:'dd/MM/yyyy HH:mm' }}</td>
+        </ng-container>
+
+        <!-- Ações -->
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef class="acoes-th">Ações</th>
+          <td mat-cell *matCellDef="let mat" class="acoes-td">
+            <a mat-icon-button color="primary" [routerLink]="['/admin/material/editar', mat.id]" matTooltip="Editar Material">
+              <mat-icon>edit</mat-icon>
+            </a>
+            <button mat-icon-button color="warn" (click)="excluirMaterial(mat)" matTooltip="Excluir Material">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+            @if (!isLoading) {
+              Nenhum material cadastrado.
+            }
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [pageSize]="10"
+      [pageSizeOptions]="[5, 10, 20]"
+      showFirstLastButtons>
+    </mat-paginator>
+  </mat-card>
+</div>
+

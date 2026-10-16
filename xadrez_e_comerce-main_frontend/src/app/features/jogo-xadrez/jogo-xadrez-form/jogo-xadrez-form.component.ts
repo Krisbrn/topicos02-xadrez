@@ -5,13 +5,21 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
-import { JogoXadrez } from '../../../core/models/jogo-xadrez.model';
+import { JogoXadrezRequestDTO } from '../../../core/models/jogo-xadrez.model';
+import { KitPecaResponseDTO } from '../../../core/models/kit-peca.model';
+import { TabuleiroResponseDTO } from '../../../core/models/tabuleiro.model';
+import { RelogioResponseDTO } from '../../../core/models/relogio.model';
 import { JogoXadrezService } from '../../../core/services/jogo-xadrez.service';
+import { KitPecaService } from '../../../core/services/kit-peca.service';
+import { TabuleiroService } from '../../../core/services/tabuleiro.service';
+import { RelogioService } from '../../../core/services/relogio.service';
+import { applyServerValidationErrors } from '../../../shared/utils/form-error.utils';
 
 @Component({
   selector: 'app-jogo-xadrez-form',
@@ -23,9 +31,9 @@ import { JogoXadrezService } from '../../../core/services/jogo-xadrez.service';
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
     MatButtonModule,
     MatIconModule,
-    MatSnackBarModule,
     MatProgressBarModule
   ],
   templateUrl: './jogo-xadrez-form.component.html',
@@ -36,6 +44,9 @@ export class JogoXadrezFormComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly jogoService = inject(JogoXadrezService);
+  private readonly kitService = inject(KitPecaService);
+  private readonly tabuleiroService = inject(TabuleiroService);
+  private readonly relogioService = inject(RelogioService);
   private readonly snackBar = inject(MatSnackBar);
 
   form!: FormGroup;
@@ -44,8 +55,14 @@ export class JogoXadrezFormComponent implements OnInit {
   isLoading = false;
   isSubmitting = false;
 
+  kits: KitPecaResponseDTO[] = [];
+  tabuleiros: TabuleiroResponseDTO[] = [];
+  relogios: RelogioResponseDTO[] = [];
+
   ngOnInit(): void {
     this.initForm();
+    this.carregarSelects();
+
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
       this.jogoId = Number(idParam);
@@ -60,10 +77,23 @@ export class JogoXadrezFormComponent implements OnInit {
       preco: [null, [Validators.required, Validators.min(0.01)]],
       descricao: ['', [Validators.required, Validators.maxLength(255)]],
       estoqueDisponivel: [null, [Validators.required, Validators.min(1)]],
-      custoProducao: [null, [Validators.required, Validators.min(0.01)]],
-      kitPecaId: [1, [Validators.required, Validators.min(1)]],
-      tabuleiroId: [1, [Validators.required, Validators.min(1)]],
+      kitPecaId: [null, [Validators.required]],
+      tabuleiroId: [null, [Validators.required]],
       relogioId: [null]
+    });
+  }
+
+  private carregarSelects(): void {
+    this.kitService.findAll().subscribe({
+      next: (dados) => (this.kits = dados)
+    });
+
+    this.tabuleiroService.findAll().subscribe({
+      next: (dados) => (this.tabuleiros = dados)
+    });
+
+    this.relogioService.findAll().subscribe({
+      next: (dados) => (this.relogios = dados)
     });
   }
 
@@ -76,21 +106,15 @@ export class JogoXadrezFormComponent implements OnInit {
           preco: jogo.preco,
           descricao: jogo.descricao,
           estoqueDisponivel: jogo.estoqueDisponivel,
-          custoProducao: jogo.custoProducao,
-          kitPecaId: jogo.kitPecaId ?? 1,
-          tabuleiroId: jogo.tabuleiroId ?? 1,
-          relogioId: jogo.relogioId ?? null
+          kitPecaId: jogo.kitPeca ? jogo.kitPeca.id : null,
+          tabuleiroId: jogo.tabuleiro ? jogo.tabuleiro.id : null,
+          relogioId: jogo.relogio ? jogo.relogio.id : null
         });
         this.isLoading = false;
       },
-      error: (err) => {
-        console.error('Erro ao buscar jogo de xadrez', err);
-        this.snackBar.open('Não foi possível carregar os dados do jogo.', 'Fechar', {
-          duration: 4000,
-          horizontalPosition: 'end',
-          verticalPosition: 'top'
-        });
-        this.router.navigate(['/jogos']);
+      error: () => {
+        this.isLoading = false;
+        this.router.navigate(['/admin/jogo-xadrez']);
       }
     });
   }
@@ -107,55 +131,42 @@ export class JogoXadrezFormComponent implements OnInit {
     }
 
     this.isSubmitting = true;
-    const jogoData: JogoXadrez = {
-      ...this.form.value
+    const formVal = this.form.value;
+
+    const jogoData: JogoXadrezRequestDTO = {
+      nome: formVal.nome,
+      preco: Number(formVal.preco),
+      descricao: formVal.descricao,
+      estoqueDisponivel: Number(formVal.estoqueDisponivel),
+      kitPecaId: Number(formVal.kitPecaId),
+      tabuleiroId: Number(formVal.tabuleiroId),
+      relogioId: formVal.relogioId ? Number(formVal.relogioId) : null
     };
 
-    if (this.isEditMode && this.jogoId) {
-      this.jogoService.update(this.jogoId, jogoData).subscribe({
-        next: () => {
-          this.snackBar.open('Jogo de xadrez atualizado com sucesso!', 'Fechar', {
-            duration: 3000,
-            horizontalPosition: 'end',
-            verticalPosition: 'top'
-          });
-          this.router.navigate(['/jogos']);
-        },
-        error: (err) => {
-          console.error('Erro ao atualizar jogo de xadrez', err);
-          this.snackBar.open('Erro ao atualizar jogo de xadrez. Verifique os dados.', 'Fechar', {
-            duration: 4000,
-            horizontalPosition: 'end',
-            verticalPosition: 'top'
-          });
-          this.isSubmitting = false;
-        }
-      });
-    } else {
-      this.jogoService.create(jogoData).subscribe({
-        next: () => {
-          this.snackBar.open('Jogo de xadrez cadastrado com sucesso!', 'Fechar', {
-            duration: 3000,
-            horizontalPosition: 'end',
-            verticalPosition: 'top'
-          });
-          this.router.navigate(['/jogos']);
-        },
-        error: (err) => {
-          console.error('Erro ao cadastrar jogo de xadrez', err);
-          this.snackBar.open('Erro ao cadastrar jogo de xadrez. Verifique os dados.', 'Fechar', {
-            duration: 4000,
-            horizontalPosition: 'end',
-            verticalPosition: 'top'
-          });
-          this.isSubmitting = false;
-        }
-      });
-    }
-  }
+    const action$: import('rxjs').Observable<unknown> = this.isEditMode
+      ? this.jogoService.update(this.jogoId!, jogoData)
+      : this.jogoService.create(jogoData);
 
-  cancelar(): void {
-    this.router.navigate(['/jogos']);
+    action$.subscribe({
+      next: () => {
+        this.snackBar.open(
+          `Jogo de xadrez ${this.isEditMode ? 'atualizado' : 'cadastrado'} com sucesso!`,
+          'Fechar',
+          {
+            duration: 3500,
+            horizontalPosition: 'end',
+            verticalPosition: 'top'
+          }
+        );
+        this.isSubmitting = false;
+        this.router.navigate(['/admin/jogo-xadrez']);
+      },
+      error: (err: any) => {
+        this.isSubmitting = false;
+        if (err.status === 422) {
+          applyServerValidationErrors(this.form, err.error);
+        }
+      }
+    });
   }
 }
-

@@ -1,0 +1,102 @@
+.page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.header-titles h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.subtitle {
+  margin: 4px 0 0 0;
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+.table-card {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.desconto-col {
+  color: #10b981;
+  font-weight: 500;
+}
+
+.total-valor {
+  font-size: 1rem;
+  color: #1e3a8a;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-badge.aguardando_pagamento {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.status-badge.pago {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.status-badge.enviado_para_entrega {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.status-badge.entregue {
+  background-color: #e0e7ff;
+  color: #3730a3;
+}
+
+.status-badge.cancelado {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.status-badge.estornado {
+  background-color: #f3f4f6;
+  color: #4b5563;
+}
+
+.acoes-th, .acoes-td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.no-data-cell {
+  text-align: center;
+  padding: 32px;
+  color: #6b7280;
+  font-style: italic;
+}
+
