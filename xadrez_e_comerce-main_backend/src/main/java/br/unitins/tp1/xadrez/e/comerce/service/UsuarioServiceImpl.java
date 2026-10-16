@@ -93,11 +93,15 @@ public class UsuarioServiceImpl implements UsuarioService {
             usuario = repository.findByEmail(email);
         }
 
+        if (email == null || email.isBlank()) {
+            return null;
+        }
+
         if (usuario == null) {
             Usuario novoUsuario = new Usuario();
             novoUsuario.setKeycloakId(keycloakId);
             novoUsuario.setEmail(email);
-            novoUsuario.setNome(nome);
+            novoUsuario.setNome(nome != null ? nome : "Usuário");
             novoUsuario.setCadastroCompleto(false);
             repository.persist(novoUsuario);
             repository.flush();

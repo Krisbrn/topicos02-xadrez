@@ -496,6 +496,60 @@
       },
       "notBefore": 0,
       "groups": []
+    },
+    {
+      "id": "a1b2c3d4-0000-0000-0000-000000000001",
+      "username": "admin",
+      "firstName": "Administrador",
+      "lastName": "Xeque-Mate",
+      "email": "admin@xadrez.com",
+      "emailVerified": true,
+      "createdTimestamp": 1780174517290,
+      "enabled": true,
+      "totp": false,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-xadrez-e-comerce",
+        "ADMIN"
+      ],
+      "clientRoles": {},
+      "notBefore": 0,
+      "groups": []
+    },
+    {
+      "id": "a1b2c3d4-0000-0000-0000-000000000002",
+      "username": "cliente",
+      "firstName": "Cliente",
+      "lastName": "Xeque-Mate",
+      "email": "cliente@xadrez.com",
+      "emailVerified": true,
+      "createdTimestamp": 1780174517295,
+      "enabled": true,
+      "totp": false,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "cliente123",
+          "temporary": false
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-xadrez-e-comerce",
+        "CLIENTE"
+      ],
+      "clientRoles": {},
+      "notBefore": 0,
+      "groups": []
     }
   ],
   "scopeMappings": [
@@ -672,10 +726,14 @@
       "clientAuthenticatorType": "client-secret",
       "secret": "jOMaZxFV2yr83XoTNIwoFnObpn8cRxKf",
       "redirectUris": [
-        "http://localhost:8080/*"
+        "http://localhost:8080/*",
+        "http://localhost:4200/*",
+        "http://localhost:4200"
       ],
       "webOrigins": [
-        "+"
+        "+",
+        "http://localhost:4200",
+        "*"
       ],
       "notBefore": 0,
       "bearerOnly": false,
