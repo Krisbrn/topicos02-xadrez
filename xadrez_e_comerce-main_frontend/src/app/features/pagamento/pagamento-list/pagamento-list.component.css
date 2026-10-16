@@ -1,0 +1,96 @@
+.page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.header-titles h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.subtitle {
+  margin: 4px 0 0 0;
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+.table-card {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.tipo-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: #e5e7eb;
+  color: #374151;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.status-badge.pendente {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.status-badge.autorizado {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.status-badge.recusado {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.status-badge.estornado {
+  background-color: #f3f4f6;
+  color: #4b5563;
+}
+
+.code-col {
+  font-family: monospace;
+  font-size: 0.85rem;
+}
+
+.total-valor {
+  color: #1e3a8a;
+  font-size: 0.95rem;
+}
+
+.no-data-cell {
+  text-align: center;
+  padding: 32px;
+  color: #6b7280;
+  font-style: italic;
+}
+

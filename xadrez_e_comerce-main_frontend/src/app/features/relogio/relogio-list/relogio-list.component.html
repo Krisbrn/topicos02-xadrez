@@ -1,0 +1,131 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Catálogo de Relógios</h1>
+      <p class="subtitle">Gerencie relógios de xadrez polimórficos (digitais com modos de tempo ou analógicos).</p>
+    </div>
+    <div class="header-actions">
+      <a mat-flat-button color="primary" routerLink="/admin/relogio/novo">
+        <mat-icon>add</mat-icon>
+        <span>Novo Relógio</span>
+      </a>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    @if (isLoading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1">
+        <!-- ID -->
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header># ID</th>
+          <td mat-cell *matCellDef="let r">#{{ r.id }}</td>
+        </ng-container>
+
+        <!-- Modelo -->
+        <ng-container matColumnDef="modelo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Modelo</th>
+          <td mat-cell *matCellDef="let r">
+            <div class="clock-cell">
+              <mat-icon class="clock-icon">timer</mat-icon>
+              <strong>{{ r.modelo }}</strong>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Tipo -->
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef>Tipo</th>
+          <td mat-cell *matCellDef="let r">
+            @if (r.relogioDigital) {
+              <span class="tipo-badge digital">DIGITAL</span>
+            } @else {
+              <span class="tipo-badge analogico">ANALÓGICO</span>
+            }
+          </td>
+        </ng-container>
+
+        <!-- Dimensões -->
+        <ng-container matColumnDef="dimensoes">
+          <th mat-header-cell *matHeaderCellDef>Dimensões</th>
+          <td mat-cell *matCellDef="let r">{{ r.dimensoes }}</td>
+        </ng-container>
+
+        <!-- Fabricante -->
+        <ng-container matColumnDef="fabricante">
+          <th mat-header-cell *matHeaderCellDef>Fabricante</th>
+          <td mat-cell *matCellDef="let r">{{ r.fabricante?.nome || '—' }}</td>
+        </ng-container>
+
+        <!-- Custo Produção -->
+        <ng-container matColumnDef="custoProducao">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Custo</th>
+          <td mat-cell *matCellDef="let r">{{ r.custoProducao | currency:'BRL' }}</td>
+        </ng-container>
+
+        <!-- Detalhes Específicos -->
+        <ng-container matColumnDef="detalhes">
+          <th mat-header-cell *matHeaderCellDef>Especificações</th>
+          <td mat-cell *matCellDef="let r" class="specs-cell">
+            @if (r.relogioDigital; as dig) {
+              <div class="spec-items">
+                <span>Incr: {{ dig.incremento }}s</span>
+                <span>Display Duplo: {{ dig.displayDuplo ? 'Sim' : 'Não' }}</span>
+                <span>Buzzer: {{ dig.temBuzzer ? 'Sim' : 'Não' }}</span>
+                @if (dig.modoTempo && dig.modoTempo.length > 0) {
+                  <span class="modos-tempo">[{{ dig.modoTempo.join(', ') }}]</span>
+                }
+              </div>
+            } @else if (r.relogioAnalogico; as ana) {
+              <div class="spec-items">
+                <span>Mecanismo: {{ ana.mecanismo?.nome || ana.mecanismo || '—' }}</span>
+                <span>Bandeira: {{ ana.temBandeira ? 'Sim' : 'Não' }}</span>
+                <span>Pilha: {{ ana.necessitaPilha ? 'Sim' : 'Não' }}</span>
+              </div>
+            }
+          </td>
+        </ng-container>
+
+        <!-- Data Cadastro -->
+        <ng-container matColumnDef="dataCadastro">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Cadastro</th>
+          <td mat-cell *matCellDef="let r">{{ r.dataCadastro | date:'dd/MM/yyyy HH:mm' }}</td>
+        </ng-container>
+
+        <!-- Ações -->
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef class="acoes-th">Ações</th>
+          <td mat-cell *matCellDef="let r" class="acoes-td">
+            <a mat-icon-button color="primary" [routerLink]="['/admin/relogio/editar', r.id]" matTooltip="Editar Relógio">
+              <mat-icon>edit</mat-icon>
+            </a>
+            <button mat-icon-button color="warn" (click)="excluirRelogio(r)" matTooltip="Excluir Relógio">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+            @if (!isLoading) {
+              Nenhum relógio cadastrado.
+            }
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [pageSize]="10"
+      [pageSizeOptions]="[5, 10, 20]"
+      showFirstLastButtons>
+    </mat-paginator>
+  </mat-card>
+</div>
+

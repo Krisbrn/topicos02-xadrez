@@ -15,7 +15,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
-import { KitPecaResponse } from '../../../core/models/kit-peca.model';
+import { KitPecaResponseDTO } from '../../../core/models/kit-peca.model';
 import { KitPecaService } from '../../../core/services/kit-peca.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { createNormalizedFilterPredicate } from '../../../shared/utils/table-filter.utils';
@@ -50,7 +50,7 @@ export class KitPecaListComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
 
   displayedColumns: string[] = ['id', 'fabricante', 'custoProducao', 'itens', 'dataCadastro', 'acoes'];
-  dataSource = new MatTableDataSource<KitPecaResponse>([]);
+  dataSource = new MatTableDataSource<KitPecaResponseDTO>([]);
   isLoading = false;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
@@ -62,7 +62,7 @@ export class KitPecaListComponent implements OnInit {
   }
 
   private configurarFiltro(): void {
-    this.dataSource.filterPredicate = createNormalizedFilterPredicate<KitPecaResponse>();
+    this.dataSource.filterPredicate = createNormalizedFilterPredicate<KitPecaResponseDTO>();
   }
 
   carregarKits(): void {
@@ -74,7 +74,7 @@ export class KitPecaListComponent implements OnInit {
         this.dataSource.sort = this.sort;
         this.isLoading = false;
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Erro ao carregar kits de peças', err);
         this.snackBar.open('Erro ao carregar lista de kits de peças.', 'Fechar', {
           duration: 4000,
@@ -104,18 +104,18 @@ export class KitPecaListComponent implements OnInit {
     }
   }
 
-  totalPecas(kit: KitPecaResponse): number {
-    return kit.itens?.reduce((acc, item) => acc + (item.quantidade || 0), 0) || 0;
+  totalPecas(kit: KitPecaResponseDTO): number {
+    return kit.itens?.reduce((acc: number, item: any) => acc + (item.quantidade || 0), 0) || 0;
   }
 
-  editarKit(kit: KitPecaResponse, event?: Event): void {
+  editarKit(kit: KitPecaResponseDTO, event?: Event): void {
     if (event) {
       event.stopPropagation();
     }
-    this.router.navigate(['/kits/editar', kit.id]);
+    this.router.navigate(['/admin/kit-peca/editar', kit.id]);
   }
 
-  excluirKit(kit: KitPecaResponse, event?: Event): void {
+  excluirKit(kit: KitPecaResponseDTO, event?: Event): void {
     if (event) {
       event.stopPropagation();
     }

@@ -1,0 +1,96 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Catálogo de Tabuleiros</h1>
+      <p class="subtitle">Gerencie os tabuleiros cadastrados com especificação de tamanho, material e fabricante.</p>
+    </div>
+    <div class="header-actions">
+      <a mat-flat-button color="primary" routerLink="/admin/tabuleiro/novo">
+        <mat-icon>add</mat-icon>
+        <span>Novo Tabuleiro</span>
+      </a>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    @if (isLoading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1">
+        <!-- ID -->
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header># ID</th>
+          <td mat-cell *matCellDef="let tab">#{{ tab.id }}</td>
+        </ng-container>
+
+        <!-- Tamanho -->
+        <ng-container matColumnDef="tamanho">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Tamanho</th>
+          <td mat-cell *matCellDef="let tab">
+            <div class="tab-cell">
+              <mat-icon class="tab-icon">grid_view</mat-icon>
+              <strong>{{ tab.tamanho }}</strong>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Material -->
+        <ng-container matColumnDef="material">
+          <th mat-header-cell *matHeaderCellDef>Material</th>
+          <td mat-cell *matCellDef="let tab">{{ tab.material?.nome || '—' }}</td>
+        </ng-container>
+
+        <!-- Fabricante -->
+        <ng-container matColumnDef="fabricante">
+          <th mat-header-cell *matHeaderCellDef>Fabricante</th>
+          <td mat-cell *matCellDef="let tab">{{ tab.fabricante?.nome || '—' }}</td>
+        </ng-container>
+
+        <!-- Custo Produção -->
+        <ng-container matColumnDef="custoProducao">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Custo de Produção</th>
+          <td mat-cell *matCellDef="let tab">{{ tab.custoProducao | currency:'BRL' }}</td>
+        </ng-container>
+
+        <!-- Data Cadastro -->
+        <ng-container matColumnDef="dataCadastro">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Cadastro</th>
+          <td mat-cell *matCellDef="let tab">{{ tab.dataCadastro | date:'dd/MM/yyyy HH:mm' }}</td>
+        </ng-container>
+
+        <!-- Ações -->
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef class="acoes-th">Ações</th>
+          <td mat-cell *matCellDef="let tab" class="acoes-td">
+            <a mat-icon-button color="primary" [routerLink]="['/admin/tabuleiro/editar', tab.id]" matTooltip="Editar Tabuleiro">
+              <mat-icon>edit</mat-icon>
+            </a>
+            <button mat-icon-button color="warn" (click)="excluirTabuleiro(tab)" matTooltip="Excluir Tabuleiro">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+            @if (!isLoading) {
+              Nenhum tabuleiro cadastrado.
+            }
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [pageSize]="10"
+      [pageSizeOptions]="[5, 10, 20]"
+      showFirstLastButtons>
+    </mat-paginator>
+  </mat-card>
+</div>
+

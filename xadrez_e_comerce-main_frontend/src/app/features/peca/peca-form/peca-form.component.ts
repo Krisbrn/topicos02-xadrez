@@ -1,0 +1,152 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+
+import { EnumItem, PecaRequestDTO } from '../../../core/models/peca.model';
+import { MaterialAdminResponseDTO } from '../../../core/models/material.model';
+import { PecaService } from '../../../core/services/peca.service';
+import { MaterialService } from '../../../core/services/material.service';
+import { applyServerValidationErrors } from '../../../shared/utils/form-error.utils';
+
+@Component({
+  selector: 'app-peca-form',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressBarModule
+  ],
+  templateUrl: './peca-form.component.html',
+  styleUrls: ['./peca-form.component.css']
+})
+export class PecaFormComponent implements OnInit {
+  private readonly fb = inject(FormBuilder);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly pecaService = inject(PecaService);
+  private readonly materialService = inject(MaterialService);
+  private readonly snackBar = inject(MatSnackBar);
+
+  form!: FormGroup;
+  pecaId: number | null = null;
+  isEditMode = false;
+  isLoading = false;
+  isSubmitting = false;
+
+  cores: EnumItem[] = [];
+  tipos: EnumItem[] = [];
+  materiais: MaterialAdminResponseDTO[] = [];
+
+  ngOnInit(): void {
+    this.initForm();
+    this.carregarSelects();
+
+    const idParam = this.route.snapshot.paramMap.get('id');
+    if (idParam) {
+      this.pecaId = Number(idParam);
+      this.isEditMode = true;
+      this.carregarPeca(this.pecaId);
+    }
+  }
+
+  private initForm(): void {
+    this.form = this.fb.group({
+      corId: [null, [Validators.required]],
+      tipoId: [null, [Validators.required]],
+      materialId: [null, [Validators.required]],
+      diametroCm: [null, [Validators.required, Validators.min(0.01)]],
+      alturaCm: [null, [Validators.required, Validators.min(0.01)]]
+    });
+  }
+
+  private carregarSelects(): void {
+    this.pecaService.findCores().subscribe({
+      next: (dados) => (this.cores = dados)
+    });
+
+    this.pecaService.findTipos().subscribe({
+      next: (dados) => (this.tipos = dados)
+    });
+
+    this.materialService.findAll().subscribe({
+      next: (dados) => (this.materiais = dados)
+    });
+  }
+
+  private carregarPeca(id: number): void {
+    this.isLoading = true;
+    this.pecaService.findById(id).subscribe({
+      next: (peca) => {
+        // Encontrar os IDs correspondentes à cor e tipo caso venham por nome
+        const corEncontrada = this.cores.find((c) => c.nome.toLowerCase() === peca.cor?.toLowerCase());
+        const tipoEncontrado = this.tipos.find((t) => t.nome.toLowerCase() === peca.tipo?.toLowerCase());
+
+        this.form.patchValue({
+          corId: corEncontrada ? corEncontrada.id : (peca.cor === 'Branco' ? 2 : 1),
+          tipoId: tipoEncontrado ? tipoEncontrado.id : null,
+          materialId: peca.material ? peca.material.id : null,
+          diametroCm: peca.diametroCm,
+          alturaCm: peca.alturaCm
+        });
+        this.isLoading = false;
+      },
+      error: () => {
+        this.isLoading = false;
+        this.router.navigate(['/admin/peca']);
+      }
+    });
+  }
+
+  salvar(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.snackBar.open('Preencha todos os campos obrigatórios com valores válidos.', 'Fechar', { duration: 3500 });
+      return;
+    }
+
+    this.isSubmitting = true;
+    const formVal = this.form.value;
+
+    const payload: PecaRequestDTO = {
+      corId: Number(formVal.corId),
+      tipoId: Number(formVal.tipoId),
+      materialId: Number(formVal.materialId),
+      diametroCm: Number(formVal.diametroCm),
+      alturaCm: Number(formVal.alturaCm)
+    };
+
+    const action$: import('rxjs').Observable<unknown> = this.isEditMode
+      ? this.pecaService.update(this.pecaId!, payload)
+      : this.pecaService.create(payload);
+
+    action$.subscribe({
+      next: () => {
+        this.snackBar.open(`Peça ${this.isEditMode ? 'atualizada' : 'cadastrada'} com sucesso!`, 'OK', { duration: 3500 });
+        this.isSubmitting = false;
+        this.router.navigate(['/admin/peca']);
+      },
+      error: (err: any) => {
+        this.isSubmitting = false;
+        if (err.status === 422) {
+          applyServerValidationErrors(this.form, err.error);
+        }
+      }
+    });
+  }
+}

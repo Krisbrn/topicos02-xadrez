@@ -13,8 +13,13 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-import { FabricanteResponse, KitPecaRequest, PecaResponse } from '../../../core/models/kit-peca.model';
+import { FabricanteResponseDTO } from '../../../core/models/fabricante.model';
+import { KitPecaRequestDTO } from '../../../core/models/kit-peca.model';
+import { PecaResponseDTO } from '../../../core/models/peca.model';
 import { KitPecaService } from '../../../core/services/kit-peca.service';
+import { FabricanteService } from '../../../core/services/fabricante.service';
+import { PecaService } from '../../../core/services/peca.service';
+import { applyServerValidationErrors } from '../../../shared/utils/form-error.utils';
 
 @Component({
   selector: 'app-kit-peca-form',
@@ -42,6 +47,8 @@ export class KitPecaFormComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly kitService = inject(KitPecaService);
+  private readonly fabricanteService = inject(FabricanteService);
+  private readonly pecaService = inject(PecaService);
   private readonly snackBar = inject(MatSnackBar);
 
   form!: FormGroup;
@@ -50,8 +57,8 @@ export class KitPecaFormComponent implements OnInit {
   isLoading = false;
   isSubmitting = false;
 
-  fabricantes: FabricanteResponse[] = [];
-  pecas: PecaResponse[] = [];
+  fabricantes: FabricanteResponseDTO[] = [];
+  pecas: PecaResponseDTO[] = [];
 
   get itensFormArray(): FormArray {
     return this.form.get('itens') as FormArray;
@@ -104,14 +111,12 @@ export class KitPecaFormComponent implements OnInit {
   }
 
   private carregarOpcoesAuxiliares(): void {
-    this.kitService.findFabricantes().subscribe({
-      next: (dados) => (this.fabricantes = dados),
-      error: () => console.warn('Não foi possível listar fabricantes. Uso de ID manual habilitado.')
+    this.fabricanteService.findAll().subscribe({
+      next: (dados) => (this.fabricantes = dados)
     });
 
-    this.kitService.findPecas().subscribe({
-      next: (dados) => (this.pecas = dados),
-      error: () => console.warn('Não foi possível listar peças. Uso de ID manual habilitado.')
+    this.pecaService.findAll().subscribe({
+      next: (dados) => (this.pecas = dados)
     });
   }
 
@@ -135,16 +140,15 @@ export class KitPecaFormComponent implements OnInit {
 
         this.isLoading = false;
       },
-      error: (err) => {
-        console.error('Erro ao buscar kit de peças', err);
-        this.snackBar.open('Não foi possível carregar os dados do kit.', 'Fechar', {
-          duration: 4000,
-          horizontalPosition: 'end',
-          verticalPosition: 'top'
-        });
-        this.router.navigate(['/kits']);
+      error: () => {
+        this.isLoading = false;
+        this.router.navigate(['/admin/kit-peca']);
       }
     });
+  }
+
+  cancelar(): void {
+    this.router.navigate(['/admin/kit-peca']);
   }
 
   salvar(): void {
@@ -160,7 +164,7 @@ export class KitPecaFormComponent implements OnInit {
 
     this.isSubmitting = true;
 
-    const payload: KitPecaRequest = {
+    const payload: KitPecaRequestDTO = {
       fabricanteId: Number(this.form.value.fabricanteId),
       custoProducao: Number(this.form.value.custoProducao),
       itens: this.itensFormArray.value.map((item: { pecaId: number; quantidade: number }) => ({
@@ -169,52 +173,30 @@ export class KitPecaFormComponent implements OnInit {
       }))
     };
 
-    if (this.isEditMode && this.kitId) {
-      this.kitService.update(this.kitId, payload).subscribe({
-        next: () => {
-          this.snackBar.open('Kit de peças atualizado com sucesso!', 'Fechar', {
-            duration: 3000,
-            horizontalPosition: 'end',
-            verticalPosition: 'top'
-          });
-          this.router.navigate(['/kits']);
-        },
-        error: (err) => {
-          console.error('Erro ao atualizar kit de peças', err);
-          const msg = err.error?.message || 'Erro ao atualizar kit de peças. Verifique os dados.';
-          this.snackBar.open(msg, 'Fechar', {
-            duration: 4000,
-            horizontalPosition: 'end',
-            verticalPosition: 'top'
-          });
-          this.isSubmitting = false;
-        }
-      });
-    } else {
-      this.kitService.create(payload).subscribe({
-        next: () => {
-          this.snackBar.open('Kit de peças cadastrado com sucesso!', 'Fechar', {
-            duration: 3000,
-            horizontalPosition: 'end',
-            verticalPosition: 'top'
-          });
-          this.router.navigate(['/kits']);
-        },
-        error: (err) => {
-          console.error('Erro ao cadastrar kit de peças', err);
-          const msg = err.error?.message || 'Erro ao cadastrar kit de peças. Verifique os dados.';
-          this.snackBar.open(msg, 'Fechar', {
-            duration: 4000,
-            horizontalPosition: 'end',
-            verticalPosition: 'top'
-          });
-          this.isSubmitting = false;
-        }
-      });
-    }
-  }
+    const action$: import('rxjs').Observable<unknown> = this.isEditMode
+      ? this.kitService.update(this.kitId!, payload)
+      : this.kitService.create(payload);
 
-  cancelar(): void {
-    this.router.navigate(['/kits']);
+    action$.subscribe({
+      next: () => {
+        this.snackBar.open(
+          `Kit de peças ${this.isEditMode ? 'atualizado' : 'cadastrado'} com sucesso!`,
+          'Fechar',
+          {
+            duration: 4000,
+            horizontalPosition: 'end',
+            verticalPosition: 'top'
+          }
+        );
+        this.isSubmitting = false;
+        this.router.navigate(['/admin/kit-peca']);
+      },
+      error: (err: any) => {
+        this.isSubmitting = false;
+        if (err.status === 422) {
+          applyServerValidationErrors(this.form, err.error);
+        }
+      }
+    });
   }
 }

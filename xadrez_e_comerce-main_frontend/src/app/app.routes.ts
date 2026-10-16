@@ -1,76 +1,182 @@
 import { Routes } from '@angular/router';
+import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
 
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'jogos',
+    redirectTo: 'admin/pedidos',
     pathMatch: 'full'
   },
   {
-    path: 'jogos',
-    loadComponent: () =>
-      import('./features/jogo-xadrez/jogo-xadrez-list/jogo-xadrez-list.component').then(
-        (m) => m.JogoXadrezListComponent
-      )
-  },
-  {
-    path: 'jogos/novo',
-    loadComponent: () =>
-      import('./features/jogo-xadrez/jogo-xadrez-form/jogo-xadrez-form.component').then(
-        (m) => m.JogoXadrezFormComponent
-      )
-  },
-  {
-    path: 'jogos/editar/:id',
-    loadComponent: () =>
-      import('./features/jogo-xadrez/jogo-xadrez-form/jogo-xadrez-form.component').then(
-        (m) => m.JogoXadrezFormComponent
-      )
-  },
-  {
-    path: 'kits',
-    loadComponent: () =>
-      import('./features/kit-peca/kit-peca-list/kit-peca-list.component').then(
-        (m) => m.KitPecaListComponent
-      )
-  },
-  {
-    path: 'kits/novo',
-    loadComponent: () =>
-      import('./features/kit-peca/kit-peca-form/kit-peca-form.component').then(
-        (m) => m.KitPecaFormComponent
-      )
-  },
-  {
-    path: 'kits/editar/:id',
-    loadComponent: () =>
-      import('./features/kit-peca/kit-peca-form/kit-peca-form.component').then(
-        (m) => m.KitPecaFormComponent
-      )
-  },
-  {
-    path: 'clientes',
-    loadComponent: () =>
-      import('./features/cliente/cliente-list/cliente-list.component').then(
-        (m) => m.ClienteListComponent
-      )
-  },
-  {
-    path: 'clientes/novo',
-    loadComponent: () =>
-      import('./features/cliente/cliente-form/cliente-form.component').then(
-        (m) => m.ClienteFormComponent
-      )
-  },
-  {
-    path: 'clientes/editar/:id',
-    loadComponent: () =>
-      import('./features/cliente/cliente-form/cliente-form.component').then(
-        (m) => m.ClienteFormComponent
-      )
+    path: 'admin',
+    component: AdminLayoutComponent,
+    children: [
+      {
+        path: '',
+        redirectTo: 'pedidos',
+        pathMatch: 'full'
+      },
+      // A. Gestão de Pedidos e Simulação de Pagamentos
+      {
+        path: 'pedidos',
+        loadComponent: () =>
+          import('./features/pedido/pedido-list/pedido-list.component').then((m) => m.PedidoListComponent)
+      },
+      {
+        path: 'pedidos/:id',
+        loadComponent: () =>
+          import('./features/pedido/pedido-detail/pedido-detail.component').then((m) => m.PedidoDetailComponent)
+      },
+      {
+        path: 'pagamentos',
+        loadComponent: () =>
+          import('./features/pagamento/pagamento-list/pagamento-list.component').then((m) => m.PagamentoListComponent)
+      },
+
+      // B. Gestão de Usuários
+      {
+        path: 'usuarios',
+        loadComponent: () =>
+          import('./features/usuario/usuario-list/usuario-list.component').then((m) => m.UsuarioListComponent)
+      },
+
+      // C. Gestão de Cupons
+      {
+        path: 'cupom',
+        loadComponent: () =>
+          import('./features/cupom/cupom-list/cupom-list.component').then((m) => m.CupomListComponent)
+      },
+      {
+        path: 'cupom/novo',
+        loadComponent: () =>
+          import('./features/cupom/cupom-form/cupom-form.component').then((m) => m.CupomFormComponent)
+      },
+      {
+        path: 'cupom/editar/:id',
+        loadComponent: () =>
+          import('./features/cupom/cupom-form/cupom-form.component').then((m) => m.CupomFormComponent)
+      },
+
+      // D. Catálogo: Fabricantes e Materiais
+      {
+        path: 'fabricante',
+        loadComponent: () =>
+          import('./features/fabricante/fabricante-list/fabricante-list.component').then((m) => m.FabricanteListComponent)
+      },
+      {
+        path: 'fabricante/novo',
+        loadComponent: () =>
+          import('./features/fabricante/fabricante-form/fabricante-form.component').then((m) => m.FabricanteFormComponent)
+      },
+      {
+        path: 'fabricante/editar/:id',
+        loadComponent: () =>
+          import('./features/fabricante/fabricante-form/fabricante-form.component').then((m) => m.FabricanteFormComponent)
+      },
+      {
+        path: 'material',
+        loadComponent: () =>
+          import('./features/material/material-list/material-list.component').then((m) => m.MaterialListComponent)
+      },
+      {
+        path: 'material/novo',
+        loadComponent: () =>
+          import('./features/material/material-form/material-form.component').then((m) => m.MaterialFormComponent)
+      },
+      {
+        path: 'material/editar/:id',
+        loadComponent: () =>
+          import('./features/material/material-form/material-form.component').then((m) => m.MaterialFormComponent)
+      },
+
+      // E. Catálogo: Peças Avulsas
+      {
+        path: 'peca',
+        loadComponent: () =>
+          import('./features/peca/peca-list/peca-list.component').then((m) => m.PecaListComponent)
+      },
+      {
+        path: 'peca/novo',
+        loadComponent: () =>
+          import('./features/peca/peca-form/peca-form.component').then((m) => m.PecaFormComponent)
+      },
+      {
+        path: 'peca/editar/:id',
+        loadComponent: () =>
+          import('./features/peca/peca-form/peca-form.component').then((m) => m.PecaFormComponent)
+      },
+
+      // F. Catálogo: Kits de Peças
+      {
+        path: 'kit-peca',
+        loadComponent: () =>
+          import('./features/kit-peca/kit-peca-list/kit-peca-list.component').then((m) => m.KitPecaListComponent)
+      },
+      {
+        path: 'kit-peca/novo',
+        loadComponent: () =>
+          import('./features/kit-peca/kit-peca-form/kit-peca-form.component').then((m) => m.KitPecaFormComponent)
+      },
+      {
+        path: 'kit-peca/editar/:id',
+        loadComponent: () =>
+          import('./features/kit-peca/kit-peca-form/kit-peca-form.component').then((m) => m.KitPecaFormComponent)
+      },
+
+      // G. Catálogo: Tabuleiros
+      {
+        path: 'tabuleiro',
+        loadComponent: () =>
+          import('./features/tabuleiro/tabuleiro-list/tabuleiro-list.component').then((m) => m.TabuleiroListComponent)
+      },
+      {
+        path: 'tabuleiro/novo',
+        loadComponent: () =>
+          import('./features/tabuleiro/tabuleiro-form/tabuleiro-form.component').then((m) => m.TabuleiroFormComponent)
+      },
+      {
+        path: 'tabuleiro/editar/:id',
+        loadComponent: () =>
+          import('./features/tabuleiro/tabuleiro-form/tabuleiro-form.component').then((m) => m.TabuleiroFormComponent)
+      },
+
+      // H. Catálogo: Relógios (Polimórfico)
+      {
+        path: 'relogio',
+        loadComponent: () =>
+          import('./features/relogio/relogio-list/relogio-list.component').then((m) => m.RelogioListComponent)
+      },
+      {
+        path: 'relogio/novo',
+        loadComponent: () =>
+          import('./features/relogio/relogio-form/relogio-form.component').then((m) => m.RelogioFormComponent)
+      },
+      {
+        path: 'relogio/editar/:id',
+        loadComponent: () =>
+          import('./features/relogio/relogio-form/relogio-form.component').then((m) => m.RelogioFormComponent)
+      },
+
+      // I. Catálogo: Jogo de Xadrez Completo
+      {
+        path: 'jogo-xadrez',
+        loadComponent: () =>
+          import('./features/jogo-xadrez/jogo-xadrez-list/jogo-xadrez-list.component').then((m) => m.JogoXadrezListComponent)
+      },
+      {
+        path: 'jogo-xadrez/novo',
+        loadComponent: () =>
+          import('./features/jogo-xadrez/jogo-xadrez-form/jogo-xadrez-form.component').then((m) => m.JogoXadrezFormComponent)
+      },
+      {
+        path: 'jogo-xadrez/editar/:id',
+        loadComponent: () =>
+          import('./features/jogo-xadrez/jogo-xadrez-form/jogo-xadrez-form.component').then((m) => m.JogoXadrezFormComponent)
+      }
+    ]
   },
   {
     path: '**',
-    redirectTo: 'jogos'
+    redirectTo: 'admin/pedidos'
   }
 ];

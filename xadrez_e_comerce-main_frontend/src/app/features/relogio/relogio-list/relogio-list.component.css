@@ -1,0 +1,99 @@
+.page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.header-titles h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.subtitle {
+  margin: 4px 0 0 0;
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+.table-card {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.clock-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clock-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  color: #3b82f6;
+}
+
+.tipo-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.tipo-badge.digital {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.tipo-badge.analogico {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.specs-cell {
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.spec-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.modos-tempo {
+  color: #4338ca;
+  font-weight: 600;
+}
+
+.acoes-th, .acoes-td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.no-data-cell {
+  text-align: center;
+  padding: 32px;
+  color: #6b7280;
+  font-style: italic;
+}
+

@@ -1,0 +1,102 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Catálogo de Fabricantes</h1>
+      <p class="subtitle">Gerencie os fabricantes credenciados para confecção de peças, tabuleiros e relógios.</p>
+    </div>
+    <div class="header-actions">
+      <a mat-flat-button color="primary" routerLink="/admin/fabricante/novo">
+        <mat-icon>add</mat-icon>
+        <span>Novo Fabricante</span>
+      </a>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    <div class="filter-header">
+      <form (ngSubmit)="carregarFabricantes()" class="search-form">
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Pesquisar fabricante por nome</mat-label>
+          <input matInput [(ngModel)]="filtroNome" name="filtroNome" placeholder="Ex: Staunton Brasil">
+          @if (filtroNome) {
+            <button matSuffix mat-icon-button type="button" (click)="limparFiltro()" aria-label="Limpar">
+              <mat-icon>clear</mat-icon>
+            </button>
+          }
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+        <button mat-stroked-button color="primary" type="submit" [disabled]="isLoading">
+          Buscar
+        </button>
+      </form>
+    </div>
+
+    @if (isLoading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1">
+        <!-- ID -->
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header># ID</th>
+          <td mat-cell *matCellDef="let fab">#{{ fab.id }}</td>
+        </ng-container>
+
+        <!-- Nome -->
+        <ng-container matColumnDef="nome">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Nome do Fabricante</th>
+          <td mat-cell *matCellDef="let fab">
+            <div class="fab-name-cell">
+              <mat-icon class="fab-icon">factory</mat-icon>
+              <strong>{{ fab.nome }}</strong>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- CNPJ -->
+        <ng-container matColumnDef="cnpj">
+          <th mat-header-cell *matHeaderCellDef>CNPJ</th>
+          <td mat-cell *matCellDef="let fab">{{ fab.cnpj }}</td>
+        </ng-container>
+
+        <!-- Telefone -->
+        <ng-container matColumnDef="telefone">
+          <th mat-header-cell *matHeaderCellDef>Telefone</th>
+          <td mat-cell *matCellDef="let fab">{{ fab.telefone }}</td>
+        </ng-container>
+
+        <!-- Ações -->
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef class="acoes-th">Ações</th>
+          <td mat-cell *matCellDef="let fab" class="acoes-td">
+            <a mat-icon-button color="primary" [routerLink]="['/admin/fabricante/editar', fab.id]" matTooltip="Editar Fabricante">
+              <mat-icon>edit</mat-icon>
+            </a>
+            <button mat-icon-button color="warn" (click)="excluirFabricante(fab)" matTooltip="Excluir Fabricante">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+            @if (!isLoading) {
+              Nenhum fabricante encontrado.
+            }
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [pageSize]="10"
+      [pageSizeOptions]="[5, 10, 20]"
+      showFirstLastButtons>
+    </mat-paginator>
+  </mat-card>
+</div>
+

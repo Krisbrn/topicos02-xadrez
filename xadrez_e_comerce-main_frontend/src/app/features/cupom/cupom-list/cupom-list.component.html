@@ -1,0 +1,125 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Gestão de Cupons</h1>
+      <p class="subtitle">Cadastre e gerencie cupons de desconto (fixo, percentual ou frete grátis).</p>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="carregarCupons()" [disabled]="isLoading">
+        <mat-icon>refresh</mat-icon>
+        <span>Atualizar</span>
+      </button>
+      <a mat-flat-button color="primary" routerLink="/admin/cupom/novo">
+        <mat-icon>add</mat-icon>
+        <span>Novo Cupom</span>
+      </a>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    @if (isLoading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1">
+        <!-- ID -->
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header># ID</th>
+          <td mat-cell *matCellDef="let cupom">#{{ cupom.id }}</td>
+        </ng-container>
+
+        <!-- Código -->
+        <ng-container matColumnDef="codigo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Código</th>
+          <td mat-cell *matCellDef="let cupom">
+            <span class="cupom-codigo">{{ cupom.codigo }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Tipo -->
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</th>
+          <td mat-cell *matCellDef="let cupom">
+            <span class="tipo-chip">{{ cupom.tipo }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Valor -->
+        <ng-container matColumnDef="valor">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Valor</th>
+          <td mat-cell *matCellDef="let cupom">
+            @if (cupom.tipo === 'PERCENTUAL') {
+              <strong>{{ cupom.valor }}%</strong>
+            } @else if (cupom.tipo === 'FIXO') {
+              <strong>{{ cupom.valor | currency:'BRL' }}</strong>
+            } @else {
+              <span class="frete-gratis">Frete Grátis</span>
+            }
+          </td>
+        </ng-container>
+
+        <!-- Validade -->
+        <ng-container matColumnDef="dataValidade">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Validade</th>
+          <td mat-cell *matCellDef="let cupom">
+            {{ cupom.dataValidade | date:'dd/MM/yyyy' }}
+          </td>
+        </ng-container>
+
+        <!-- Uso Máximo -->
+        <ng-container matColumnDef="usoMaximo">
+          <th mat-header-cell *matHeaderCellDef>Uso Máximo</th>
+          <td mat-cell *matCellDef="let cupom">{{ cupom.usoMaximo }}</td>
+        </ng-container>
+
+        <!-- Usos Realizados -->
+        <ng-container matColumnDef="usosRealizados">
+          <th mat-header-cell *matHeaderCellDef>Usados</th>
+          <td mat-cell *matCellDef="let cupom">{{ cupom.usosRealizados || 0 }}</td>
+        </ng-container>
+
+        <!-- Ativo -->
+        <ng-container matColumnDef="ativo">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let cupom">
+            <span class="status-indicator" [class.ativo]="cupom.ativo">
+              {{ cupom.ativo ? 'Ativo' : 'Inativo' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Ações -->
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef class="acoes-th">Ações</th>
+          <td mat-cell *matCellDef="let cupom" class="acoes-td">
+            <a mat-icon-button color="primary" [routerLink]="['/admin/cupom/editar', cupom.id]" matTooltip="Editar Cupom">
+              <mat-icon>edit</mat-icon>
+            </a>
+            <button mat-icon-button color="warn" (click)="excluirCupom(cupom)" matTooltip="Excluir Cupom">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+            @if (!isLoading) {
+              Nenhum cupom cadastrado.
+            }
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [pageSize]="10"
+      [pageSizeOptions]="[5, 10, 20]"
+      showFirstLastButtons>
+    </mat-paginator>
+  </mat-card>
+</div>
+

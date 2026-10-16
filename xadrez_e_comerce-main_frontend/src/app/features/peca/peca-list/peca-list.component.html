@@ -1,0 +1,104 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Catálogo de Peças Avulsas</h1>
+      <p class="subtitle">Cadastre e configure peças individuais por cor, tipo, material e medidas físicas.</p>
+    </div>
+    <div class="header-actions">
+      <a mat-flat-button color="primary" routerLink="/admin/peca/novo">
+        <mat-icon>add</mat-icon>
+        <span>Nova Peça</span>
+      </a>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    @if (isLoading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1">
+        <!-- ID -->
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header># ID</th>
+          <td mat-cell *matCellDef="let p">#{{ p.id }}</td>
+        </ng-container>
+
+        <!-- Tipo -->
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Tipo da Peça</th>
+          <td mat-cell *matCellDef="let p">
+            <div class="piece-cell">
+              <mat-icon class="piece-icon">extension</mat-icon>
+              <strong>{{ p.tipo }}</strong>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Cor -->
+        <ng-container matColumnDef="cor">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Cor</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="cor-badge" [ngClass]="p.cor?.toLowerCase()">
+              {{ p.cor }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Material -->
+        <ng-container matColumnDef="material">
+          <th mat-header-cell *matHeaderCellDef>Material</th>
+          <td mat-cell *matCellDef="let p">
+            {{ p.material?.nome || '—' }}
+          </td>
+        </ng-container>
+
+        <!-- Dimensões -->
+        <ng-container matColumnDef="dimensoes">
+          <th mat-header-cell *matHeaderCellDef>Dimensões (Alt x Diâm)</th>
+          <td mat-cell *matCellDef="let p">
+            {{ p.alturaCm }} cm alt. × {{ p.diametroCm }} cm ⌀
+          </td>
+        </ng-container>
+
+        <!-- Data de Cadastro -->
+        <ng-container matColumnDef="dataCadastro">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Cadastro</th>
+          <td mat-cell *matCellDef="let p">{{ p.dataCadastro | date:'dd/MM/yyyy HH:mm' }}</td>
+        </ng-container>
+
+        <!-- Ações -->
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef class="acoes-th">Ações</th>
+          <td mat-cell *matCellDef="let p" class="acoes-td">
+            <a mat-icon-button color="primary" [routerLink]="['/admin/peca/editar', p.id]" matTooltip="Editar Peça">
+              <mat-icon>edit</mat-icon>
+            </a>
+            <button mat-icon-button color="warn" (click)="excluirPeca(p)" matTooltip="Excluir Peça">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+            @if (!isLoading) {
+              Nenhuma peça avulsa cadastrada.
+            }
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [pageSize]="10"
+      [pageSizeOptions]="[5, 10, 20]"
+      showFirstLastButtons>
+    </mat-paginator>
+  </mat-card>
+</div>
+

@@ -1,0 +1,117 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-titles">
+      <div class="back-link">
+        <a mat-button routerLink="/admin/peca">
+          <mat-icon>arrow_back</mat-icon>
+          <span>Voltar para Lista de Peças</span>
+        </a>
+      </div>
+      <h1>{{ isEditMode ? 'Editar Peça #' + pecaId : 'Cadastrar Peça Avulsa' }}</h1>
+      <p class="subtitle">Selecione o tipo de peça, cor, material e suas medidas em centímetros.</p>
+    </div>
+  </div>
+
+  <mat-card class="form-card">
+    @if (isLoading || isSubmitting) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="salvar()" class="form-layout">
+        <div class="form-row">
+          <!-- Tipo da Peça -->
+          <mat-form-field appearance="outline" class="col-third">
+            <mat-label>Tipo da Peça</mat-label>
+            <mat-select formControlName="tipoId">
+              @for (tipo of tipos; track tipo.id) {
+                <mat-option [value]="tipo.id">{{ tipo.nome }}</mat-option>
+              }
+            </mat-select>
+            @if (form.get('tipoId')?.hasError('required')) {
+              <mat-error>O tipo de peça é obrigatório.</mat-error>
+            }
+            @if (form.get('tipoId')?.hasError('serverError')) {
+              <mat-error>{{ form.get('tipoId')?.getError('serverError') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- Cor da Peça -->
+          <mat-form-field appearance="outline" class="col-third">
+            <mat-label>Cor da Peça</mat-label>
+            <mat-select formControlName="corId">
+              @for (cor of cores; track cor.id) {
+                <mat-option [value]="cor.id">{{ cor.nome }}</mat-option>
+              }
+            </mat-select>
+            @if (form.get('corId')?.hasError('required')) {
+              <mat-error>A cor é obrigatória.</mat-error>
+            }
+            @if (form.get('corId')?.hasError('serverError')) {
+              <mat-error>{{ form.get('corId')?.getError('serverError') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- Material -->
+          <mat-form-field appearance="outline" class="col-third">
+            <mat-label>Material de Fabricação</mat-label>
+            <mat-select formControlName="materialId">
+              @for (mat of materiais; track mat.id) {
+                <mat-option [value]="mat.id">{{ mat.nome }}</mat-option>
+              }
+            </mat-select>
+            @if (form.get('materialId')?.hasError('required')) {
+              <mat-error>O material é obrigatório.</mat-error>
+            }
+            @if (form.get('materialId')?.hasError('serverError')) {
+              <mat-error>{{ form.get('materialId')?.getError('serverError') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <!-- Altura -->
+          <mat-form-field appearance="outline" class="col-half">
+            <mat-label>Altura (cm)</mat-label>
+            <input matInput type="number" formControlName="alturaCm" min="0.1" step="0.1" placeholder="Ex: 9.5">
+            <span matSuffix class="suffix-text">cm</span>
+            @if (form.get('alturaCm')?.hasError('required')) {
+              <mat-error>A altura é obrigatória.</mat-error>
+            }
+            @if (form.get('alturaCm')?.hasError('min')) {
+              <mat-error>A altura deve ser maior que 0.</mat-error>
+            }
+            @if (form.get('alturaCm')?.hasError('serverError')) {
+              <mat-error>{{ form.get('alturaCm')?.getError('serverError') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- Diâmetro -->
+          <mat-form-field appearance="outline" class="col-half">
+            <mat-label>Diâmetro da Base (cm)</mat-label>
+            <input matInput type="number" formControlName="diametroCm" min="0.1" step="0.1" placeholder="Ex: 3.8">
+            <span matSuffix class="suffix-text">cm</span>
+            @if (form.get('diametroCm')?.hasError('required')) {
+              <mat-error>O diâmetro é obrigatório.</mat-error>
+            }
+            @if (form.get('diametroCm')?.hasError('min')) {
+              <mat-error>O diâmetro deve ser maior que 0.</mat-error>
+            }
+            @if (form.get('diametroCm')?.hasError('serverError')) {
+              <mat-error>{{ form.get('diametroCm')?.getError('serverError') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-button type="button" routerLink="/admin/peca">Cancelar</button>
+          <button mat-flat-button color="primary" type="submit" [disabled]="isSubmitting">
+            <mat-icon>save</mat-icon>
+            <span>{{ isEditMode ? 'Atualizar Peça' : 'Salvar Peça' }}</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
+

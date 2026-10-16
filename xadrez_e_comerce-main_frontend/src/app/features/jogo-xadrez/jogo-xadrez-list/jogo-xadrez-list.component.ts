@@ -113,7 +113,7 @@ export class JogoXadrezListComponent implements OnInit {
     if (event) {
       event.stopPropagation();
     }
-    this.router.navigate(['/jogos/editar', jogo.id]);
+    this.router.navigate(['/admin/jogo-xadrez/editar', jogo.id]);
   }
 
   excluirJogo(jogo: JogoXadrez, event?: Event): void {
