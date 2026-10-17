@@ -530,3 +530,74 @@ insert into cupom_desconto (tipo, codigo, data_validade, ativo, uso_maximo, usos
 -- 13. REAJUSTE DA SEQUENCE (PostgreSQL)
 -- ==========================================================
 SELECT setval(pg_get_serial_sequence('relogio','id'), COALESCE((SELECT MAX(id) FROM relogio), 1));
+
+-- ==========================================================
+-- 14. USUARIOS / CLIENTES (IDs gerados: 1 a 3)
+-- ==========================================================
+insert into usuario (email, keycloak_id, nome, telefone, cpf, cadastro_completo, data_cadastro) values
+('cliente@xadrez.com', null, 'Cliente Teste Keycloak', '63 99200-1001', '11122233344', true, '2026-04-01 10:00:00'),
+('magnus.carlsen@xadrez.com', null, 'Magnus Carlsen', '11 98888-2002', '22233344455', true, '2026-04-02 11:30:00'),
+('beth.harmon@xadrez.com', null, 'Beth Harmon', '21 97777-3003', '33344455566', true, '2026-04-03 14:15:00');
+
+-- ==========================================================
+-- 15. ENDERECOS DOS CLIENTES (IDs gerados: 1 a 3)
+-- ==========================================================
+insert into endereco (usuario_id, rua, numero, complemento, bairro, cidade, estado, cep, data_cadastro) values
+(1, 'Quadra 104 Sul, Alameda 8', '15', 'Apto 302', 'Plano Diretor Sul', 'Palmas', 'TO', '77020-082', '2026-04-01 10:05:00'),
+(2, 'Avenida Paulista', '1578', 'Conjunto 1201', 'Bela Vista', 'São Paulo', 'SP', '01310-200', '2026-04-02 11:35:00'),
+(3, 'Avenida Atlântica', '1702', 'Cobertura', 'Copacabana', 'Rio de Janeiro', 'RJ', '22021-001', '2026-04-03 14:20:00');
+
+-- ==========================================================
+-- 16. PEDIDOS DE TESTE (IDs gerados: 1 a 6)
+-- Status válidos (Enum STRING): AGUARDANDO_PAGAMENTO, PAGO,
+-- ENVIADO_PARA_ENTREGA, ENTREGUE, CANCELADO, ESTORNADO
+-- ==========================================================
+insert into pedido (usuario_id, status, subtotal, desconto, frete, taxas, valortotal, cupom_id, rua, numero, complemento, bairro, cidade, estado, cep, data_cadastro, data_atualizacao) values
+-- Pedido 1: AGUARDANDO_PAGAMENTO (Cliente 1, com cupom ID 1 - FIXO R$ 10,00)
+(1, 'AGUARDANDO_PAGAMENTO', 449.90, 10.00, 25.00, 0.00, 464.90, 1, 'Quadra 104 Sul, Alameda 8', '15', 'Apto 302', 'Plano Diretor Sul', 'Palmas', 'TO', '77020-082', '2026-04-10 14:30:00', null),
+-- Pedido 2: PAGO (Cliente 2, sem cupom)
+(2, 'PAGO', 1199.80, 0.00, 35.00, 0.00, 1234.80, null, 'Avenida Paulista', '1578', 'Conjunto 1201', 'Bela Vista', 'São Paulo', 'SP', '01310-200', '2026-04-11 09:15:00', '2026-04-11 09:20:00'),
+-- Pedido 3: ENVIADO_PARA_ENTREGA (Cliente 3, com cupom ID 2 - PERCENTUAL 15%)
+(3, 'ENVIADO_PARA_ENTREGA', 599.90, 89.99, 0.00, 0.00, 509.91, 2, 'Avenida Atlântica', '1702', 'Cobertura', 'Copacabana', 'Rio de Janeiro', 'RJ', '22021-001', '2026-04-12 16:40:00', '2026-04-13 10:00:00'),
+-- Pedido 4: ENTREGUE (Cliente 1, com cupom ID 3 - FRETEGRATIS)
+(1, 'ENTREGUE', 779.80, 0.00, 0.00, 0.00, 779.80, 3, 'Quadra 104 Sul, Alameda 8', '15', 'Apto 302', 'Plano Diretor Sul', 'Palmas', 'TO', '77020-082', '2026-04-05 11:00:00', '2026-04-09 17:45:00'),
+-- Pedido 5: CANCELADO (Cliente 2, sem cupom)
+(2, 'CANCELADO', 249.90, 0.00, 20.00, 0.00, 269.90, null, 'Avenida Paulista', '1578', 'Conjunto 1201', 'Bela Vista', 'São Paulo', 'SP', '01310-200', '2026-04-08 19:20:00', '2026-04-08 20:00:00'),
+-- Pedido 6: ESTORNADO (Cliente 3, sem cupom)
+(3, 'ESTORNADO', 399.90, 0.00, 22.00, 0.00, 421.90, null, 'Avenida Atlântica', '1702', 'Cobertura', 'Copacabana', 'Rio de Janeiro', 'RJ', '22021-001', '2026-04-06 13:10:00', '2026-04-07 15:30:00');
+
+-- ==========================================================
+-- 17. ITENS DOS PEDIDOS (pedido_item)
+-- Referenciam jogos de xadrez existentes (jogo_id 1 a 7)
+-- ==========================================================
+insert into pedido_item (pedido_id, jogo_id, quantidade, precounitario, data_cadastro) values
+-- Itens do Pedido 1 (1x Jogo Clássico Madeira - ID 1: R$ 449.90)
+(1, 1, 1, 449.90, '2026-04-10 14:30:00'),
+-- Itens do Pedido 2 (1x Jogo Premium Mármore - ID 2: R$ 899.90 + 1x Jogo Básico - ID 3: R$ 299.90)
+(2, 2, 1, 899.90, '2026-04-11 09:15:00'),
+(2, 3, 1, 299.90, '2026-04-11 09:15:00'),
+-- Itens do Pedido 3 (1x Jogo Torneio Luxo - ID 7: R$ 599.90)
+(3, 7, 1, 599.90, '2026-04-12 16:40:00'),
+-- Itens do Pedido 4 (2x Jogo Escolar com Relógio - ID 5: R$ 389.90)
+(4, 5, 2, 389.90, '2026-04-05 11:00:00'),
+-- Itens do Pedido 5 (1x Jogo Escolar Básico - ID 4: R$ 249.90)
+(5, 4, 1, 249.90, '2026-04-08 19:20:00'),
+-- Itens do Pedido 6 (1x Jogo Torneio Compacto - ID 6: R$ 399.90)
+(6, 6, 1, 399.90, '2026-04-06 13:10:00');
+
+-- ==========================================================
+-- 18. PAGAMENTOS DOS PEDIDOS (SINGLE_TABLE: dtype PIX, CARTAO_CREDITO, BOLETO, CARTAO_DEBITO)
+-- ==========================================================
+insert into pagamento (dtype, pedido_id, status, valor, identificadortransacao, dataconfirmacao, chavepix, linhadigitavel, datavencimento, bandeira, parcelas, nometitular, ultimosdigitos, banco, data_cadastro, data_atualizacao) values
+-- Pagamento do Pedido 1 (PIX PENDENTE)
+('PIX', 1, 'PENDENTE', 464.90, 'TX-PIX-0001-2026', null, '00020126580014BR.GOV.BCB.PIX0136xadrez-ecommerce-pix-pedido-0001', null, null, null, null, null, null, null, '2026-04-10 14:31:00', null),
+-- Pagamento do Pedido 2 (CARTAO_CREDITO AUTORIZADO)
+('CARTAO_CREDITO', 2, 'AUTORIZADO', 1234.80, 'TX-CC-0002-2026', '2026-04-11 09:20:00', null, null, null, 'VISA', 3, 'MAGNUS CARLSEN', '4242', null, '2026-04-11 09:16:00', '2026-04-11 09:20:00'),
+-- Pagamento do Pedido 3 (PIX AUTORIZADO)
+('PIX', 3, 'AUTORIZADO', 509.91, 'TX-PIX-0003-2026', '2026-04-12 16:45:00', '00020126580014BR.GOV.BCB.PIX0136xadrez-ecommerce-pix-pedido-0003', null, null, null, null, null, null, null, '2026-04-12 16:41:00', '2026-04-12 16:45:00'),
+-- Pagamento do Pedido 4 (BOLETO AUTORIZADO)
+('BOLETO', 4, 'AUTORIZADO', 779.80, 'TX-BOL-0004-2026', '2026-04-06 08:30:00', null, '34191.79001 01043.510047 91020.150008 8 96850000077980', '2026-04-08', null, null, null, null, null, '2026-04-05 11:02:00', '2026-04-06 08:30:00'),
+-- Pagamento do Pedido 5 (CARTAO_CREDITO RECUSADO)
+('CARTAO_CREDITO', 5, 'RECUSADO', 269.90, 'TX-CC-0005-2026', null, null, null, null, 'MASTERCARD', 1, 'MAGNUS CARLSEN', '5100', null, '2026-04-08 19:22:00', '2026-04-08 20:00:00'),
+-- Pagamento do Pedido 6 (CARTAO_DEBITO ESTORNADO)
+('CARTAO_DEBITO', 6, 'ESTORNADO', 421.90, 'TX-CD-0006-2026', '2026-04-06 13:15:00', null, null, null, null, null, 'BETH HARMON', '8899', 'Banco do Brasil', '2026-04-06 13:12:00', '2026-04-07 15:30:00');

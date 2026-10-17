@@ -40,6 +40,7 @@ public class UsuarioResource {
     @GET
     public Response findAll() {
         List<UsuarioResponseDTO> lista = keycloakAdminService.listarUsuarios().stream()
+                .filter(u -> u.getServiceAccountClientId() == null && u.getEmail() != null && !u.getEmail().isBlank())
                 .map(this::toAdminResponseDTO)
                 .toList();
         return Response.ok(lista).build();
