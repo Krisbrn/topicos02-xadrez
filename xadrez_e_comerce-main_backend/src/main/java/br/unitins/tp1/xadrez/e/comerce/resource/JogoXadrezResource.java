@@ -27,7 +27,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @Tag(name = "Admin - Jogo Xadrez")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-//@RolesAllowed("ADMIN")
+@RolesAllowed("ADMIN")
 public class JogoXadrezResource {
 
     @Inject
@@ -82,7 +82,7 @@ public class JogoXadrezResource {
     @Transactional
     public Response update(@PathParam("id") Long id, @Valid JogoXadrezRequestDTO dto) {
         service.update(id, dto);
-        
+
         return Response.noContent().build();
     }
 

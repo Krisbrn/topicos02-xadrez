@@ -1,15 +1,25 @@
 import { Routes } from '@angular/router';
 import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
+import { authGuard, emObrasGuard, rootRedirectGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'admin/pedidos',
-    pathMatch: 'full'
+    pathMatch: 'full',
+    canActivate: [rootRedirectGuard],
+    children: []
+  },
+  {
+    path: 'em-obras',
+    canActivate: [emObrasGuard],
+    loadComponent: () =>
+      import('./features/em-obras/em-obras.component').then((m) => m.EmObrasComponent)
   },
   {
     path: 'admin',
     component: AdminLayoutComponent,
+    canActivate: [authGuard],
+    canActivateChild: [authGuard],
     children: [
       {
         path: '',
@@ -177,6 +187,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: 'admin/pedidos'
+    redirectTo: ''
   }
 ];

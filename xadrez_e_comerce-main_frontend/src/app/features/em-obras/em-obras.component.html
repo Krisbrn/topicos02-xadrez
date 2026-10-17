@@ -1,0 +1,32 @@
+<div class="em-obras-container">
+  <mat-card class="em-obras-card" appearance="outlined">
+    <mat-card-header class="em-obras-header">
+      <div class="icon-badge">
+        <mat-icon class="construction-icon">construction</mat-icon>
+      </div>
+      <mat-card-title class="title">Área do Cliente em Obras</mat-card-title>
+      <mat-card-subtitle class="subtitle">Módulo em Desenvolvimento</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content class="em-obras-content">
+      @if (authService.user; as user) {
+        <p class="greeting">
+          Olá, <strong>{{ user.nome }}</strong> ({{ user.email || user.username }})!
+        </p>
+      }
+      <p class="description">
+        Você está autenticado com perfil de <strong>Cliente</strong>. No momento, nossa vitrine e área exclusiva de compras estão em construção.
+      </p>
+      <p class="note">
+        O acesso atual ao sistema é restrito a usuários com permissão de <strong>Administrador (ADMIN)</strong>.
+      </p>
+    </mat-card-content>
+
+    <mat-card-actions class="em-obras-actions">
+      <button mat-flat-button color="primary" type="button" (click)="encerrarSessao()">
+        <mat-icon>logout</mat-icon>
+        Sair / Encerrar Sessão
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>
