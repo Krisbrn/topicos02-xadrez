@@ -2,6 +2,8 @@ package br.unitins.tp1.xadrez.e.comerce.service;
 
 import java.util.List;
 
+import org.jboss.resteasy.reactive.multipart.FileUpload;
+
 import br.unitins.tp1.xadrez.e.comerce.DTO.TabuleiroRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.Tabuleiro;
 import br.unitins.tp1.xadrez.e.comerce.repository.FabricanteRepository;
@@ -10,10 +12,13 @@ import br.unitins.tp1.xadrez.e.comerce.repository.TabuleiroRepository;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
 
 @ApplicationScoped
 public class TabuleiroServiceImpl implements TabuleiroService {
+
+    private static final String IMAGE_PREFIX = "tabuleiro";
 
     @Inject
     TabuleiroRepository repository;
@@ -23,6 +28,9 @@ public class TabuleiroServiceImpl implements TabuleiroService {
 
     @Inject
     FabricanteRepository fabricanteRepository;
+
+    @Inject
+    StorageService storageService;
 
     @Override
     public List<Tabuleiro> findAll() {
@@ -97,6 +105,7 @@ public class TabuleiroServiceImpl implements TabuleiroService {
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
         Tabuleiro entidade = repository.findById(id);
 
@@ -104,6 +113,51 @@ public class TabuleiroServiceImpl implements TabuleiroService {
             throw new NotFoundException("Tabuleiro não encontrado");
         }
 
+        String imageKey = entidade.getImageKey();
         repository.delete(entidade);
+        storageService.delete(imageKey);
+    }
+
+    @Override
+    @Transactional
+    public Tabuleiro uploadImagem(Long id, FileUpload file) {
+        Tabuleiro entidade = repository.findById(id);
+        if (entidade == null) {
+            throw new NotFoundException("Tabuleiro não encontrado");
+        }
+
+        String newKey = storageService.upload(IMAGE_PREFIX, id, file);
+        String oldKey = entidade.getImageKey();
+        entidade.setImageKey(newKey);
+        if (oldKey != null && !oldKey.isBlank()) {
+            storageService.delete(oldKey);
+        }
+        return entidade;
+    }
+
+    @Override
+    public StorageObject downloadImagem(Long id) {
+        Tabuleiro entidade = repository.findById(id);
+        if (entidade == null) {
+            throw new NotFoundException("Tabuleiro não encontrado");
+        }
+        if (entidade.getImageKey() == null || entidade.getImageKey().isBlank()) {
+            throw new NotFoundException("Imagem não encontrada para o Tabuleiro");
+        }
+        return storageService.download(entidade.getImageKey());
+    }
+
+    @Override
+    @Transactional
+    public void deleteImagem(Long id) {
+        Tabuleiro entidade = repository.findById(id);
+        if (entidade == null) {
+            throw new NotFoundException("Tabuleiro não encontrado");
+        }
+        String oldKey = entidade.getImageKey();
+        if (oldKey != null && !oldKey.isBlank()) {
+            entidade.setImageKey(null);
+            storageService.delete(oldKey);
+        }
     }
 }

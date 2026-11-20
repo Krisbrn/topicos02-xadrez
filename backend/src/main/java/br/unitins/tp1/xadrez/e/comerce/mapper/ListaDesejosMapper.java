@@ -15,7 +15,11 @@ public class ListaDesejosMapper {
         }
 
         List<JogoXadrezSimplesResponseDTO> jogos = listaDesejos.getJogos().stream()
-            .map(jogo -> new JogoXadrezSimplesResponseDTO(jogo.getId(), jogo.getNome(), jogo.getPreco()))
+            .map(jogo -> new JogoXadrezSimplesResponseDTO(
+                    jogo.getId(),
+                    jogo.getNome(),
+                    jogo.getPreco(),
+                    JogoXadrezMapper.toImagemUrl(jogo)))
             .sorted(Comparator.comparing(JogoXadrezSimplesResponseDTO::id))
             .toList();
 

@@ -9,6 +9,7 @@ public record TabuleiroResponseDTO(
     BigDecimal custoProducao,
     MaterialResponseDTO material,
     FabricanteResponseDTO fabricante,
+    String imagemUrl,
     LocalDateTime dataCadastro
 ) {
 }

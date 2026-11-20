@@ -2,6 +2,8 @@ package br.unitins.tp1.xadrez.e.comerce.service;
 
 import java.util.List;
 
+import org.jboss.resteasy.reactive.multipart.FileUpload;
+
 import br.unitins.tp1.xadrez.e.comerce.DTO.PecaRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.Peca;
 
@@ -21,4 +23,10 @@ public interface PecaService {
     void update(Long id, PecaRequestDTO dto);
 
     void delete(Long id);
+
+    Peca uploadImagem(Long id, FileUpload file);
+
+    StorageObject downloadImagem(Long id);
+
+    void deleteImagem(Long id);
 }

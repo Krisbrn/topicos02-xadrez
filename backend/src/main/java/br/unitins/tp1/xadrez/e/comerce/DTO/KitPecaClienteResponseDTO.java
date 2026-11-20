@@ -5,6 +5,7 @@ import java.util.List;
 public record KitPecaClienteResponseDTO(
     Long id,
     List<ItemKitClienteResponseDTO> itens,
-    FabricanteClienteResponseDTO fabricante
+    FabricanteClienteResponseDTO fabricante,
+    String imagemUrl
 ) {
 }

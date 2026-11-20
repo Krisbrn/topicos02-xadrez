@@ -6,6 +6,7 @@ public record PecaClienteResponseDTO(
     String tipo,
     MaterialResponseDTO material,
     double diametroCm,
-    double alturaCm
+    double alturaCm,
+    String imagemUrl
 ) {
 }

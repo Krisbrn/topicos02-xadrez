@@ -9,6 +9,7 @@ public record KitPecaResponseDTO(
     List<ItemKitResponseDTO> itens,
     BigDecimal custoProducao,
     FabricanteResponseDTO fabricante,
+    String imagemUrl,
     LocalDateTime dataCadastro
 ) {
 }

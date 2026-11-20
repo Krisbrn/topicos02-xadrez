@@ -6,6 +6,7 @@ public record RelogioClienteResponseDTO(
     String dimensoes,
     FabricanteClienteResponseDTO fabricante,
     RelogioDigitalClienteResponseDTO relogioDigital,
-    RelogioAnalogicoClienteResponseDTO relogioAnalogico
+    RelogioAnalogicoClienteResponseDTO relogioAnalogico,
+    String imagemUrl
 ) {
 }

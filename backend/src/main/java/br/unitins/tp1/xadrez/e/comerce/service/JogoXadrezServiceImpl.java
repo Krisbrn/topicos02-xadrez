@@ -2,6 +2,8 @@ package br.unitins.tp1.xadrez.e.comerce.service;
 
 import java.util.List;
 
+import org.jboss.resteasy.reactive.multipart.FileUpload;
+
 import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
 import br.unitins.tp1.xadrez.e.comerce.model.KitPeca;
@@ -32,6 +34,11 @@ public class JogoXadrezServiceImpl implements JogoXadrezService {
 
     @Inject
     RelogioRepository relogioRepository;
+
+    @Inject
+    StorageService storageService;
+
+    private static final String IMAGE_PREFIX = "jogo-xadrez";
 
     @Override
     public List<JogoXadrez> findAll() {
@@ -117,6 +124,51 @@ public class JogoXadrezServiceImpl implements JogoXadrezService {
             throw new NotFoundException("Jogo Completo não encontrado");
         }
 
+        String imageKey = entidade.getImageKey();
         repository.delete(entidade);
+        storageService.delete(imageKey);
+    }
+
+    @Override
+    @Transactional
+    public JogoXadrez uploadImagem(Long id, FileUpload file) {
+        JogoXadrez entidade = repository.findById(id);
+        if (entidade == null) {
+            throw new NotFoundException("Jogo Completo não encontrado");
+        }
+
+        String newKey = storageService.upload(IMAGE_PREFIX, id, file);
+        String oldKey = entidade.getImageKey();
+        entidade.setImageKey(newKey);
+        if (oldKey != null && !oldKey.isBlank()) {
+            storageService.delete(oldKey);
+        }
+        return entidade;
+    }
+
+    @Override
+    public StorageObject downloadImagem(Long id) {
+        JogoXadrez entidade = repository.findById(id);
+        if (entidade == null) {
+            throw new NotFoundException("Jogo Completo não encontrado");
+        }
+        if (entidade.getImageKey() == null || entidade.getImageKey().isBlank()) {
+            throw new NotFoundException("Imagem não encontrada para o Jogo Completo");
+        }
+        return storageService.download(entidade.getImageKey());
+    }
+
+    @Override
+    @Transactional
+    public void deleteImagem(Long id) {
+        JogoXadrez entidade = repository.findById(id);
+        if (entidade == null) {
+            throw new NotFoundException("Jogo Completo não encontrado");
+        }
+        String oldKey = entidade.getImageKey();
+        if (oldKey != null && !oldKey.isBlank()) {
+            entidade.setImageKey(null);
+            storageService.delete(oldKey);
+        }
     }
 }

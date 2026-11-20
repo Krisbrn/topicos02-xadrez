@@ -4,6 +4,7 @@ public record TabuleiroClienteResponseDTO(
     Long id,
     String tamanho,
     MaterialResponseDTO material,
-    FabricanteClienteResponseDTO fabricante
+    FabricanteClienteResponseDTO fabricante,
+    String imagemUrl
 ) {
 }

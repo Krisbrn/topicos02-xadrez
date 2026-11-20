@@ -14,6 +14,7 @@ public record JogoXadrezResponseDTO(
     KitPecaResponseDTO kitPeca,
     TabuleiroResponseDTO tabuleiro,
     RelogioResponseDTO relogio,
+    String imagemUrl,
     LocalDateTime dataCadastro
 ) {
 }

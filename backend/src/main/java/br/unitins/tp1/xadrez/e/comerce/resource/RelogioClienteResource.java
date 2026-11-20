@@ -6,6 +6,8 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.RelogioClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.RelogioMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.Relogio;
 import br.unitins.tp1.xadrez.e.comerce.service.RelogioService;
+import br.unitins.tp1.xadrez.e.comerce.util.ImageResponseUtil;
+import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -50,5 +52,13 @@ public class RelogioClienteResource {
     public Response findById(@PathParam("id") Long id) {
         Relogio relogio = service.findById(id);
         return Response.ok(RelogioMapper.toClienteResponseDTO(relogio)).build();
+    }
+
+    @GET
+    @Path("/{id}/imagem")
+    @PermitAll
+    @Produces({ "image/jpeg", "image/png", "image/webp" })
+    public Response getImagem(@PathParam("id") Long id) {
+        return ImageResponseUtil.ok(service.downloadImagem(id));
     }
 }

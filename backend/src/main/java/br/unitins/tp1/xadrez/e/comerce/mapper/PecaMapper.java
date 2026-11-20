@@ -37,6 +37,7 @@ public class PecaMapper {
             materialDTO,
             peca.getDiametroCm(),
             peca.getAlturaCm(),
+            toImagemUrl(peca),
             peca.getDataCadastro()
         );
     }
@@ -55,7 +56,15 @@ public class PecaMapper {
             peca.getTipo().getNome(),
             materialDTO,
             peca.getDiametroCm(),
-            peca.getAlturaCm()
+            peca.getAlturaCm(),
+            toImagemUrl(peca)
         );
+    }
+
+    public static String toImagemUrl(Peca peca) {
+        if (peca == null || peca.getId() == null || peca.getImageKey() == null || peca.getImageKey().isBlank()) {
+            return null;
+        }
+        return "/cliente/peca/" + peca.getId() + "/imagem";
     }
 }

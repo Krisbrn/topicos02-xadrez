@@ -20,6 +20,7 @@ import br.unitins.tp1.xadrez.e.comerce.model.Peca;
 import br.unitins.tp1.xadrez.e.comerce.model.Tabuleiro;
 import br.unitins.tp1.xadrez.e.comerce.model.TipoPeca;
 import br.unitins.tp1.xadrez.e.comerce.service.JogoXadrezService;
+import br.unitins.tp1.xadrez.e.comerce.service.StorageObject;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 
@@ -85,6 +86,33 @@ class JogoXadrezClienteResourceTest {
                 .statusCode(200)
                 .body("size()", is(1))
                 .body("[0].id", equalTo(1));
+    }
+
+    @Test
+    void shouldReturnImagemPublicly() {
+        byte[] bytes = new byte[] { (byte) 0x89, 0x50, 0x4E, 0x47 };
+        when(service.downloadImagem(1L)).thenReturn(new StorageObject(bytes, "image/png", "etag-123"));
+
+        given()
+                .when()
+                .get("/cliente/jogo-xadrez/1/imagem")
+                .then()
+                .statusCode(200)
+                .contentType("image/png")
+                .header("ETag", "\"etag-123\"");
+    }
+
+    @Test
+    void shouldReturn404WhenImagemNotFound() {
+        when(service.downloadImagem(99L))
+                .thenThrow(new jakarta.ws.rs.NotFoundException("Imagem não encontrada para o Jogo Completo"));
+
+        given()
+                .when()
+                .get("/cliente/jogo-xadrez/99/imagem")
+                .then()
+                .statusCode(404)
+                .contentType("application/problem+json");
     }
 
     private JogoXadrez buildJogo(Long id) {

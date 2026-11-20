@@ -43,6 +43,7 @@ public class RelogioMapper {
             fabricanteDTO,
             relogioDigitalDTO,
             relogioAnalogicoDTO,
+            toImagemUrl(relogio),
             relogio.getDataCadastro()
         );
     }
@@ -73,7 +74,15 @@ public class RelogioMapper {
             relogio.getDimensoes(),
             fabricanteDTO,
             relogioDigitalDTO,
-            relogioAnalogicoDTO
+            relogioAnalogicoDTO,
+            toImagemUrl(relogio)
         );
+    }
+
+    public static String toImagemUrl(Relogio relogio) {
+        if (relogio == null || relogio.getId() == null || relogio.getImageKey() == null || relogio.getImageKey().isBlank()) {
+            return null;
+        }
+        return "/cliente/relogio/" + relogio.getId() + "/imagem";
     }
 }

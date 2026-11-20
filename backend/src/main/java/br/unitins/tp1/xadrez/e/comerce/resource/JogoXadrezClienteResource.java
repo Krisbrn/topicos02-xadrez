@@ -6,6 +6,8 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.JogoXadrezMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
 import br.unitins.tp1.xadrez.e.comerce.service.JogoXadrezService;
+import br.unitins.tp1.xadrez.e.comerce.util.ImageResponseUtil;
+import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -59,6 +61,14 @@ public class JogoXadrezClienteResource {
     public Response findById(@PathParam("id") Long id) {
         JogoXadrez jogoXadrez = service.findById(id);
         return Response.ok(JogoXadrezMapper.toClienteResponseDTO(jogoXadrez)).build();
+    }
+
+    @GET
+    @Path("/{id}/imagem")
+    @PermitAll
+    @Produces({ "image/jpeg", "image/png", "image/webp" })
+    public Response getImagem(@PathParam("id") Long id) {
+        return ImageResponseUtil.ok(service.downloadImagem(id));
     }
 
 }

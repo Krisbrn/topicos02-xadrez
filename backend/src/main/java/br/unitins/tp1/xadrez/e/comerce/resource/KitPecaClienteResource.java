@@ -6,6 +6,8 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.KitPecaClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.KitPecaMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.KitPeca;
 import br.unitins.tp1.xadrez.e.comerce.service.KitPecaService;
+import br.unitins.tp1.xadrez.e.comerce.util.ImageResponseUtil;
+import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -36,5 +38,13 @@ public class KitPecaClienteResource {
     public Response findById(@PathParam("id") Long id) {
         KitPeca kitPeca = service.findById(id);
         return Response.ok(KitPecaMapper.toClienteResponseDTO(kitPeca)).build();
+    }
+
+    @GET
+    @Path("/{id}/imagem")
+    @PermitAll
+    @Produces({ "image/jpeg", "image/png", "image/webp" })
+    public Response getImagem(@PathParam("id") Long id) {
+        return ImageResponseUtil.ok(service.downloadImagem(id));
     }
 }

@@ -62,6 +62,7 @@ public class JogoXadrezMapper {
             kitPecaDTO,
             tabuleiroDTO,
             relogioDTO,
+            toImagemUrl(jogoXadrez),
             jogoXadrez.getDataCadastro()
         );
     }
@@ -83,7 +84,15 @@ public class JogoXadrezMapper {
             jogoXadrez.getDescricao(),
             kitPecaDTO,
             tabuleiroDTO,
-            relogioDTO
+            relogioDTO,
+            toImagemUrl(jogoXadrez)
         );
+    }
+
+    public static String toImagemUrl(JogoXadrez jogoXadrez) {
+        if (jogoXadrez == null || jogoXadrez.getId() == null || jogoXadrez.getImageKey() == null || jogoXadrez.getImageKey().isBlank()) {
+            return null;
+        }
+        return "/cliente/jogo-xadrez/" + jogoXadrez.getId() + "/imagem";
     }
 }

@@ -22,6 +22,9 @@ public abstract class Relogio extends DefaultEntity {
     @JoinColumn(name = "id_fabricante")
     private Fabricante fabricante;
 
+    @Column(name = "image_key")
+    private String imageKey;
+
     public String getModelo() {
         return modelo;
     }
@@ -52,5 +55,13 @@ public abstract class Relogio extends DefaultEntity {
 
     public void setCustoProducao(BigDecimal custoProducao) {
         this.custoProducao = MoneyUtil.scale(custoProducao);
+    }
+
+    public String getImageKey() {
+        return imageKey;
+    }
+
+    public void setImageKey(String imageKey) {
+        this.imageKey = imageKey;
     }
 }

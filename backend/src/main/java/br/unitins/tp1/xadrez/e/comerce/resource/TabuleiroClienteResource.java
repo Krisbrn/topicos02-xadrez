@@ -6,6 +6,8 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.TabuleiroClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.TabuleiroMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.Tabuleiro;
 import br.unitins.tp1.xadrez.e.comerce.service.TabuleiroService;
+import br.unitins.tp1.xadrez.e.comerce.util.ImageResponseUtil;
+import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -59,6 +61,14 @@ public class TabuleiroClienteResource {
     public Response findById(@PathParam("id") Long id) {
         Tabuleiro tabuleiro = service.findById(id);
         return Response.ok(TabuleiroMapper.toClienteResponseDTO(tabuleiro)).build();
+    }
+
+    @GET
+    @Path("/{id}/imagem")
+    @PermitAll
+    @Produces({ "image/jpeg", "image/png", "image/webp" })
+    public Response getImagem(@PathParam("id") Long id) {
+        return ImageResponseUtil.ok(service.downloadImagem(id));
     }
 
 }

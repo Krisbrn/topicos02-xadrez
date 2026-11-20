@@ -44,6 +44,7 @@ public class KitPecaMapper {
             kitPeca.getItens().stream().map(ItemKitMapper::toResponseDTO).collect(Collectors.toList()),
             kitPeca.getCustoProducao(),
             fabricanteDTO,
+            toImagemUrl(kitPeca),
             kitPeca.getDataCadastro()
         );
     }
@@ -59,7 +60,15 @@ public class KitPecaMapper {
         return new KitPecaClienteResponseDTO(
             kitPeca.getId(),
             kitPeca.getItens().stream().map(ItemKitMapper::toClienteResponseDTO).collect(Collectors.toList()),
-            fabricanteDTO
+            fabricanteDTO,
+            toImagemUrl(kitPeca)
         );
+    }
+
+    public static String toImagemUrl(KitPeca kitPeca) {
+        if (kitPeca == null || kitPeca.getId() == null || kitPeca.getImageKey() == null || kitPeca.getImageKey().isBlank()) {
+            return null;
+        }
+        return "/cliente/kit-peca/" + kitPeca.getId() + "/imagem";
     }
 }

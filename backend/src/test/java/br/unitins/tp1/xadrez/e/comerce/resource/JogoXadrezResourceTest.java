@@ -165,6 +165,51 @@ class JogoXadrezResourceTest {
         verify(jogoXadrezService).delete(1L);
     }
 
+    @Test
+    void shouldUploadImagemSuccessfully() {
+        JogoXadrez jogoComImagem = buildJogo(1L);
+        jogoComImagem.setImageKey("products/jogo-xadrez/1/test.png");
+        when(jogoXadrezService.uploadImagem(eq(1L), any())).thenReturn(jogoComImagem);
+
+        given()
+                .multiPart("file", "foto.png", new byte[] { 1, 2, 3, 4 }, "image/png")
+                .when()
+                .patch("/admin/jogo-xadrez/1/imagem")
+                .then()
+                .statusCode(200)
+                .body("id", equalTo(1))
+                .body("imagemUrl", equalTo("/cliente/jogo-xadrez/1/imagem"));
+    }
+
+    @Test
+    void shouldFailUploadImagemWhenFileInvalid() {
+        doThrow(new jakarta.ws.rs.BadRequestException("Tipo de arquivo não suportado."))
+                .when(jogoXadrezService).uploadImagem(eq(1L), any());
+
+        given()
+                .multiPart("file", "doc.txt", "texto".getBytes(), "text/plain")
+                .when()
+                .patch("/admin/jogo-xadrez/1/imagem")
+                .then()
+                .statusCode(400)
+                .contentType("application/problem+json")
+                .body("status", is(400))
+                .body("detail", containsString("Tipo de arquivo não suportado"));
+    }
+
+    @Test
+    void shouldDeleteImagemSuccessfully() {
+        doNothing().when(jogoXadrezService).deleteImagem(1L);
+
+        given()
+                .when()
+                .delete("/admin/jogo-xadrez/1/imagem")
+                .then()
+                .statusCode(204);
+
+        verify(jogoXadrezService).deleteImagem(1L);
+    }
+
     private JogoXadrez buildJogo(Long id) {
         JogoXadrez jogo = new JogoXadrez();
         jogo.setId(id);

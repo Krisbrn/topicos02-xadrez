@@ -2,6 +2,8 @@ package br.unitins.tp1.xadrez.e.comerce.service;
 
 import java.util.List;
 
+import org.jboss.resteasy.reactive.multipart.FileUpload;
+
 import br.unitins.tp1.xadrez.e.comerce.DTO.KitPecaRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.ItemKit;
 import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
@@ -30,6 +32,11 @@ public class KitPecaServiceImpl implements KitPecaService {
 
     @Inject
     JogoXadrezRepository jogoXadrezRepository;
+
+    @Inject
+    StorageService storageService;
+
+    private static final String IMAGE_PREFIX = "kit-peca";
 
     @Override
     public List<KitPeca> findAll() {
@@ -127,6 +134,51 @@ public class KitPecaServiceImpl implements KitPecaService {
             entidade.getItens().clear();
         }
 
+        String imageKey = entidade.getImageKey();
         repository.delete(entidade);
+        storageService.delete(imageKey);
+    }
+
+    @Override
+    @Transactional
+    public KitPeca uploadImagem(Long id, FileUpload file) {
+        KitPeca entidade = repository.findById(id);
+        if (entidade == null) {
+            throw new NotFoundException("Kit de Peças não encontrado");
+        }
+
+        String newKey = storageService.upload(IMAGE_PREFIX, id, file);
+        String oldKey = entidade.getImageKey();
+        entidade.setImageKey(newKey);
+        if (oldKey != null && !oldKey.isBlank()) {
+            storageService.delete(oldKey);
+        }
+        return entidade;
+    }
+
+    @Override
+    public StorageObject downloadImagem(Long id) {
+        KitPeca entidade = repository.findById(id);
+        if (entidade == null) {
+            throw new NotFoundException("Kit de Peças não encontrado");
+        }
+        if (entidade.getImageKey() == null || entidade.getImageKey().isBlank()) {
+            throw new NotFoundException("Imagem não encontrada para o Kit de Peças");
+        }
+        return storageService.download(entidade.getImageKey());
+    }
+
+    @Override
+    @Transactional
+    public void deleteImagem(Long id) {
+        KitPeca entidade = repository.findById(id);
+        if (entidade == null) {
+            throw new NotFoundException("Kit de Peças não encontrado");
+        }
+        String oldKey = entidade.getImageKey();
+        if (oldKey != null && !oldKey.isBlank()) {
+            entidade.setImageKey(null);
+            storageService.delete(oldKey);
+        }
     }
 }

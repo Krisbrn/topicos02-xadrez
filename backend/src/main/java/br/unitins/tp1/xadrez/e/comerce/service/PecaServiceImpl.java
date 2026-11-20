@@ -2,6 +2,8 @@ package br.unitins.tp1.xadrez.e.comerce.service;
 
 import java.util.List;
 
+import org.jboss.resteasy.reactive.multipart.FileUpload;
+
 import br.unitins.tp1.xadrez.e.comerce.DTO.PecaRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.CorPeca;
 import br.unitins.tp1.xadrez.e.comerce.model.Peca;
@@ -11,16 +13,22 @@ import br.unitins.tp1.xadrez.e.comerce.repository.PecaRepository;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
 
 @ApplicationScoped
 public class PecaServiceImpl implements PecaService {
+
+    private static final String IMAGE_PREFIX = "peca";
 
     @Inject
     PecaRepository repository;
 
     @Inject
     MaterialRepository materialRepository;
+
+    @Inject
+    StorageService storageService;
 
     @Override
     public List<Peca> findAll() {
@@ -94,6 +102,7 @@ public class PecaServiceImpl implements PecaService {
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
         Peca entidade = repository.findById(id);
 
@@ -101,6 +110,51 @@ public class PecaServiceImpl implements PecaService {
             throw new NotFoundException("Peça não encontrada");
         }
 
+        String imageKey = entidade.getImageKey();
         repository.delete(entidade);
+        storageService.delete(imageKey);
+    }
+
+    @Override
+    @Transactional
+    public Peca uploadImagem(Long id, FileUpload file) {
+        Peca entidade = repository.findById(id);
+        if (entidade == null) {
+            throw new NotFoundException("Peça não encontrada");
+        }
+
+        String newKey = storageService.upload(IMAGE_PREFIX, id, file);
+        String oldKey = entidade.getImageKey();
+        entidade.setImageKey(newKey);
+        if (oldKey != null && !oldKey.isBlank()) {
+            storageService.delete(oldKey);
+        }
+        return entidade;
+    }
+
+    @Override
+    public StorageObject downloadImagem(Long id) {
+        Peca entidade = repository.findById(id);
+        if (entidade == null) {
+            throw new NotFoundException("Peça não encontrada");
+        }
+        if (entidade.getImageKey() == null || entidade.getImageKey().isBlank()) {
+            throw new NotFoundException("Imagem não encontrada para a Peça");
+        }
+        return storageService.download(entidade.getImageKey());
+    }
+
+    @Override
+    @Transactional
+    public void deleteImagem(Long id) {
+        Peca entidade = repository.findById(id);
+        if (entidade == null) {
+            throw new NotFoundException("Peça não encontrada");
+        }
+        String oldKey = entidade.getImageKey();
+        if (oldKey != null && !oldKey.isBlank()) {
+            entidade.setImageKey(null);
+            storageService.delete(oldKey);
+        }
     }
 }

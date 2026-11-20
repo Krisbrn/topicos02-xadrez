@@ -11,6 +11,7 @@ public record RelogioResponseDTO(
     FabricanteResponseDTO fabricante,
     RelogioDigitalResponseDTO relogioDigital,
     RelogioAnalogicoResponseDTO relogioAnalogico,
+    String imagemUrl,
     LocalDateTime dataCadastro
 ) {
 }

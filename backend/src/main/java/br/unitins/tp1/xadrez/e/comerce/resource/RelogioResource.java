@@ -16,6 +16,7 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
@@ -29,6 +30,8 @@ import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import org.jboss.resteasy.reactive.RestForm;
+import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 @Path("/admin/relogio")
 @Tag(name = "Admin - Relogio")
@@ -146,6 +149,23 @@ public class RelogioResource {
     public Response delete(@PathParam("id") Long id) {
         service.delete(id);
 
+        return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{id}/imagem")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Transactional
+    public Response uploadImagem(@PathParam("id") Long id, @RestForm("file") FileUpload file) {
+        Relogio atualizado = service.uploadImagem(id, file);
+        return Response.ok(RelogioMapper.toResponseDTO(atualizado)).build();
+    }
+
+    @DELETE
+    @Path("/{id}/imagem")
+    @Transactional
+    public Response deleteImagem(@PathParam("id") Long id) {
+        service.deleteImagem(id);
         return Response.noContent().build();
     }
 }

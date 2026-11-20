@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
@@ -22,6 +23,8 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import org.jboss.resteasy.reactive.RestForm;
+import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 @Path("/admin/kit-peca")
 @Tag(name = "Admin - Kit Peca")
@@ -66,6 +69,23 @@ public class KitPecaResource {
     @Transactional
     public Response delete(@PathParam("id") Long id) {
         service.delete(id);
+        return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{id}/imagem")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Transactional
+    public Response uploadImagem(@PathParam("id") Long id, @RestForm("file") FileUpload file) {
+        KitPeca atualizado = service.uploadImagem(id, file);
+        return Response.ok(KitPecaMapper.toResponseDTO(atualizado)).build();
+    }
+
+    @DELETE
+    @Path("/{id}/imagem")
+    @Transactional
+    public Response deleteImagem(@PathParam("id") Long id) {
+        service.deleteImagem(id);
         return Response.noContent().build();
     }
 }

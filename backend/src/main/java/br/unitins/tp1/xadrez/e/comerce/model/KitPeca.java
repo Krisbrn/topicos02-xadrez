@@ -23,6 +23,9 @@ public class KitPeca extends DefaultEntity {
    @JoinColumn(name = "id_fabricante")
     private Fabricante fabricante;
 
+   @Column(name = "image_key")
+   private String imageKey;
+
    public List<ItemKit> getItens() {
     return itens;
    }
@@ -43,5 +46,13 @@ public class KitPeca extends DefaultEntity {
 
    public void setCustoProducao(BigDecimal custoProducao) {
     this.custoProducao = MoneyUtil.scale(custoProducao);
+   }
+
+   public String getImageKey() {
+    return imageKey;
+   }
+
+   public void setImageKey(String imageKey) {
+    this.imageKey = imageKey;
    }
 }

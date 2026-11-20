@@ -5,6 +5,8 @@ import java.util.Set;
 import java.util.HashSet;
 import java.util.stream.Collectors;
 
+import org.jboss.resteasy.reactive.multipart.FileUpload;
+
 import br.unitins.tp1.xadrez.e.comerce.DTO.RelogioAnalogicoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.RelogioDigitalRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.RelogioRequestDTO;
@@ -30,6 +32,11 @@ public class RelogioServiceImpl implements RelogioService {
 
     @Inject
     FabricanteRepository fabricanteRepository;
+
+    @Inject
+    StorageService storageService;
+
+    private static final String IMAGE_PREFIX = "relogio";
 
     @Override
     public List<Relogio> findAll() {
@@ -196,6 +203,51 @@ public class RelogioServiceImpl implements RelogioService {
             throw new NotFoundException("Relógio não encontrado");
         }
 
+        String imageKey = existente.getImageKey();
         repository.delete(existente);
+        storageService.delete(imageKey);
+    }
+
+    @Override
+    @Transactional
+    public Relogio uploadImagem(Long id, FileUpload file) {
+        Relogio existente = repository.findById(id);
+        if (existente == null) {
+            throw new NotFoundException("Relógio não encontrado");
+        }
+
+        String newKey = storageService.upload(IMAGE_PREFIX, id, file);
+        String oldKey = existente.getImageKey();
+        existente.setImageKey(newKey);
+        if (oldKey != null && !oldKey.isBlank()) {
+            storageService.delete(oldKey);
+        }
+        return existente;
+    }
+
+    @Override
+    public StorageObject downloadImagem(Long id) {
+        Relogio existente = repository.findById(id);
+        if (existente == null) {
+            throw new NotFoundException("Relógio não encontrado");
+        }
+        if (existente.getImageKey() == null || existente.getImageKey().isBlank()) {
+            throw new NotFoundException("Imagem não encontrada para o Relógio");
+        }
+        return storageService.download(existente.getImageKey());
+    }
+
+    @Override
+    @Transactional
+    public void deleteImagem(Long id) {
+        Relogio existente = repository.findById(id);
+        if (existente == null) {
+            throw new NotFoundException("Relógio não encontrado");
+        }
+        String oldKey = existente.getImageKey();
+        if (oldKey != null && !oldKey.isBlank()) {
+            existente.setImageKey(null);
+            storageService.delete(oldKey);
+        }
     }
 }

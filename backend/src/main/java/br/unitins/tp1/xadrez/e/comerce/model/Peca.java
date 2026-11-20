@@ -25,6 +25,9 @@ public class Peca extends DefaultEntity {
     @ManyToOne
     @JoinColumn(name = "id_material")
     private Material material;
+
+    @Column(name = "image_key")
+    private String imageKey;
     
     public double getDiametroCm() {
         return diametroCm;
@@ -64,5 +67,13 @@ public class Peca extends DefaultEntity {
 
     public void setMaterial(Material material) {
         this.material = material;
+    }
+
+    public String getImageKey() {
+        return imageKey;
+    }
+
+    public void setImageKey(String imageKey) {
+        this.imageKey = imageKey;
     }
 }

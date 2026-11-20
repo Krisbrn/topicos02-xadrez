@@ -40,6 +40,7 @@ public class TabuleiroMapper {
             tabuleiro.getCustoProducao(),
             materialDTO,
             fabricanteDTO,
+            toImagemUrl(tabuleiro),
             tabuleiro.getDataCadastro()
         );
     }
@@ -60,7 +61,15 @@ public class TabuleiroMapper {
             tabuleiro.getId(),
             tabuleiro.getTamanho(),
             materialDTO,
-            fabricanteDTO
+            fabricanteDTO,
+            toImagemUrl(tabuleiro)
         );
+    }
+
+    public static String toImagemUrl(Tabuleiro tabuleiro) {
+        if (tabuleiro == null || tabuleiro.getId() == null || tabuleiro.getImageKey() == null || tabuleiro.getImageKey().isBlank()) {
+            return null;
+        }
+        return "/cliente/tabuleiro/" + tabuleiro.getId() + "/imagem";
     }
 }

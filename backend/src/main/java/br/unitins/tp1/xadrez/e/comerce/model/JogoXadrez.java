@@ -33,6 +33,9 @@ public class JogoXadrez extends DefaultEntity {
     @JoinColumn(name = "id_relogio")
     private Relogio relogio;
 
+    @Column(name = "image_key")
+    private String imageKey;
+
     public String getNome() {
         return nome;
     }
@@ -80,5 +83,11 @@ public class JogoXadrez extends DefaultEntity {
     }
     public void setRelogio(Relogio relogio) {
         this.relogio = relogio;
+    }
+    public String getImageKey() {
+        return imageKey;
+    }
+    public void setImageKey(String imageKey) {
+        this.imageKey = imageKey;
     }
 }
