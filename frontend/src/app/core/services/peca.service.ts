@@ -40,5 +40,15 @@ export class PecaService {
   findTipos(): Observable<EnumItem[]> {
     return this.http.get<EnumItem[]>(this.tipoPecaUrl);
   }
+
+  uploadImagem(id: number, file: File): Observable<PecaResponseDTO> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.patch<PecaResponseDTO>(`${this.baseUrl}/${id}/imagem`, formData);
+  }
+
+  deleteImagem(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}/imagem`);
+  }
 }
 

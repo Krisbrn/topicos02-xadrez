@@ -82,6 +82,14 @@
           </mat-form-field>
         </div>
 
+        <app-image-upload
+          label="Imagem do Tabuleiro"
+          [existingImageUrl]="existingImageUrl"
+          [disabled]="isSubmitting"
+          (fileSelected)="onImageSelected($event)"
+          (removeChanged)="onImageRemoveChanged($event)"
+        ></app-image-upload>
+
         <div class="form-actions">
           <button mat-button type="button" routerLink="/admin/tabuleiro">Cancelar</button>
           <button mat-flat-button color="primary" type="submit" [disabled]="isSubmitting">

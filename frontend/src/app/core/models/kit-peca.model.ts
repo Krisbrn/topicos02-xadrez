@@ -23,5 +23,6 @@ export interface KitPecaResponseDTO {
   itens: ItemKitResponseDTO[];
   custoProducao: number;
   fabricante: FabricanteResponseDTO;
+  imagemUrl?: string | null;
   dataCadastro: string;
 }

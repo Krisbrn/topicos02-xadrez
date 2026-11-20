@@ -14,6 +14,7 @@ export interface TabuleiroResponseDTO {
   custoProducao: number;
   material: MaterialResponseDTO;
   fabricante: FabricanteResponseDTO;
+  imagemUrl?: string | null;
   dataCadastro: string;
 }
 

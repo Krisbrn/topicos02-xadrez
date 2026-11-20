@@ -13,12 +13,14 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatDividerModule } from '@angular/material/divider';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
 
 import { RelogioRequestDTO, TipoRelogio } from '../../../core/models/relogio.model';
 import { EnumItem } from '../../../core/models/peca.model';
 import { FabricanteResponseDTO } from '../../../core/models/fabricante.model';
 import { RelogioService } from '../../../core/services/relogio.service';
 import { FabricanteService } from '../../../core/services/fabricante.service';
+import { ImageUploadComponent } from '../../../shared/components/image-upload/image-upload.component';
 import { applyServerValidationErrors } from '../../../shared/utils/form-error.utils';
 
 @Component({
@@ -37,7 +39,8 @@ import { applyServerValidationErrors } from '../../../shared/utils/form-error.ut
     MatIconModule,
     MatProgressBarModule,
     MatRadioModule,
-    MatDividerModule
+    MatDividerModule,
+    ImageUploadComponent
   ],
   templateUrl: './relogio-form.component.html',
   styleUrls: ['./relogio-form.component.css']
@@ -59,6 +62,10 @@ export class RelogioFormComponent implements OnInit {
   fabricantes: FabricanteResponseDTO[] = [];
   modosTempo: EnumItem[] = [];
   mecanismos: EnumItem[] = [];
+
+  existingImageUrl: string | null = null;
+  selectedImageFile: File | null = null;
+  removeExistingImage = false;
 
   get tipoSelecionado(): TipoRelogio {
     return this.form.get('tipo')?.value;
@@ -193,6 +200,7 @@ export class RelogioFormComponent implements OnInit {
         }
 
         this.atualizarValidadoresPorTipo(tipo);
+        this.existingImageUrl = r.imagemUrl ?? null;
         this.isLoading = false;
       },
       error: () => {
@@ -200,6 +208,14 @@ export class RelogioFormComponent implements OnInit {
         this.router.navigate(['/admin/relogio']);
       }
     });
+  }
+
+  onImageSelected(file: File | null): void {
+    this.selectedImageFile = file;
+  }
+
+  onImageRemoveChanged(remove: boolean): void {
+    this.removeExistingImage = remove;
   }
 
   salvar(): void {
@@ -239,14 +255,37 @@ export class RelogioFormComponent implements OnInit {
       };
     }
 
-    const action$: import('rxjs').Observable<unknown> = this.isEditMode
-      ? this.relogioService.update(this.relogioId!, payload)
-      : this.relogioService.create(payload);
+    const save$: Observable<{ imageFailed: boolean; id: number }> = (
+      this.isEditMode
+        ? this.relogioService.update(this.relogioId!, payload).pipe(map(() => this.relogioId!))
+        : this.relogioService.create(payload).pipe(map((criado) => criado.id))
+    ).pipe(
+      switchMap((id) => {
+        if (this.selectedImageFile) {
+          return this.relogioService.uploadImagem(id, this.selectedImageFile).pipe(
+            map(() => ({ imageFailed: false, id })),
+            catchError(() => of({ imageFailed: true, id }))
+          );
+        }
+        if (this.isEditMode && this.removeExistingImage) {
+          return this.relogioService.deleteImagem(id).pipe(
+            map(() => ({ imageFailed: false, id })),
+            catchError(() => of({ imageFailed: true, id }))
+          );
+        }
+        return of({ imageFailed: false, id });
+      })
+    );
 
-    action$.subscribe({
-      next: () => {
-        this.snackBar.open(`Relógio ${this.isEditMode ? 'atualizado' : 'cadastrado'} com sucesso!`, 'OK', { duration: 3500 });
+    save$.subscribe({
+      next: ({ imageFailed, id }) => {
         this.isSubmitting = false;
+        if (imageFailed) {
+          this.snackBar.open('Relógio salvo, mas houve falha ao atualizar a imagem.', 'OK', { duration: 5000 });
+          this.router.navigate(['/admin/relogio/editar', id]);
+          return;
+        }
+        this.snackBar.open(`Relógio ${this.isEditMode ? 'atualizado' : 'cadastrado'} com sucesso!`, 'OK', { duration: 3500 });
         this.router.navigate(['/admin/relogio']);
       },
       error: (err: any) => {

@@ -30,5 +30,15 @@ export class TabuleiroService {
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
+
+  uploadImagem(id: number, file: File): Observable<TabuleiroResponseDTO> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.patch<TabuleiroResponseDTO>(`${this.baseUrl}/${id}/imagem`, formData);
+  }
+
+  deleteImagem(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}/imagem`);
+  }
 }
 

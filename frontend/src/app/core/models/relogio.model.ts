@@ -49,6 +49,7 @@ export interface RelogioResponseDTO {
   fabricante: FabricanteResponseDTO;
   relogioDigital?: RelogioDigitalResponseDTO | null;
   relogioAnalogico?: RelogioAnalogicoResponseDTO | null;
+  imagemUrl?: string | null;
   dataCadastro: string;
 }
 

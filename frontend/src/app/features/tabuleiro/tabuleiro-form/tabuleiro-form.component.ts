@@ -10,6 +10,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
 
 import { TabuleiroRequestDTO } from '../../../core/models/tabuleiro.model';
 import { MaterialAdminResponseDTO } from '../../../core/models/material.model';
@@ -17,6 +18,7 @@ import { FabricanteResponseDTO } from '../../../core/models/fabricante.model';
 import { TabuleiroService } from '../../../core/services/tabuleiro.service';
 import { MaterialService } from '../../../core/services/material.service';
 import { FabricanteService } from '../../../core/services/fabricante.service';
+import { ImageUploadComponent } from '../../../shared/components/image-upload/image-upload.component';
 import { applyServerValidationErrors } from '../../../shared/utils/form-error.utils';
 
 @Component({
@@ -32,7 +34,8 @@ import { applyServerValidationErrors } from '../../../shared/utils/form-error.ut
     MatSelectModule,
     MatButtonModule,
     MatIconModule,
-    MatProgressBarModule
+    MatProgressBarModule,
+    ImageUploadComponent
   ],
   templateUrl: './tabuleiro-form.component.html',
   styleUrls: ['./tabuleiro-form.component.css']
@@ -54,6 +57,10 @@ export class TabuleiroFormComponent implements OnInit {
 
   materiais: MaterialAdminResponseDTO[] = [];
   fabricantes: FabricanteResponseDTO[] = [];
+
+  existingImageUrl: string | null = null;
+  selectedImageFile: File | null = null;
+  removeExistingImage = false;
 
   ngOnInit(): void {
     this.initForm();
@@ -96,6 +103,7 @@ export class TabuleiroFormComponent implements OnInit {
           fabricanteId: tab.fabricante ? tab.fabricante.id : null,
           custoProducao: tab.custoProducao
         });
+        this.existingImageUrl = tab.imagemUrl ?? null;
         this.isLoading = false;
       },
       error: () => {
@@ -103,6 +111,14 @@ export class TabuleiroFormComponent implements OnInit {
         this.router.navigate(['/admin/tabuleiro']);
       }
     });
+  }
+
+  onImageSelected(file: File | null): void {
+    this.selectedImageFile = file;
+  }
+
+  onImageRemoveChanged(remove: boolean): void {
+    this.removeExistingImage = remove;
   }
 
   salvar(): void {
@@ -122,14 +138,37 @@ export class TabuleiroFormComponent implements OnInit {
       custoProducao: Number(formVal.custoProducao)
     };
 
-    const action$: import('rxjs').Observable<unknown> = this.isEditMode
-      ? this.tabuleiroService.update(this.tabuleiroId!, payload)
-      : this.tabuleiroService.create(payload);
+    const save$: Observable<{ imageFailed: boolean; id: number }> = (
+      this.isEditMode
+        ? this.tabuleiroService.update(this.tabuleiroId!, payload).pipe(map(() => this.tabuleiroId!))
+        : this.tabuleiroService.create(payload).pipe(map((criado) => criado.id))
+    ).pipe(
+      switchMap((id) => {
+        if (this.selectedImageFile) {
+          return this.tabuleiroService.uploadImagem(id, this.selectedImageFile).pipe(
+            map(() => ({ imageFailed: false, id })),
+            catchError(() => of({ imageFailed: true, id }))
+          );
+        }
+        if (this.isEditMode && this.removeExistingImage) {
+          return this.tabuleiroService.deleteImagem(id).pipe(
+            map(() => ({ imageFailed: false, id })),
+            catchError(() => of({ imageFailed: true, id }))
+          );
+        }
+        return of({ imageFailed: false, id });
+      })
+    );
 
-    action$.subscribe({
-      next: () => {
-        this.snackBar.open(`Tabuleiro ${this.isEditMode ? 'atualizado' : 'cadastrado'} com sucesso!`, 'OK', { duration: 3500 });
+    save$.subscribe({
+      next: ({ imageFailed, id }) => {
         this.isSubmitting = false;
+        if (imageFailed) {
+          this.snackBar.open('Tabuleiro salvo, mas houve falha ao atualizar a imagem.', 'OK', { duration: 5000 });
+          this.router.navigate(['/admin/tabuleiro/editar', id]);
+          return;
+        }
+        this.snackBar.open(`Tabuleiro ${this.isEditMode ? 'atualizado' : 'cadastrado'} com sucesso!`, 'OK', { duration: 3500 });
         this.router.navigate(['/admin/tabuleiro']);
       },
       error: (err: any) => {

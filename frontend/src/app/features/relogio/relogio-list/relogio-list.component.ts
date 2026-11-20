@@ -16,6 +16,11 @@ import { MatChipsModule } from '@angular/material/chips';
 import { RelogioResponseDTO } from '../../../core/models/relogio.model';
 import { RelogioService } from '../../../core/services/relogio.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ImageThumbnailComponent } from '../../../shared/components/image-thumbnail/image-thumbnail.component';
+import {
+  ImagePreviewDialogComponent,
+  ImagePreviewDialogData
+} from '../../../shared/components/image-preview-dialog/image-preview-dialog.component';
 
 @Component({
   selector: 'app-relogio-list',
@@ -32,7 +37,8 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/compo
     MatProgressBarModule,
     MatDialogModule,
     MatTooltipModule,
-    MatChipsModule
+    MatChipsModule,
+    ImageThumbnailComponent
   ],
   templateUrl: './relogio-list.component.html',
   styleUrls: ['./relogio-list.component.css']
@@ -44,6 +50,7 @@ export class RelogioListComponent implements OnInit {
 
   displayedColumns: string[] = [
     'id',
+    'imagem',
     'modelo',
     'tipo',
     'dimensoes',
@@ -56,6 +63,7 @@ export class RelogioListComponent implements OnInit {
 
   dataSource = new MatTableDataSource<RelogioResponseDTO>([]);
   isLoading = false;
+  imageCacheBuster = Date.now();
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -68,6 +76,7 @@ export class RelogioListComponent implements OnInit {
     this.isLoading = true;
     this.relogioService.findAll().subscribe({
       next: (dados) => {
+        this.imageCacheBuster = Date.now();
         this.dataSource.data = dados;
         this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
@@ -76,6 +85,24 @@ export class RelogioListComponent implements OnInit {
       error: () => {
         this.isLoading = false;
       }
+    });
+  }
+
+  visualizarImagem(relogio: RelogioResponseDTO): void {
+    const dialogData: ImagePreviewDialogData = {
+      titulo: relogio.modelo,
+      subtitulo: `Relógio #${relogio.id} • ${relogio.relogioDigital ? 'Digital' : 'Analógico'}`,
+      badges: [
+        relogio.dimensoes ? `Dimensões: ${relogio.dimensoes}` : '',
+        relogio.fabricante?.nome ? `Fabricante: ${relogio.fabricante.nome}` : ''
+      ].filter(Boolean),
+      imagemUrl: relogio.imagemUrl
+    };
+
+    this.dialog.open(ImagePreviewDialogComponent, {
+      width: '560px',
+      maxWidth: '95vw',
+      data: dialogData
     });
   }
 

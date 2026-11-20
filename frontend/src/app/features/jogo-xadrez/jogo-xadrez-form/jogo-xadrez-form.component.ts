@@ -10,6 +10,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
 
 import { JogoXadrezRequestDTO } from '../../../core/models/jogo-xadrez.model';
 import { KitPecaResponseDTO } from '../../../core/models/kit-peca.model';
@@ -19,6 +20,7 @@ import { JogoXadrezService } from '../../../core/services/jogo-xadrez.service';
 import { KitPecaService } from '../../../core/services/kit-peca.service';
 import { TabuleiroService } from '../../../core/services/tabuleiro.service';
 import { RelogioService } from '../../../core/services/relogio.service';
+import { ImageUploadComponent } from '../../../shared/components/image-upload/image-upload.component';
 import { applyServerValidationErrors } from '../../../shared/utils/form-error.utils';
 
 @Component({
@@ -34,7 +36,8 @@ import { applyServerValidationErrors } from '../../../shared/utils/form-error.ut
     MatSelectModule,
     MatButtonModule,
     MatIconModule,
-    MatProgressBarModule
+    MatProgressBarModule,
+    ImageUploadComponent
   ],
   templateUrl: './jogo-xadrez-form.component.html',
   styleUrls: ['./jogo-xadrez-form.component.css']
@@ -58,6 +61,10 @@ export class JogoXadrezFormComponent implements OnInit {
   kits: KitPecaResponseDTO[] = [];
   tabuleiros: TabuleiroResponseDTO[] = [];
   relogios: RelogioResponseDTO[] = [];
+
+  existingImageUrl: string | null = null;
+  selectedImageFile: File | null = null;
+  removeExistingImage = false;
 
   ngOnInit(): void {
     this.initForm();
@@ -110,6 +117,7 @@ export class JogoXadrezFormComponent implements OnInit {
           tabuleiroId: jogo.tabuleiro ? jogo.tabuleiro.id : null,
           relogioId: jogo.relogio ? jogo.relogio.id : null
         });
+        this.existingImageUrl = jogo.imagemUrl ?? null;
         this.isLoading = false;
       },
       error: () => {
@@ -117,6 +125,14 @@ export class JogoXadrezFormComponent implements OnInit {
         this.router.navigate(['/admin/jogo-xadrez']);
       }
     });
+  }
+
+  onImageSelected(file: File | null): void {
+    this.selectedImageFile = file;
+  }
+
+  onImageRemoveChanged(remove: boolean): void {
+    this.removeExistingImage = remove;
   }
 
   salvar(): void {
@@ -143,12 +159,48 @@ export class JogoXadrezFormComponent implements OnInit {
       relogioId: formVal.relogioId ? Number(formVal.relogioId) : null
     };
 
-    const action$: import('rxjs').Observable<unknown> = this.isEditMode
-      ? this.jogoService.update(this.jogoId!, jogoData)
-      : this.jogoService.create(jogoData);
+    let savedId: number | null = this.jogoId;
 
-    action$.subscribe({
-      next: () => {
+    const save$: Observable<{ imageFailed: boolean; id: number }> = (
+      this.isEditMode
+        ? this.jogoService.update(this.jogoId!, jogoData).pipe(map(() => this.jogoId!))
+        : this.jogoService.create(jogoData).pipe(map((criado) => criado.id))
+    ).pipe(
+      switchMap((id) => {
+        savedId = id;
+        if (this.selectedImageFile) {
+          return this.jogoService.uploadImagem(id, this.selectedImageFile).pipe(
+            map(() => ({ imageFailed: false, id })),
+            catchError(() => of({ imageFailed: true, id }))
+          );
+        }
+        if (this.isEditMode && this.removeExistingImage) {
+          return this.jogoService.deleteImagem(id).pipe(
+            map(() => ({ imageFailed: false, id })),
+            catchError(() => of({ imageFailed: true, id }))
+          );
+        }
+        return of({ imageFailed: false, id });
+      })
+    );
+
+    save$.subscribe({
+      next: ({ imageFailed, id }) => {
+        this.isSubmitting = false;
+        if (imageFailed) {
+          this.snackBar.open(
+            'Jogo salvo, mas houve falha ao atualizar a imagem. Tente enviar novamente.',
+            'Fechar',
+            {
+              duration: 5000,
+              horizontalPosition: 'end',
+              verticalPosition: 'top'
+            }
+          );
+          this.router.navigate(['/admin/jogo-xadrez/editar', id]);
+          return;
+        }
+
         this.snackBar.open(
           `Jogo de xadrez ${this.isEditMode ? 'atualizado' : 'cadastrado'} com sucesso!`,
           'Fechar',
@@ -158,13 +210,14 @@ export class JogoXadrezFormComponent implements OnInit {
             verticalPosition: 'top'
           }
         );
-        this.isSubmitting = false;
         this.router.navigate(['/admin/jogo-xadrez']);
       },
       error: (err: any) => {
         this.isSubmitting = false;
         if (err.status === 422) {
           applyServerValidationErrors(this.form, err.error);
+        } else if (!this.isEditMode && savedId) {
+          this.router.navigate(['/admin/jogo-xadrez/editar', savedId]);
         }
       }
     });

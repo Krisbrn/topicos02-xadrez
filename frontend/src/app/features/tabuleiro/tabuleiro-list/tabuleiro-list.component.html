@@ -25,6 +25,19 @@
           <td mat-cell *matCellDef="let tab">#{{ tab.id }}</td>
         </ng-container>
 
+        <!-- Imagem -->
+        <ng-container matColumnDef="imagem">
+          <th mat-header-cell *matHeaderCellDef>Imagem</th>
+          <td mat-cell *matCellDef="let tab">
+            <app-image-thumbnail
+              [imagemUrl]="tab.imagemUrl"
+              [alt]="'Tabuleiro ' + tab.tamanho"
+              [cacheBuster]="imageCacheBuster"
+              (previewClick)="visualizarImagem(tab)"
+            ></app-image-thumbnail>
+          </td>
+        </ng-container>
+
         <!-- Tamanho -->
         <ng-container matColumnDef="tamanho">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Tamanho</th>

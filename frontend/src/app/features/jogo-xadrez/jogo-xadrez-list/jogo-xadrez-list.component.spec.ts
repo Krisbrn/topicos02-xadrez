@@ -19,7 +19,11 @@ describe('JogoXadrezListComponent - Filtro de Busca', () => {
       preco: 199.9,
       custoProducao: 80.0,
       estoqueDisponivel: 15,
-      descricao: 'Peças em madeira nobre com acabamento artesanal'
+      descricao: 'Peças em madeira nobre com acabamento artesanal',
+      imagemUrl: '/cliente/jogo-xadrez/1/imagem',
+      kitPeca: { id: 1, itens: [], custoProducao: 40, fabricante: { id: 1, nome: 'Fab', cnpj: '111', telefone: '111' }, dataCadastro: '' },
+      tabuleiro: { id: 1, tamanho: '8x8', custoProducao: 40, material: { id: 1, nome: 'Madeira' }, fabricante: { id: 1, nome: 'Fab', cnpj: '111', telefone: '111' }, dataCadastro: '' },
+      dataCadastro: '2026-04-09T09:00:00'
     },
     {
       id: 2,
@@ -27,7 +31,11 @@ describe('JogoXadrezListComponent - Filtro de Busca', () => {
       preco: 349.9,
       custoProducao: 120.0,
       estoqueDisponivel: 3,
-      descricao: 'Padrão FIDE oficial com tabuleiro dobrável'
+      descricao: 'Padrão FIDE oficial com tabuleiro dobrável',
+      imagemUrl: null,
+      kitPeca: { id: 1, itens: [], custoProducao: 60, fabricante: { id: 1, nome: 'Fab', cnpj: '111', telefone: '111' }, dataCadastro: '' },
+      tabuleiro: { id: 1, tamanho: '8x8', custoProducao: 60, material: { id: 1, nome: 'Madeira' }, fabricante: { id: 1, nome: 'Fab', cnpj: '111', telefone: '111' }, dataCadastro: '' },
+      dataCadastro: '2026-04-09T09:01:00'
     },
     {
       id: 3,
@@ -35,7 +43,11 @@ describe('JogoXadrezListComponent - Filtro de Busca', () => {
       preco: 79.9,
       custoProducao: 30.0,
       estoqueDisponivel: 20,
-      descricao: 'Compacto e ideal para viagens'
+      descricao: 'Compacto e ideal para viagens',
+      imagemUrl: null,
+      kitPeca: { id: 1, itens: [], custoProducao: 15, fabricante: { id: 1, nome: 'Fab', cnpj: '111', telefone: '111' }, dataCadastro: '' },
+      tabuleiro: { id: 1, tamanho: '8x8', custoProducao: 15, material: { id: 1, nome: 'Madeira' }, fabricante: { id: 1, nome: 'Fab', cnpj: '111', telefone: '111' }, dataCadastro: '' },
+      dataCadastro: '2026-04-09T09:02:00'
     }
   ];
 

@@ -10,11 +10,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
 
 import { EnumItem, PecaRequestDTO } from '../../../core/models/peca.model';
 import { MaterialAdminResponseDTO } from '../../../core/models/material.model';
 import { PecaService } from '../../../core/services/peca.service';
 import { MaterialService } from '../../../core/services/material.service';
+import { ImageUploadComponent } from '../../../shared/components/image-upload/image-upload.component';
 import { applyServerValidationErrors } from '../../../shared/utils/form-error.utils';
 
 @Component({
@@ -30,7 +32,8 @@ import { applyServerValidationErrors } from '../../../shared/utils/form-error.ut
     MatSelectModule,
     MatButtonModule,
     MatIconModule,
-    MatProgressBarModule
+    MatProgressBarModule,
+    ImageUploadComponent
   ],
   templateUrl: './peca-form.component.html',
   styleUrls: ['./peca-form.component.css']
@@ -52,6 +55,10 @@ export class PecaFormComponent implements OnInit {
   cores: EnumItem[] = [];
   tipos: EnumItem[] = [];
   materiais: MaterialAdminResponseDTO[] = [];
+
+  existingImageUrl: string | null = null;
+  selectedImageFile: File | null = null;
+  removeExistingImage = false;
 
   ngOnInit(): void {
     this.initForm();
@@ -104,6 +111,7 @@ export class PecaFormComponent implements OnInit {
           diametroCm: peca.diametroCm,
           alturaCm: peca.alturaCm
         });
+        this.existingImageUrl = peca.imagemUrl ?? null;
         this.isLoading = false;
       },
       error: () => {
@@ -111,6 +119,14 @@ export class PecaFormComponent implements OnInit {
         this.router.navigate(['/admin/peca']);
       }
     });
+  }
+
+  onImageSelected(file: File | null): void {
+    this.selectedImageFile = file;
+  }
+
+  onImageRemoveChanged(remove: boolean): void {
+    this.removeExistingImage = remove;
   }
 
   salvar(): void {
@@ -131,14 +147,37 @@ export class PecaFormComponent implements OnInit {
       alturaCm: Number(formVal.alturaCm)
     };
 
-    const action$: import('rxjs').Observable<unknown> = this.isEditMode
-      ? this.pecaService.update(this.pecaId!, payload)
-      : this.pecaService.create(payload);
+    const save$: Observable<{ imageFailed: boolean; id: number }> = (
+      this.isEditMode
+        ? this.pecaService.update(this.pecaId!, payload).pipe(map(() => this.pecaId!))
+        : this.pecaService.create(payload).pipe(map((criada) => criada.id))
+    ).pipe(
+      switchMap((id) => {
+        if (this.selectedImageFile) {
+          return this.pecaService.uploadImagem(id, this.selectedImageFile).pipe(
+            map(() => ({ imageFailed: false, id })),
+            catchError(() => of({ imageFailed: true, id }))
+          );
+        }
+        if (this.isEditMode && this.removeExistingImage) {
+          return this.pecaService.deleteImagem(id).pipe(
+            map(() => ({ imageFailed: false, id })),
+            catchError(() => of({ imageFailed: true, id }))
+          );
+        }
+        return of({ imageFailed: false, id });
+      })
+    );
 
-    action$.subscribe({
-      next: () => {
-        this.snackBar.open(`Peça ${this.isEditMode ? 'atualizada' : 'cadastrada'} com sucesso!`, 'OK', { duration: 3500 });
+    save$.subscribe({
+      next: ({ imageFailed, id }) => {
         this.isSubmitting = false;
+        if (imageFailed) {
+          this.snackBar.open('Peça salva, mas houve falha ao atualizar a imagem.', 'OK', { duration: 5000 });
+          this.router.navigate(['/admin/peca/editar', id]);
+          return;
+        }
+        this.snackBar.open(`Peça ${this.isEditMode ? 'atualizada' : 'cadastrada'} com sucesso!`, 'OK', { duration: 3500 });
         this.router.navigate(['/admin/peca']);
       },
       error: (err: any) => {

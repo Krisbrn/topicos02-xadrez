@@ -6,13 +6,13 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 import { KitPecaListComponent } from './kit-peca-list.component';
 import { KitPecaService } from '../../../core/services/kit-peca.service';
-import { KitPecaResponse } from '../../../core/models/kit-peca.model';
+import { KitPecaResponseDTO } from '../../../core/models/kit-peca.model';
 
 describe('KitPecaListComponent - Filtro de Busca', () => {
   let component: KitPecaListComponent;
   let fixture: ComponentFixture<KitPecaListComponent>;
 
-  const mockKits: KitPecaResponse[] = [
+  const mockKits: KitPecaResponseDTO[] = [
     {
       id: 1,
       custoProducao: 80.0,
@@ -26,11 +26,14 @@ describe('KitPecaListComponent - Filtro de Busca', () => {
             tipo: 'Rei',
             material: { id: 1, nome: 'Madeira Maciça' },
             diametroCm: 3.5,
-            alturaCm: 5.0
+            alturaCm: 5.0,
+            dataCadastro: ''
           },
           quantidade: 1
         }
-      ]
+      ],
+      imagemUrl: null,
+      dataCadastro: '2026-04-09T09:00:00'
     },
     {
       id: 2,
@@ -45,11 +48,14 @@ describe('KitPecaListComponent - Filtro de Busca', () => {
             tipo: 'Peão',
             material: { id: 2, nome: 'Mármore Polido' },
             diametroCm: 3.0,
-            alturaCm: 4.0
+            alturaCm: 4.0,
+            dataCadastro: ''
           },
           quantidade: 8
         }
-      ]
+      ],
+      imagemUrl: null,
+      dataCadastro: '2026-04-09T09:01:00'
     }
   ];
 

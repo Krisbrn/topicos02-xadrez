@@ -18,6 +18,11 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { KitPecaResponseDTO } from '../../../core/models/kit-peca.model';
 import { KitPecaService } from '../../../core/services/kit-peca.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ImageThumbnailComponent } from '../../../shared/components/image-thumbnail/image-thumbnail.component';
+import {
+  ImagePreviewDialogComponent,
+  ImagePreviewDialogData
+} from '../../../shared/components/image-preview-dialog/image-preview-dialog.component';
 import { createNormalizedFilterPredicate } from '../../../shared/utils/table-filter.utils';
 
 @Component({
@@ -38,7 +43,8 @@ import { createNormalizedFilterPredicate } from '../../../shared/utils/table-fil
     MatProgressBarModule,
     MatTooltipModule,
     MatChipsModule,
-    MatDialogModule
+    MatDialogModule,
+    ImageThumbnailComponent
   ],
   templateUrl: './kit-peca-list.component.html',
   styleUrls: ['./kit-peca-list.component.css']
@@ -49,9 +55,10 @@ export class KitPecaListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
 
-  displayedColumns: string[] = ['id', 'fabricante', 'custoProducao', 'itens', 'dataCadastro', 'acoes'];
+  displayedColumns: string[] = ['id', 'imagem', 'fabricante', 'custoProducao', 'itens', 'dataCadastro', 'acoes'];
   dataSource = new MatTableDataSource<KitPecaResponseDTO>([]);
   isLoading = false;
+  imageCacheBuster = Date.now();
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -69,6 +76,7 @@ export class KitPecaListComponent implements OnInit {
     this.isLoading = true;
     this.kitService.findAll().subscribe({
       next: (kits) => {
+        this.imageCacheBuster = Date.now();
         this.dataSource.data = kits;
         this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
@@ -106,6 +114,24 @@ export class KitPecaListComponent implements OnInit {
 
   totalPecas(kit: KitPecaResponseDTO): number {
     return kit.itens?.reduce((acc: number, item: any) => acc + (item.quantidade || 0), 0) || 0;
+  }
+
+  visualizarImagem(kit: KitPecaResponseDTO, event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    const dialogData: ImagePreviewDialogData = {
+      titulo: `Kit de Peças #${kit.id}`,
+      subtitulo: kit.fabricante?.nome || 'Sem fabricante',
+      badges: [`${kit.itens?.length || 0} tipo(s)`, `${this.totalPecas(kit)} peças`],
+      imagemUrl: kit.imagemUrl
+    };
+
+    this.dialog.open(ImagePreviewDialogComponent, {
+      width: '560px',
+      maxWidth: '95vw',
+      data: dialogData
+    });
   }
 
   editarKit(kit: KitPecaResponseDTO, event?: Event): void {

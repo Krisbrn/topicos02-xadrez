@@ -12,6 +12,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
 
 import { FabricanteResponseDTO } from '../../../core/models/fabricante.model';
 import { KitPecaRequestDTO } from '../../../core/models/kit-peca.model';
@@ -19,6 +20,7 @@ import { PecaResponseDTO } from '../../../core/models/peca.model';
 import { KitPecaService } from '../../../core/services/kit-peca.service';
 import { FabricanteService } from '../../../core/services/fabricante.service';
 import { PecaService } from '../../../core/services/peca.service';
+import { ImageUploadComponent } from '../../../shared/components/image-upload/image-upload.component';
 import { applyServerValidationErrors } from '../../../shared/utils/form-error.utils';
 
 @Component({
@@ -37,7 +39,8 @@ import { applyServerValidationErrors } from '../../../shared/utils/form-error.ut
     MatSnackBarModule,
     MatProgressBarModule,
     MatDividerModule,
-    MatTooltipModule
+    MatTooltipModule,
+    ImageUploadComponent
   ],
   templateUrl: './kit-peca-form.component.html',
   styleUrls: ['./kit-peca-form.component.css']
@@ -59,6 +62,10 @@ export class KitPecaFormComponent implements OnInit {
 
   fabricantes: FabricanteResponseDTO[] = [];
   pecas: PecaResponseDTO[] = [];
+
+  existingImageUrl: string | null = null;
+  selectedImageFile: File | null = null;
+  removeExistingImage = false;
 
   get itensFormArray(): FormArray {
     return this.form.get('itens') as FormArray;
@@ -138,6 +145,7 @@ export class KitPecaFormComponent implements OnInit {
           this.adicionarItem();
         }
 
+        this.existingImageUrl = kit.imagemUrl ?? null;
         this.isLoading = false;
       },
       error: () => {
@@ -149,6 +157,14 @@ export class KitPecaFormComponent implements OnInit {
 
   cancelar(): void {
     this.router.navigate(['/admin/kit-peca']);
+  }
+
+  onImageSelected(file: File | null): void {
+    this.selectedImageFile = file;
+  }
+
+  onImageRemoveChanged(remove: boolean): void {
+    this.removeExistingImage = remove;
   }
 
   salvar(): void {
@@ -173,12 +189,44 @@ export class KitPecaFormComponent implements OnInit {
       }))
     };
 
-    const action$: import('rxjs').Observable<unknown> = this.isEditMode
-      ? this.kitService.update(this.kitId!, payload)
-      : this.kitService.create(payload);
+    const save$: Observable<{ imageFailed: boolean; id: number }> = (
+      this.isEditMode
+        ? this.kitService.update(this.kitId!, payload).pipe(map(() => this.kitId!))
+        : this.kitService.create(payload).pipe(map((criado) => criado.id))
+    ).pipe(
+      switchMap((id) => {
+        if (this.selectedImageFile) {
+          return this.kitService.uploadImagem(id, this.selectedImageFile).pipe(
+            map(() => ({ imageFailed: false, id })),
+            catchError(() => of({ imageFailed: true, id }))
+          );
+        }
+        if (this.isEditMode && this.removeExistingImage) {
+          return this.kitService.deleteImagem(id).pipe(
+            map(() => ({ imageFailed: false, id })),
+            catchError(() => of({ imageFailed: true, id }))
+          );
+        }
+        return of({ imageFailed: false, id });
+      })
+    );
 
-    action$.subscribe({
-      next: () => {
+    save$.subscribe({
+      next: ({ imageFailed, id }) => {
+        this.isSubmitting = false;
+        if (imageFailed) {
+          this.snackBar.open(
+            'Kit de peças salvo, mas houve falha ao atualizar a imagem.',
+            'Fechar',
+            {
+              duration: 5000,
+              horizontalPosition: 'end',
+              verticalPosition: 'top'
+            }
+          );
+          this.router.navigate(['/admin/kit-peca/editar', id]);
+          return;
+        }
         this.snackBar.open(
           `Kit de peças ${this.isEditMode ? 'atualizado' : 'cadastrado'} com sucesso!`,
           'Fechar',
@@ -188,7 +236,6 @@ export class KitPecaFormComponent implements OnInit {
             verticalPosition: 'top'
           }
         );
-        this.isSubmitting = false;
         this.router.navigate(['/admin/kit-peca']);
       },
       error: (err: any) => {

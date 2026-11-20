@@ -17,6 +17,12 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { JogoXadrez } from '../../../core/models/jogo-xadrez.model';
 import { JogoXadrezService } from '../../../core/services/jogo-xadrez.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ImageThumbnailComponent } from '../../../shared/components/image-thumbnail/image-thumbnail.component';
+import {
+  ImageGalleryItem,
+  ImagePreviewDialogComponent,
+  ImagePreviewDialogData
+} from '../../../shared/components/image-preview-dialog/image-preview-dialog.component';
 import { createNormalizedFilterPredicate } from '../../../shared/utils/table-filter.utils';
 
 @Component({
@@ -36,7 +42,8 @@ import { createNormalizedFilterPredicate } from '../../../shared/utils/table-fil
     MatSnackBarModule,
     MatProgressBarModule,
     MatTooltipModule,
-    MatDialogModule
+    MatDialogModule,
+    ImageThumbnailComponent
   ],
   templateUrl: './jogo-xadrez-list.component.html',
   styleUrls: ['./jogo-xadrez-list.component.css']
@@ -47,9 +54,10 @@ export class JogoXadrezListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
 
-  displayedColumns: string[] = ['id', 'nome', 'preco', 'custoProducao', 'estoqueDisponivel', 'descricao', 'acoes'];
+  displayedColumns: string[] = ['id', 'imagem', 'nome', 'preco', 'custoProducao', 'estoqueDisponivel', 'descricao', 'acoes'];
   dataSource = new MatTableDataSource<JogoXadrez>([]);
   isLoading = false;
+  imageCacheBuster = Date.now();
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -74,6 +82,7 @@ export class JogoXadrezListComponent implements OnInit {
     this.isLoading = true;
     this.jogoService.findAll().subscribe({
       next: (jogos) => {
+        this.imageCacheBuster = Date.now();
         this.dataSource.data = jogos;
         this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
@@ -107,6 +116,52 @@ export class JogoXadrezListComponent implements OnInit {
     if (this.dataSource.paginator) {
       this.dataSource.paginator.firstPage();
     }
+  }
+
+  visualizarJogo(jogo: JogoXadrez, event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
+
+    const galeria: ImageGalleryItem[] = [];
+    if (jogo.tabuleiro?.imagemUrl) {
+      galeria.push({
+        label: `Tabuleiro (${jogo.tabuleiro.tamanho})`,
+        imagemUrl: jogo.tabuleiro.imagemUrl
+      });
+    }
+    if (jogo.kitPeca?.imagemUrl) {
+      galeria.push({
+        label: `Kit de Peças #${jogo.kitPeca.id}`,
+        imagemUrl: jogo.kitPeca.imagemUrl
+      });
+    }
+    if (jogo.relogio?.imagemUrl) {
+      galeria.push({
+        label: `Relógio (${jogo.relogio.modelo})`,
+        imagemUrl: jogo.relogio.imagemUrl
+      });
+    }
+
+    const precoFormatado = new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    }).format(jogo.preco);
+
+    const dialogData: ImagePreviewDialogData = {
+      titulo: jogo.nome,
+      subtitulo: `Jogo de Xadrez #${jogo.id}`,
+      descricao: jogo.descricao,
+      badges: [precoFormatado, `Estoque: ${jogo.estoqueDisponivel} un.`],
+      imagemUrl: jogo.imagemUrl,
+      galeria
+    };
+
+    this.dialog.open(ImagePreviewDialogComponent, {
+      width: '640px',
+      maxWidth: '95vw',
+      data: dialogData
+    });
   }
 
   editarJogo(jogo: JogoXadrez, event?: Event): void {

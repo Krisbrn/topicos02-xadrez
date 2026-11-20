@@ -15,6 +15,11 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TabuleiroResponseDTO } from '../../../core/models/tabuleiro.model';
 import { TabuleiroService } from '../../../core/services/tabuleiro.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ImageThumbnailComponent } from '../../../shared/components/image-thumbnail/image-thumbnail.component';
+import {
+  ImagePreviewDialogComponent,
+  ImagePreviewDialogData
+} from '../../../shared/components/image-preview-dialog/image-preview-dialog.component';
 
 @Component({
   selector: 'app-tabuleiro-list',
@@ -30,7 +35,8 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/compo
     MatCardModule,
     MatProgressBarModule,
     MatDialogModule,
-    MatTooltipModule
+    MatTooltipModule,
+    ImageThumbnailComponent
   ],
   templateUrl: './tabuleiro-list.component.html',
   styleUrls: ['./tabuleiro-list.component.css']
@@ -40,9 +46,10 @@ export class TabuleiroListComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 
-  displayedColumns: string[] = ['id', 'tamanho', 'material', 'fabricante', 'custoProducao', 'dataCadastro', 'acoes'];
+  displayedColumns: string[] = ['id', 'imagem', 'tamanho', 'material', 'fabricante', 'custoProducao', 'dataCadastro', 'acoes'];
   dataSource = new MatTableDataSource<TabuleiroResponseDTO>([]);
   isLoading = false;
+  imageCacheBuster = Date.now();
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -55,6 +62,7 @@ export class TabuleiroListComponent implements OnInit {
     this.isLoading = true;
     this.tabuleiroService.findAll().subscribe({
       next: (tabuleiros) => {
+        this.imageCacheBuster = Date.now();
         this.dataSource.data = tabuleiros;
         this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
@@ -63,6 +71,24 @@ export class TabuleiroListComponent implements OnInit {
       error: () => {
         this.isLoading = false;
       }
+    });
+  }
+
+  visualizarImagem(tabuleiro: TabuleiroResponseDTO): void {
+    const dialogData: ImagePreviewDialogData = {
+      titulo: `Tabuleiro ${tabuleiro.tamanho}`,
+      subtitulo: `Tabuleiro #${tabuleiro.id}`,
+      badges: [
+        tabuleiro.material?.nome ? `Material: ${tabuleiro.material.nome}` : '',
+        tabuleiro.fabricante?.nome ? `Fabricante: ${tabuleiro.fabricante.nome}` : ''
+      ].filter(Boolean),
+      imagemUrl: tabuleiro.imagemUrl
+    };
+
+    this.dialog.open(ImagePreviewDialogComponent, {
+      width: '560px',
+      maxWidth: '95vw',
+      data: dialogData
     });
   }
 

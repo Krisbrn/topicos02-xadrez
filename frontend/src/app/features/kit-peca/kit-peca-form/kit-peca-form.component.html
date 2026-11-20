@@ -129,6 +129,14 @@
           </div>
         </div>
 
+        <app-image-upload
+          label="Imagem do Kit de Peças"
+          [existingImageUrl]="existingImageUrl"
+          [disabled]="isSubmitting"
+          (fileSelected)="onImageSelected($event)"
+          (removeChanged)="onImageRemoveChanged($event)"
+        ></app-image-upload>
+
         <!-- Ações do Formulário -->
         <div class="form-actions">
           <button mat-button type="button" (click)="cancelar()" [disabled]="isSubmitting">

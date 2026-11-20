@@ -22,6 +22,7 @@ export interface JogoXadrezResponseDTO {
   kitPeca: KitPecaResponseDTO;
   tabuleiro: TabuleiroResponseDTO;
   relogio?: RelogioResponseDTO | null;
+  imagemUrl?: string | null;
   dataCadastro: string;
 }
 

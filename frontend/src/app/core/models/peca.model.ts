@@ -20,6 +20,7 @@ export interface PecaResponseDTO {
   material: MaterialResponseDTO;
   diametroCm: number;
   alturaCm: number;
+  imagemUrl?: string | null;
   dataCadastro: string;
 }
 

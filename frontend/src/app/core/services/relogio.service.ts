@@ -41,5 +41,15 @@ export class RelogioService {
   findMecanismos(): Observable<EnumItem[]> {
     return this.http.get<EnumItem[]>(this.mecanismoUrl);
   }
+
+  uploadImagem(id: number, file: File): Observable<RelogioResponseDTO> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.patch<RelogioResponseDTO>(`${this.baseUrl}/${id}/imagem`, formData);
+  }
+
+  deleteImagem(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}/imagem`);
+  }
 }
 

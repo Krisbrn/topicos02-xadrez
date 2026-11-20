@@ -15,6 +15,11 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { PecaResponseDTO } from '../../../core/models/peca.model';
 import { PecaService } from '../../../core/services/peca.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ImageThumbnailComponent } from '../../../shared/components/image-thumbnail/image-thumbnail.component';
+import {
+  ImagePreviewDialogComponent,
+  ImagePreviewDialogData
+} from '../../../shared/components/image-preview-dialog/image-preview-dialog.component';
 
 @Component({
   selector: 'app-peca-list',
@@ -30,7 +35,8 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/compo
     MatCardModule,
     MatProgressBarModule,
     MatDialogModule,
-    MatTooltipModule
+    MatTooltipModule,
+    ImageThumbnailComponent
   ],
   templateUrl: './peca-list.component.html',
   styleUrls: ['./peca-list.component.css']
@@ -40,9 +46,10 @@ export class PecaListComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 
-  displayedColumns: string[] = ['id', 'tipo', 'cor', 'material', 'dimensoes', 'dataCadastro', 'acoes'];
+  displayedColumns: string[] = ['id', 'imagem', 'tipo', 'cor', 'material', 'dimensoes', 'dataCadastro', 'acoes'];
   dataSource = new MatTableDataSource<PecaResponseDTO>([]);
   isLoading = false;
+  imageCacheBuster = Date.now();
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -55,6 +62,7 @@ export class PecaListComponent implements OnInit {
     this.isLoading = true;
     this.pecaService.findAll().subscribe({
       next: (pecas) => {
+        this.imageCacheBuster = Date.now();
         this.dataSource.data = pecas;
         this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
@@ -63,6 +71,24 @@ export class PecaListComponent implements OnInit {
       error: () => {
         this.isLoading = false;
       }
+    });
+  }
+
+  visualizarImagem(peca: PecaResponseDTO): void {
+    const dialogData: ImagePreviewDialogData = {
+      titulo: `${peca.tipo} (${peca.cor})`,
+      subtitulo: `Peça #${peca.id}`,
+      badges: [
+        peca.material?.nome ? `Material: ${peca.material.nome}` : '',
+        `${peca.alturaCm} cm × ${peca.diametroCm} cm ⌀`
+      ].filter(Boolean),
+      imagemUrl: peca.imagemUrl
+    };
+
+    this.dialog.open(ImagePreviewDialogComponent, {
+      width: '560px',
+      maxWidth: '95vw',
+      data: dialogData
     });
   }
 

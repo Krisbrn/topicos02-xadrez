@@ -141,6 +141,15 @@
           }
         </mat-form-field>
 
+        <!-- Imagem Principal do Jogo -->
+        <app-image-upload
+          label="Imagem Principal do Jogo"
+          [existingImageUrl]="existingImageUrl"
+          [disabled]="isSubmitting"
+          (fileSelected)="onImageSelected($event)"
+          (removeChanged)="onImageRemoveChanged($event)"
+        ></app-image-upload>
+
         <!-- Ações -->
         <div class="form-actions">
           <button mat-button type="button" routerLink="/admin/jogo-xadrez">Cancelar</button>

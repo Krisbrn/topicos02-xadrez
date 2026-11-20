@@ -25,6 +25,19 @@
           <td mat-cell *matCellDef="let r">#{{ r.id }}</td>
         </ng-container>
 
+        <!-- Imagem -->
+        <ng-container matColumnDef="imagem">
+          <th mat-header-cell *matHeaderCellDef>Imagem</th>
+          <td mat-cell *matCellDef="let r">
+            <app-image-thumbnail
+              [imagemUrl]="r.imagemUrl"
+              [alt]="r.modelo"
+              [cacheBuster]="imageCacheBuster"
+              (previewClick)="visualizarImagem(r)"
+            ></app-image-thumbnail>
+          </td>
+        </ng-container>
+
         <!-- Modelo -->
         <ng-container matColumnDef="modelo">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Modelo</th>

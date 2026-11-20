@@ -76,7 +76,13 @@
 .action-column {
   text-align: right;
   white-space: nowrap;
-  width: 120px;
+  width: 156px;
+}
+
+.image-cell {
+  width: 72px;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
 }
 
 .actions-wrapper {
@@ -105,6 +111,16 @@
   border: none !important;
   outline: none !important;
   transition: all 0.2s ease-in-out !important;
+}
+
+.view-btn {
+  color: #0284c7 !important;
+  background-color: rgba(2, 132, 199, 0.1) !important;
+}
+
+.view-btn:hover {
+  background-color: rgba(2, 132, 199, 0.25) !important;
+  transform: scale(1.08);
 }
 
 .edit-btn {
