@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
-import { authGuard, emObrasGuard, rootRedirectGuard } from './core/guards/auth.guard';
+import { authGuard, emObrasGuard, loginGuard, rootRedirectGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -8,6 +8,12 @@ export const routes: Routes = [
     pathMatch: 'full',
     canActivate: [rootRedirectGuard],
     children: []
+  },
+  {
+    path: 'login',
+    canActivate: [loginGuard],
+    loadComponent: () =>
+      import('./features/auth/login/login.component').then((m) => m.LoginComponent)
   },
   {
     path: 'em-obras',

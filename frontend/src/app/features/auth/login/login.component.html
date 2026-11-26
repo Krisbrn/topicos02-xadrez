@@ -1,0 +1,45 @@
+<div class="login-container">
+  <mat-card class="login-card" appearance="outlined">
+    <mat-card-header class="login-header">
+      <div class="icon-badge">
+        <mat-icon class="brand-icon">military_tech</mat-icon>
+      </div>
+      <mat-card-title class="title">Xeque-Mate</mat-card-title>
+      <mat-card-subtitle class="subtitle">Gambito Store — Painel Administrativo</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content class="login-content">
+      @if (sessionExpired()) {
+        <div class="expired-banner" role="alert">
+          <mat-icon>schedule</mat-icon>
+          <span>Sua sessão expirou. Faça login novamente para continuar.</span>
+        </div>
+      }
+
+      <p class="description">
+        Acesse sua conta para gerenciar pedidos, catálogo de produtos, cupons e usuários da loja.
+      </p>
+
+      <div class="security-note">
+        <mat-icon class="security-icon">verified_user</mat-icon>
+        <span>
+          Autenticação centralizada via <strong>OpenID Connect (Keycloak)</strong> com sessão protegida por cookies <code>HttpOnly</code> e suporte a login com Google.
+        </span>
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions class="login-actions">
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        class="login-button"
+        [disabled]="redirecting()"
+        (click)="entrar()"
+      >
+        <mat-icon>login</mat-icon>
+        <span>{{ redirecting() ? 'Redirecionando...' : 'Entrar com Keycloak' }}</span>
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>

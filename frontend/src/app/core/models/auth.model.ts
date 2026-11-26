@@ -1,4 +1,4 @@
-export interface KeycloakUser {
+export interface AuthUser {
   id?: string;
   username?: string;
   email?: string;
@@ -6,9 +6,12 @@ export interface KeycloakUser {
   roles: string[];
 }
 
-export interface AuthState {
-  isAuthenticated: boolean;
-  token: string | null;
-  user: KeycloakUser | null;
+export interface AuthSessionResponse {
+  authenticated: boolean;
+  user: AuthUser | null;
 }
 
+export interface AuthState {
+  isAuthenticated: boolean;
+  user: AuthUser | null;
+}

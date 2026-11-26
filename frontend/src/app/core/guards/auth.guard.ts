@@ -4,19 +4,16 @@ import { AuthService } from '../services/auth.service';
 
 /**
  * Protege as rotas administrativas (/admin/**):
- * - Redireciona usuários não autenticados para o login do Keycloak.
- * - Exige a role 'ADMIN' (extraída de realm_access.roles).
- * - Redireciona usuários sem 'ADMIN' (ex: 'CLIENTE') para '/em-obras'.
+ * - Redireciona usuários não autenticados para '/login'.
+ * - Exige a role 'ADMIN' (fornecida pelo backend via /api/auth/me).
+ * - Redireciona usuários autenticados sem 'ADMIN' (ex.: 'CLIENTE') para '/em-obras'.
  */
-export const authGuard: CanActivateFn = async (_route, state) => {
+export const authGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
   if (!authService.isAuthenticated()) {
-    const redirectUri =
-      typeof window !== 'undefined' ? `${window.location.origin}${state.url}` : undefined;
-    await authService.loginWithKeycloak(redirectUri);
-    return false;
+    return router.createUrlTree(['/login']);
   }
 
   if (authService.hasRole('ADMIN')) {
@@ -27,19 +24,17 @@ export const authGuard: CanActivateFn = async (_route, state) => {
 };
 
 /**
- * Avalia a rota raiz ('/') e redireciona automaticamente conforme a role no Keycloak:
+ * Avalia a rota raiz ('/') e redireciona conforme o estado da sessão BFF:
+ * - Não autenticado -> '/login'
  * - Role 'ADMIN' -> '/admin/pedidos'
- * - Role 'CLIENTE' (ou sem 'ADMIN') -> '/em-obras'
+ * - Demais perfis (ex.: 'CLIENTE') -> '/em-obras'
  */
-export const rootRedirectGuard: CanActivateFn = async (_route, state) => {
+export const rootRedirectGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
   if (!authService.isAuthenticated()) {
-    const redirectUri =
-      typeof window !== 'undefined' ? `${window.location.origin}${state.url}` : undefined;
-    await authService.loginWithKeycloak(redirectUri);
-    return false;
+    return router.createUrlTree(['/login']);
   }
 
   if (authService.hasRole('ADMIN')) {
@@ -51,18 +46,15 @@ export const rootRedirectGuard: CanActivateFn = async (_route, state) => {
 
 /**
  * Protege a rota '/em-obras':
- * - Garante que o usuário esteja autenticado no Keycloak.
- * - Caso um usuário 'ADMIN' acesse '/em-obras', redireciona para o painel '/admin/pedidos'.
+ * - Redireciona não autenticados para '/login'.
+ * - Redireciona usuários 'ADMIN' para '/admin/pedidos'.
  */
-export const emObrasGuard: CanActivateFn = async (_route, state) => {
+export const emObrasGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
   if (!authService.isAuthenticated()) {
-    const redirectUri =
-      typeof window !== 'undefined' ? `${window.location.origin}${state.url}` : undefined;
-    await authService.loginWithKeycloak(redirectUri);
-    return false;
+    return router.createUrlTree(['/login']);
   }
 
   if (authService.hasRole('ADMIN')) {
@@ -70,4 +62,24 @@ export const emObrasGuard: CanActivateFn = async (_route, state) => {
   }
 
   return true;
+};
+
+/**
+ * Evita que usuários já autenticados permaneçam na tela '/login':
+ * - Role 'ADMIN' -> '/admin/pedidos'
+ * - Demais perfis -> '/em-obras'
+ */
+export const loginGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  if (!authService.isAuthenticated()) {
+    return true;
+  }
+
+  if (authService.hasRole('ADMIN')) {
+    return router.createUrlTree(['/admin/pedidos']);
+  }
+
+  return router.createUrlTree(['/em-obras']);
 };

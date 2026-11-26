@@ -30,18 +30,9 @@
           <span class="role-badge">ADMIN</span>
           <mat-icon>arrow_drop_down</mat-icon>
         </div>
-      } @else {
-        <button mat-stroked-button color="inherit" (click)="openTokenModal()">
-          <mat-icon>vpn_key</mat-icon>
-          <span>Conectar / Token</span>
-        </button>
       }
 
       <mat-menu #userMenu="matMenu">
-        <button mat-menu-item (click)="openTokenModal()">
-          <mat-icon>key</mat-icon>
-          <span>Gerenciar Token Bearer</span>
-        </button>
         <button mat-menu-item (click)="logout()">
           <mat-icon color="warn">logout</mat-icon>
           <span>Sair</span>
@@ -117,32 +108,4 @@
     </mat-sidenav-content>
   </mat-sidenav-container>
 </div>
-
-<!-- Modal para Configuração / Injeção Manual de Token Keycloak -->
-@if (showTokenDialog) {
-  <div class="token-modal-overlay">
-    <div class="token-modal-card">
-      <h3>
-        <mat-icon>vpn_key</mat-icon>
-        <span>Autenticação Keycloak (OIDC)</span>
-      </h3>
-      <p class="modal-description">
-        Informe o token JWT (Bearer) emitido pelo Realm <code>xadrez-e-comerce</code> do Keycloak (<code>http://localhost:8180</code>). O token será injetado automaticamente em todas as requisições à API Quarkus.
-      </p>
-
-      <mat-form-field appearance="outline" class="w-100">
-        <mat-label>Bearer Token</mat-label>
-        <textarea matInput rows="5" [(ngModel)]="manualToken" placeholder="Cole o token JWT aqui..."></textarea>
-      </mat-form-field>
-
-      <div class="modal-actions">
-        <button mat-button type="button" (click)="closeTokenModal()">Cancelar</button>
-        <button mat-flat-button color="primary" type="button" (click)="salvarToken()">
-          <mat-icon>check</mat-icon>
-          Salvar Token
-        </button>
-      </div>
-    </div>
-  </div>
-}
 

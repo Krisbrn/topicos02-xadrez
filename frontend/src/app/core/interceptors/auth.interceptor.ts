@@ -1,32 +1,38 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { from, switchMap } from 'rxjs';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+import { environment } from '../../../environments/environment';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
+  const router = inject(Router);
 
-  // Ignora requisições que já possuem Authorization ou são para endpoints externos (Keycloak token / ViaCEP)
-  if (
-    req.headers.has('Authorization') ||
-    req.url.includes('/protocol/openid-connect/') ||
-    req.url.includes('viacep.com.br')
-  ) {
+  // Ignora chamadas para serviços externos (ex.: ViaCEP)
+  if (req.url.includes('viacep.com.br') || !req.url.startsWith(environment.apiUrl)) {
     return next(req);
   }
 
-  return from(authService.getValidToken()).pipe(
-    switchMap((token) => {
-      if (token) {
-        const cloned = req.clone({
-          setHeaders: {
-            Authorization: `Bearer ${token}`
-          }
-        });
-        return next(cloned);
+  const cloned = req.clone({
+    withCredentials: true,
+    setHeaders: {
+      'X-Requested-With': 'XMLHttpRequest'
+    }
+  });
+
+  return next(cloned).pipe(
+    catchError((error: HttpErrorResponse) => {
+      const isAuthCheck = req.url.endsWith('/auth/me');
+
+      if ((error.status === 401 || error.status === 499) && !isAuthCheck) {
+        authService.clearSession();
+        if (!router.url.startsWith('/login')) {
+          router.navigate(['/login'], { queryParams: { expired: 'true' } });
+        }
       }
-      return next(req);
+
+      return throwError(() => error);
     })
   );
 };
-

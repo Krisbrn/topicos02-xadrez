@@ -117,48 +117,39 @@ fi
 
 assign_realm_role "$CLIENTE_ID" "CLIENTE"
 
-# 4. Configurar Client Público da SPA (frontend-spa) com PKCE S256
-echo "4. Configurando client público 'frontend-spa' (Authorization Code + PKCE S256)..."
-EXISTING_CLIENT=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/clients?clientId=frontend-spa" \
+# 4. Garantir configuração BFF (Authorization Code + Logout Redirect) no client confidencial 'backend-api'
+echo "4. Atualizando client confidencial 'backend-api' para BFF OIDC (post.logout.redirect.uris)..."
+BACKEND_CLIENT_JSON=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/clients?clientId=backend-api" \
   -H "Authorization: Bearer $ADMIN_TOKEN")
 
-CLIENT_UUID=$(echo "$EXISTING_CLIENT" | grep -o '"id":"[^"]*' | head -1 | cut -d'"' -f4 || true)
+BACKEND_CLIENT_UUID=$(echo "$BACKEND_CLIENT_JSON" | grep -o '"id":"[^"]*' | head -1 | cut -d'"' -f4 || true)
 
-CLIENT_PAYLOAD='{
-  "clientId": "frontend-spa",
-  "name": "frontend-spa",
-  "description": "SPA Angular Administrativa do Xadrez E-Commerce",
-  "rootUrl": "http://localhost:4200",
-  "baseUrl": "http://localhost:4200",
-  "enabled": true,
-  "publicClient": true,
-  "standardFlowEnabled": true,
-  "directAccessGrantsEnabled": true,
-  "implicitFlowEnabled": false,
-  "serviceAccountsEnabled": false,
-  "fullScopeAllowed": true,
-  "frontchannelLogout": true,
-  "protocol": "openid-connect",
-  "redirectUris": ["http://localhost:4200/*", "http://localhost:4200"],
-  "webOrigins": ["+", "http://localhost:4200", "*"],
-  "attributes": {
-    "pkce.code.challenge.method": "S256",
-    "post.logout.redirect.uris": "http://localhost:4200/*"
-  }
-}'
+if [ -n "$BACKEND_CLIENT_UUID" ]; then
+  FULL_BACKEND_CLIENT=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/clients/$BACKEND_CLIENT_UUID" \
+    -H "Authorization: Bearer $ADMIN_TOKEN")
 
-if [ -z "$CLIENT_UUID" ]; then
-  curl -s -X POST "$KEYCLOAK_URL/admin/realms/$REALM/clients" \
+  UPDATED_BACKEND_CLIENT=$(python3 -c '
+import json, sys
+client = json.loads(sys.stdin.read())
+attrs = client.get("attributes") or {}
+attrs["post.logout.redirect.uris"] = "+"
+client["attributes"] = attrs
+redirects = list(dict.fromkeys((client.get("redirectUris") or []) + [
+    "http://localhost:8080/*",
+    "http://localhost:4200/*",
+    "http://localhost:4200"
+]))
+client["redirectUris"] = redirects
+print(json.dumps(client))
+' <<< "$FULL_BACKEND_CLIENT")
+
+  curl -s -X PUT "$KEYCLOAK_URL/admin/realms/$REALM/clients/$BACKEND_CLIENT_UUID" \
     -H "Authorization: Bearer $ADMIN_TOKEN" \
     -H "Content-Type: application/json" \
-    -d "$CLIENT_PAYLOAD" > /dev/null
-  echo "  ↳ Client 'frontend-spa' criado com sucesso!"
+    -d "$UPDATED_BACKEND_CLIENT" > /dev/null
+  echo "  ↳ Client 'backend-api' atualizado com post.logout.redirect.uris='+' e redirectUris do BFF!"
 else
-  curl -s -X PUT "$KEYCLOAK_URL/admin/realms/$REALM/clients/$CLIENT_UUID" \
-    -H "Authorization: Bearer $ADMIN_TOKEN" \
-    -H "Content-Type: application/json" \
-    -d "$CLIENT_PAYLOAD" > /dev/null
-  echo "  ↳ Client 'frontend-spa' atualizado com sucesso!"
+  echo "  ⚠️ Client 'backend-api' não encontrado no realm '$REALM'."
 fi
 
 echo "=========================================================="
@@ -166,6 +157,6 @@ echo "🎉 Concluído com Sucesso!"
 echo "Usuários prontos para uso:"
 echo "1. Administrador -> Usuário: admin    | Senha: admin123"
 echo "2. Cliente       -> Usuário: cliente  | Senha: cliente123"
-echo "3. Client SPA    -> frontend-spa (PKCE S256)"
+echo "3. Client BFF    -> backend-api (OIDC Authorization Code + PKCE S256)"
 echo "=========================================================="
 

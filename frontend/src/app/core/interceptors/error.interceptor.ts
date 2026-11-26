@@ -11,14 +11,16 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: HttpErrorResponse) => {
       const problem = error.error as ProblemDetails | undefined;
 
-      // Se for 422 (Unprocessable Entity), o erro será mapeado diretamente nos campos do formulário reativo
-      if (error.status === 422) {
+      // 422 (Validation Error) é mapeado diretamente nos campos do formulário reativo
+      // 401/499 (Sessão ausente/expirada) é tratado pelo authInterceptor redirecionando para /login
+      if (error.status === 422 || error.status === 401 || error.status === 499) {
         return throwError(() => error);
       }
 
-      // Em erros 400, 404, 500, etc., exibe o campo 'detail' via MatSnackBar
       let message = 'Ocorreu um erro inesperado na requisição.';
-      if (problem && problem.detail) {
+      if (error.status === 403) {
+        message = 'Você não tem permissão para executar esta ação.';
+      } else if (problem && problem.detail) {
         message = problem.detail;
       } else if (error.error && typeof error.error === 'string') {
         message = error.error;
@@ -36,4 +38,3 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     })
   );
 };
-
