@@ -2,8 +2,8 @@ package br.unitins.tp1.xadrez.e.comerce.mapper;
 
 import java.math.BigDecimal;
 
-import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezClienteResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.KitPecaClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.KitPecaResponseDTO;
@@ -15,9 +15,14 @@ import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
 import br.unitins.tp1.xadrez.e.comerce.model.KitPeca;
 import br.unitins.tp1.xadrez.e.comerce.model.Relogio;
 import br.unitins.tp1.xadrez.e.comerce.model.Tabuleiro;
+import br.unitins.tp1.xadrez.e.comerce.model.Tema;
 
 public class JogoXadrezMapper {
     public static JogoXadrez toEntity(JogoXadrezRequestDTO dto, KitPeca kitPeca, Tabuleiro tabuleiro, Relogio relogio) {
+        return toEntity(dto, kitPeca, tabuleiro, relogio, null);
+    }
+
+    public static JogoXadrez toEntity(JogoXadrezRequestDTO dto, KitPeca kitPeca, Tabuleiro tabuleiro, Relogio relogio, Tema tema) {
         if (dto == null)
             return null;
         JogoXadrez jogoXadrez = new JogoXadrez();
@@ -28,7 +33,8 @@ public class JogoXadrezMapper {
         jogoXadrez.setKitPeca(kitPeca);
         jogoXadrez.setTabuleiro(tabuleiro);
         jogoXadrez.setRelogio(relogio);
-        
+        jogoXadrez.setTema(tema);
+
         // Calcular custoProducao como soma dos 3 componentes
         if (kitPeca != null && tabuleiro != null) {
             BigDecimal soma = kitPeca.getCustoProducao()
@@ -38,7 +44,7 @@ public class JogoXadrezMapper {
             }
             jogoXadrez.setCustoProducao(soma);
         }
-        
+
         return jogoXadrez;
     }
 
@@ -62,7 +68,9 @@ public class JogoXadrezMapper {
             kitPecaDTO,
             tabuleiroDTO,
             relogioDTO,
+            TemaMapper.toAdminResumoDTO(jogoXadrez.getTema()),
             toImagemUrl(jogoXadrez),
+            jogoXadrez.isAcessivelFrontend(),
             jogoXadrez.getDataCadastro()
         );
     }
@@ -85,6 +93,7 @@ public class JogoXadrezMapper {
             kitPecaDTO,
             tabuleiroDTO,
             relogioDTO,
+            TemaMapper.toResumoDTO(jogoXadrez.getTema()),
             toImagemUrl(jogoXadrez)
         );
     }

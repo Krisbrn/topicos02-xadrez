@@ -9,7 +9,10 @@ public record PecaResponseDTO(
     MaterialResponseDTO material,
     double diametroCm,
     double alturaCm,
+    String personagem,
+    TemaResumoDTO tema,
     String imagemUrl,
+    boolean acessivelFrontend,
     LocalDateTime dataCadastro
 ) {
 }

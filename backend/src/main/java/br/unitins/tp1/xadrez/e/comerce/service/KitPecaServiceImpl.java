@@ -6,16 +6,15 @@ import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.KitPecaRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.ItemKit;
-import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
 import br.unitins.tp1.xadrez.e.comerce.model.KitPeca;
+import br.unitins.tp1.xadrez.e.comerce.model.Tema;
 import br.unitins.tp1.xadrez.e.comerce.repository.FabricanteRepository;
-import br.unitins.tp1.xadrez.e.comerce.repository.JogoXadrezRepository;
-import br.unitins.tp1.xadrez.e.comerce.repository.PecaRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.KitPecaRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.PecaRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.TemaRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 
 @ApplicationScoped
@@ -31,7 +30,7 @@ public class KitPecaServiceImpl implements KitPecaService {
     FabricanteRepository fabricanteRepository;
 
     @Inject
-    JogoXadrezRepository jogoXadrezRepository;
+    TemaRepository temaRepository;
 
     @Inject
     StorageService storageService;
@@ -40,12 +39,12 @@ public class KitPecaServiceImpl implements KitPecaService {
 
     @Override
     public List<KitPeca> findAll() {
-        return repository.listAll();
+        return repository.findAllAcessiveis().list();
     }
 
     @Override
     public KitPeca findById(Long id) {
-        KitPeca kitPeca = repository.findById(id);
+        KitPeca kitPeca = repository.findAcessivelById(id);
 
         if (kitPeca == null) {
             throw new NotFoundException("Kit de Peças não encontrado");
@@ -57,16 +56,19 @@ public class KitPecaServiceImpl implements KitPecaService {
     @Override
     @Transactional
     public KitPeca create(KitPecaRequestDTO dto) {
-        var fabricante = fabricanteRepository.findById(dto.fabricanteId());
+        var fabricante = fabricanteRepository.findAcessivelById(dto.fabricanteId());
         if (fabricante == null) {
             throw new NotFoundException("Fabricante não encontrado");
         }
+        Tema tema = resolverTema(dto.temaId());
 
         KitPeca kitPeca = new KitPeca();
+        kitPeca.setNome(dto.nome() != null && !dto.nome().isBlank() ? dto.nome().trim() : null);
         kitPeca.setFabricante(fabricante);
+        kitPeca.setTema(tema);
         kitPeca.setCustoProducao(dto.custoProducao());
         kitPeca.setItens(dto.itens().stream().map(itemDto -> {
-            var peca = pecaRepository.findById(itemDto.pecaId());
+            var peca = pecaRepository.findAcessivelById(itemDto.pecaId());
             if (peca == null) {
                 throw new NotFoundException("Peça com ID " + itemDto.pecaId() + " não encontrada");
             }
@@ -85,23 +87,26 @@ public class KitPecaServiceImpl implements KitPecaService {
     @Override
     @Transactional
     public void update(Long id, KitPecaRequestDTO dto) {
-        KitPeca entidade = repository.findById(id);
+        KitPeca entidade = repository.findAcessivelById(id);
 
         if (entidade == null) {
             throw new NotFoundException("Kit de Peças não encontrado");
         }
 
-        var fabricante = fabricanteRepository.findById(dto.fabricanteId());
+        var fabricante = fabricanteRepository.findAcessivelById(dto.fabricanteId());
         if (fabricante == null) {
             throw new NotFoundException("Fabricante não encontrado");
         }
+        Tema tema = resolverTema(dto.temaId());
 
+        entidade.setNome(dto.nome() != null && !dto.nome().isBlank() ? dto.nome().trim() : null);
         entidade.setFabricante(fabricante);
+        entidade.setTema(tema);
         entidade.setCustoProducao(dto.custoProducao());
-        
+
         entidade.getItens().clear();
         for (var itemDto : dto.itens()) {
-            var peca = pecaRepository.findById(itemDto.pecaId());
+            var peca = pecaRepository.findAcessivelById(itemDto.pecaId());
             if (peca == null) {
                 throw new NotFoundException("Peça com ID " + itemDto.pecaId() + " não encontrada");
             }
@@ -117,32 +122,19 @@ public class KitPecaServiceImpl implements KitPecaService {
     @Override
     @Transactional
     public void delete(Long id) {
-        KitPeca entidade = repository.findById(id);
+        KitPeca entidade = repository.findAcessivelById(id);
 
         if (entidade == null) {
             throw new NotFoundException("Kit de Peças não encontrado");
         }
 
-        // Desvincula dos jogos de xadrez para manter a integridade referencial
-        List<JogoXadrez> jogos = jogoXadrezRepository.findByKitPeca(id).list();
-        for (JogoXadrez jogo : jogos) {
-            jogo.setKitPeca(null);
-        }
-
-        // Limpa a lista de itens filhos para exclusão segura
-        if (entidade.getItens() != null) {
-            entidade.getItens().clear();
-        }
-
-        String imageKey = entidade.getImageKey();
-        repository.delete(entidade);
-        storageService.delete(imageKey);
+        entidade.softDelete();
     }
 
     @Override
     @Transactional
     public KitPeca uploadImagem(Long id, FileUpload file) {
-        KitPeca entidade = repository.findById(id);
+        KitPeca entidade = repository.findAcessivelById(id);
         if (entidade == null) {
             throw new NotFoundException("Kit de Peças não encontrado");
         }
@@ -158,7 +150,7 @@ public class KitPecaServiceImpl implements KitPecaService {
 
     @Override
     public StorageObject downloadImagem(Long id) {
-        KitPeca entidade = repository.findById(id);
+        KitPeca entidade = repository.findAcessivelById(id);
         if (entidade == null) {
             throw new NotFoundException("Kit de Peças não encontrado");
         }
@@ -171,7 +163,7 @@ public class KitPecaServiceImpl implements KitPecaService {
     @Override
     @Transactional
     public void deleteImagem(Long id) {
-        KitPeca entidade = repository.findById(id);
+        KitPeca entidade = repository.findAcessivelById(id);
         if (entidade == null) {
             throw new NotFoundException("Kit de Peças não encontrado");
         }
@@ -180,5 +172,16 @@ public class KitPecaServiceImpl implements KitPecaService {
             entidade.setImageKey(null);
             storageService.delete(oldKey);
         }
+    }
+
+    private Tema resolverTema(Long temaId) {
+        if (temaId == null) {
+            return null;
+        }
+        Tema tema = temaRepository.findAcessivelById(temaId);
+        if (tema == null) {
+            throw new NotFoundException("Tema não encontrado");
+        }
+        return tema;
     }
 }

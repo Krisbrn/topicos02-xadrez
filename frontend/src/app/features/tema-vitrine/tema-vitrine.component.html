@@ -1,0 +1,148 @@
+<div class="vitrine-shell">
+  @if (loadingService.isLoading()) {
+    <mat-progress-bar mode="indeterminate" class="top-progress"></mat-progress-bar>
+  }
+
+  <mat-toolbar class="vitrine-header">
+    <div class="header-inner">
+      <a mat-button routerLink="/">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Voltar para a Loja</span>
+      </a>
+
+      <div class="tema-switcher">
+        @for (t of outrosTemas(); track t.id) {
+          <a
+            mat-stroked-button
+            [routerLink]="['/temas', t.slug]"
+            [class.active-theme]="t.slug === tema()?.slug"
+          >
+            {{ t.nome }}
+          </a>
+        }
+      </div>
+
+      <div class="header-actions">
+        @if (authService.hasRole('ADMIN')) {
+          <a mat-stroked-button routerLink="/admin/tema">
+            <mat-icon>tune</mat-icon>
+            <span>Gerenciar Temas</span>
+          </a>
+        } @else if (!authService.isAuthenticated()) {
+          <a mat-flat-button color="primary" routerLink="/login">Entrar</a>
+        }
+      </div>
+    </div>
+  </mat-toolbar>
+
+  <main class="vitrine-main">
+    @if (carregando()) {
+      <div class="state-box">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Carregando vitrine temática...</p>
+      </div>
+    } @else if (naoEncontrado() || !tema()) {
+      <mat-card class="state-box" appearance="outlined">
+        <mat-icon class="state-icon">store_mall_directory</mat-icon>
+        <h2>Vitrine temática não encontrada</h2>
+        <p>Este tema pode estar inativo ou ter sido removido do catálogo.</p>
+        <a mat-flat-button color="primary" routerLink="/">Voltar para a Home</a>
+      </mat-card>
+    } @else {
+      <!-- Hero da Vitrine do Tema -->
+      <mat-card class="tema-hero" appearance="outlined">
+        <div class="hero-accent" [style.background-color]="tema()!.corDestaque || '#1976d2'"></div>
+        <div class="hero-content">
+          <div class="hero-info">
+            <span class="kicker" [style.color]="tema()!.corDestaque || '#1976d2'">
+              Vitrine Temática Exclusiva
+            </span>
+            <h1 class="hero-title">{{ tema()!.nome }}</h1>
+            <p class="hero-description">{{ tema()!.descricao }}</p>
+            <span class="count-badge">{{ jogos().length }} jogos disponíveis nesta linha</span>
+          </div>
+          <div class="hero-media">
+            <app-product-image-placeholder
+              [imagemUrl]="tema()!.imagemUrl"
+              [alt]="'Banner ' + tema()!.nome"
+              variant="detail"
+              placeholderLabel="Banner do tema"
+            ></app-product-image-placeholder>
+          </div>
+        </div>
+      </mat-card>
+
+      <!-- Busca e Ordenação da Vitrine -->
+      <mat-card class="filters-bar" appearance="outlined">
+        <div class="filters-row">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-input">
+            <mat-icon matPrefix>search</mat-icon>
+            <input
+              matInput
+              type="search"
+              placeholder="Buscar jogo, cenário ou personagem neste tema..."
+              [value]="searchTerm()"
+              (input)="searchTerm.set($any($event.target).value)"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Ordenar por</mat-label>
+            <mat-select [value]="sortBy()" (selectionChange)="sortBy.set($event.value)">
+              <mat-option value="DESTAQUE">Ordem do catálogo</mat-option>
+              <mat-option value="MENOR_PRECO">Menor preço</mat-option>
+              <mat-option value="MAIOR_PRECO">Maior preço</mat-option>
+              <mat-option value="NOME_ASC">Nome (A–Z)</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </mat-card>
+
+      <!-- Grade de Produtos do Tema -->
+      @if (jogosFiltrados().length === 0) {
+        <mat-card class="state-box" appearance="outlined">
+          <mat-icon class="state-icon">search_off</mat-icon>
+          <h3>Nenhum jogo encontrado nesta vitrine</h3>
+          <p>Ainda não há jogos cadastrados para este filtro ou tema.</p>
+        </mat-card>
+      } @else {
+        <div class="products-grid">
+          @for (jogo of jogosFiltrados(); track jogo.id) {
+            <mat-card class="product-card" appearance="outlined">
+              <app-product-image-placeholder
+                [imagemUrl]="jogo.imagemUrl"
+                [alt]="jogo.nome"
+                variant="card"
+              ></app-product-image-placeholder>
+
+              <mat-card-content class="card-body">
+                <div class="card-chips">
+                  @if (jogo.tabuleiro?.nomeTematico) {
+                    <span class="pill">{{ jogo.tabuleiro?.nomeTematico }}</span>
+                  }
+                  @if (jogo.relogio?.relogioDigital) {
+                    <span class="pill pill-muted">Relógio Digital</span>
+                  } @else if (jogo.relogio?.relogioAnalogico) {
+                    <span class="pill pill-muted">Relógio Analógico</span>
+                  } @else {
+                    <span class="pill pill-muted">Sem relógio</span>
+                  }
+                </div>
+
+                <h3 class="product-title">{{ jogo.nome }}</h3>
+                <p class="product-description">{{ jogo.descricao }}</p>
+              </mat-card-content>
+
+              <mat-card-actions class="card-footer">
+                <span class="product-price">{{ formatPrice(jogo.preco) }}</span>
+                <button mat-stroked-button color="primary" type="button" (click)="abrirDetalhes(jogo)">
+                  Ver detalhes
+                </button>
+              </mat-card-actions>
+            </mat-card>
+          }
+        </div>
+      }
+    }
+  </main>
+</div>

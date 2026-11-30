@@ -33,6 +33,10 @@ public class JogoXadrez extends DefaultEntity {
     @JoinColumn(name = "id_relogio")
     private Relogio relogio;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_tema")
+    private Tema tema;
+
     @Column(name = "image_key")
     private String imageKey;
 
@@ -83,6 +87,12 @@ public class JogoXadrez extends DefaultEntity {
     }
     public void setRelogio(Relogio relogio) {
         this.relogio = relogio;
+    }
+    public Tema getTema() {
+        return tema;
+    }
+    public void setTema(Tema tema) {
+        this.tema = tema;
     }
     public String getImageKey() {
         return imageKey;

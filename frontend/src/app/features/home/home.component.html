@@ -1,0 +1,292 @@
+<div class="store-shell">
+  @if (loadingService.isLoading()) {
+    <mat-progress-bar mode="indeterminate" class="top-progress"></mat-progress-bar>
+  }
+
+  <!-- Cabeçalho da Loja -->
+  <mat-toolbar class="store-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/">
+        <mat-icon class="brand-icon">military_tech</mat-icon>
+        <div class="brand-copy">
+          <span class="brand-name">Gambito Store</span>
+          <span class="brand-tagline">Xadrez E-Commerce</span>
+        </div>
+      </a>
+
+      <form class="header-search" (submit)="irParaPesquisa($event)">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <input
+            matInput
+            type="search"
+            placeholder="Buscar jogos, temas, personagens (ex.: Batman, Demolidor, Asgard)..."
+            [value]="searchTerm()"
+            (input)="searchTerm.set($any($event.target).value)"
+            aria-label="Buscar no catálogo de jogos de xadrez"
+          />
+          <button mat-icon-button matSuffix type="submit" aria-label="Pesquisar">
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </mat-form-field>
+      </form>
+
+      <div class="header-actions">
+        <a mat-button routerLink="/pesquisa">
+          <mat-icon>search</mat-icon>
+          <span>Pesquisar</span>
+        </a>
+
+        @if (authService.isAuthenticated()) {
+          @if (authService.hasRole('ADMIN')) {
+            <a mat-stroked-button routerLink="/admin/pedidos">
+              <mat-icon>admin_panel_settings</mat-icon>
+              <span>Painel Admin</span>
+            </a>
+          }
+
+          <button mat-button [matMenuTriggerFor]="userMenu">
+            <mat-icon>account_circle</mat-icon>
+            <span class="user-name">{{ authService.user?.nome || authService.user?.username }}</span>
+            <mat-icon>arrow_drop_down</mat-icon>
+          </button>
+
+          <mat-menu #userMenu="matMenu">
+            @if (authService.hasRole('ADMIN')) {
+              <a mat-menu-item routerLink="/admin/pedidos">
+                <mat-icon>dashboard</mat-icon>
+                <span>Painel Administrativo</span>
+              </a>
+            }
+            <button mat-menu-item type="button" (click)="logout()">
+              <mat-icon color="warn">logout</mat-icon>
+              <span>Sair</span>
+            </button>
+          </mat-menu>
+        } @else {
+          <a mat-flat-button color="primary" routerLink="/login">
+            <mat-icon>login</mat-icon>
+            <span>Entrar</span>
+          </a>
+        }
+      </div>
+    </div>
+  </mat-toolbar>
+
+  <main class="store-main">
+    <!-- Hero Banner -->
+    <section class="hero-section">
+      <mat-card class="hero-card" appearance="outlined">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="hero-kicker">Coleção Gambito Store</span>
+            <h1 class="hero-title">Jogos de Xadrez Temáticos e Clássicos para Coleção e Torneio</h1>
+            <p class="hero-subtitle">
+              Descubra vitrines exclusivas como Marvel vs DC e DC Batfamília, com peças de personagens
+              e tabuleiros icônicos como Asgard e a Batcaverna, além da nossa linha tradicional.
+            </p>
+            <div class="hero-cta-row">
+              <button mat-flat-button color="primary" type="button" (click)="irParaSecao('vitrines-temas')">
+                <mat-icon>auto_awesome</mat-icon>
+                <span>Explorar Vitrines Temáticas</span>
+              </button>
+              <a mat-stroked-button routerLink="/pesquisa">
+                <mat-icon>search</mat-icon>
+                <span>Pesquisar no Catálogo</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-tile">
+              <mat-icon>auto_awesome</mat-icon>
+              <strong>{{ estatisticas().totalTemas }}</strong>
+              <span>Vitrines temáticas</span>
+            </div>
+            <div class="stat-tile">
+              <mat-icon>sports_esports</mat-icon>
+              <strong>{{ estatisticas().totalJogos }}</strong>
+              <span>Jogos no catálogo</span>
+            </div>
+            <div class="stat-tile">
+              <mat-icon>texture</mat-icon>
+              <strong>{{ estatisticas().totalMateriais }}</strong>
+              <span>Materiais nobres</span>
+            </div>
+          </div>
+        </div>
+      </mat-card>
+    </section>
+
+    @if (carregando()) {
+      <div class="state-box">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Carregando vitrines...</p>
+      </div>
+    } @else if (erroCarregamento()) {
+      <mat-card class="state-box" appearance="outlined">
+        <mat-icon class="state-icon">cloud_off</mat-icon>
+        <h3>Erro ao carregar o catálogo</h3>
+        <p>{{ erroCarregamento() }}</p>
+        <button mat-flat-button color="primary" type="button" (click)="carregarCatalogo()">
+          <mat-icon>refresh</mat-icon>
+          <span>Tentar novamente</span>
+        </button>
+      </mat-card>
+    } @else {
+      <!-- Cards de Vitrines por Tema -->
+      @if (temas().length > 0) {
+        <section id="vitrines-temas" class="content-section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Vitrines por Tema</h2>
+              <p class="section-subtitle">Escolha um universo para explorar sua vitrine exclusiva</p>
+            </div>
+          </div>
+
+          <div class="temas-grid">
+            @for (tema of temas(); track tema.id) {
+              <mat-card class="tema-card" appearance="outlined">
+                <div class="tema-accent" [style.background-color]="tema.corDestaque || '#1976d2'"></div>
+                <mat-card-content class="tema-body">
+                  <div class="tema-top">
+                    <h3 class="product-title">{{ tema.nome }}</h3>
+                    <span class="pill pill-muted">{{ contarJogosPorTema(tema.slug) }} jogos</span>
+                  </div>
+                  <p class="product-description">{{ tema.descricao || 'Vitrine temática exclusiva.' }}</p>
+                </mat-card-content>
+                <mat-card-actions class="card-footer">
+                  <a mat-stroked-button color="primary" [routerLink]="['/temas', tema.slug]">
+                    <span>Abrir vitrine</span>
+                    <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+                  </a>
+                </mat-card-actions>
+              </mat-card>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Prateleiras Temáticas -->
+      @for (prateleira of prateleirasPorTema(); track prateleira.tema.id) {
+        <section class="content-section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Vitrine: {{ prateleira.tema.nome }}</h2>
+              <p class="section-subtitle">{{ prateleira.tema.descricao }}</p>
+            </div>
+            <a mat-stroked-button color="primary" [routerLink]="['/temas', prateleira.tema.slug]">
+              <span>Ver vitrine completa</span>
+              <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+            </a>
+          </div>
+
+          <div class="products-grid">
+            @for (jogo of prateleira.jogos.slice(0, 4); track jogo.id) {
+              <mat-card class="product-card" appearance="outlined">
+                <app-product-image-placeholder
+                  [imagemUrl]="jogo.imagemUrl"
+                  [alt]="jogo.nome"
+                  variant="card"
+                ></app-product-image-placeholder>
+
+                <mat-card-content class="card-body">
+                  <div class="card-chips">
+                    <span
+                      class="pill pill-theme"
+                      [style.background-color]="prateleira.tema.corDestaque || '#1976d2'"
+                    >
+                      {{ prateleira.tema.nome }}
+                    </span>
+                    @if (jogo.tabuleiro?.nomeTematico) {
+                      <span class="pill">{{ jogo.tabuleiro?.nomeTematico }}</span>
+                    } @else if (jogo.tabuleiro?.material?.nome) {
+                      <span class="pill">{{ jogo.tabuleiro?.material?.nome | titlecase }}</span>
+                    }
+                  </div>
+
+                  <h3 class="product-title">{{ jogo.nome }}</h3>
+                  <p class="product-brand">{{ getFabricantePrincipal(jogo) }}</p>
+                  <p class="product-description">{{ jogo.descricao }}</p>
+                </mat-card-content>
+
+                <mat-card-actions class="card-footer">
+                  <span class="product-price">{{ formatPrice(jogo.preco) }}</span>
+                  <button mat-stroked-button color="primary" type="button" (click)="abrirDetalhes(jogo)">
+                    Ver detalhes
+                  </button>
+                </mat-card-actions>
+              </mat-card>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Prévia do Catálogo com CTA para /pesquisa -->
+      @if (catalogoPreview().length > 0) {
+        <section class="content-section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Explore Todo o Catálogo</h2>
+              <p class="section-subtitle">
+                {{ jogos().length }} jogos disponíveis — use os filtros avançados na página de pesquisa
+              </p>
+            </div>
+            <a mat-flat-button color="primary" routerLink="/pesquisa">
+              <mat-icon>search</mat-icon>
+              <span>Ver todos os {{ jogos().length }} jogos</span>
+            </a>
+          </div>
+
+          <div class="products-grid">
+            @for (jogo of catalogoPreview(); track jogo.id) {
+              <mat-card class="product-card" appearance="outlined">
+                <app-product-image-placeholder
+                  [imagemUrl]="jogo.imagemUrl"
+                  [alt]="jogo.nome"
+                  variant="card"
+                ></app-product-image-placeholder>
+
+                <mat-card-content class="card-body">
+                  <div class="card-chips">
+                    @if (jogo.tabuleiro?.material?.nome) {
+                      <span class="pill">{{ jogo.tabuleiro?.material?.nome | titlecase }}</span>
+                    }
+                    <span class="pill pill-muted">{{ getRelogioBadge(jogo) }}</span>
+                  </div>
+
+                  <h3 class="product-title">{{ jogo.nome }}</h3>
+                  <p class="product-brand">{{ getFabricantePrincipal(jogo) }}</p>
+                  <p class="product-description">{{ jogo.descricao }}</p>
+                </mat-card-content>
+
+                <mat-card-actions class="card-footer">
+                  <span class="product-price">{{ formatPrice(jogo.preco) }}</span>
+                  <button mat-stroked-button color="primary" type="button" (click)="abrirDetalhes(jogo)">
+                    Ver detalhes
+                  </button>
+                </mat-card-actions>
+              </mat-card>
+            }
+          </div>
+        </section>
+      }
+    }
+  </main>
+
+  <footer class="store-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <mat-icon>military_tech</mat-icon>
+        <span><strong>Gambito Store</strong> — Loja especializada em jogos de xadrez</span>
+      </div>
+      <div class="footer-links">
+        <a mat-button routerLink="/pesquisa">Pesquisar Catálogo</a>
+        @for (tema of temas(); track tema.id) {
+          <a mat-button [routerLink]="['/temas', tema.slug]">{{ tema.nome }}</a>
+        }
+        <a mat-button routerLink="/login">Acessar Conta</a>
+      </div>
+    </div>
+  </footer>
+</div>

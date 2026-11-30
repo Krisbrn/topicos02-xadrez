@@ -14,8 +14,10 @@ import { Observable, catchError, map, of, switchMap } from 'rxjs';
 
 import { EnumItem, PecaRequestDTO } from '../../../core/models/peca.model';
 import { MaterialAdminResponseDTO } from '../../../core/models/material.model';
+import { TemaResponseDTO } from '../../../core/models/tema.model';
 import { PecaService } from '../../../core/services/peca.service';
 import { MaterialService } from '../../../core/services/material.service';
+import { TemaService } from '../../../core/services/tema.service';
 import { ImageUploadComponent } from '../../../shared/components/image-upload/image-upload.component';
 import { applyServerValidationErrors } from '../../../shared/utils/form-error.utils';
 
@@ -44,6 +46,7 @@ export class PecaFormComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly pecaService = inject(PecaService);
   private readonly materialService = inject(MaterialService);
+  private readonly temaService = inject(TemaService);
   private readonly snackBar = inject(MatSnackBar);
 
   form!: FormGroup;
@@ -55,6 +58,7 @@ export class PecaFormComponent implements OnInit {
   cores: EnumItem[] = [];
   tipos: EnumItem[] = [];
   materiais: MaterialAdminResponseDTO[] = [];
+  temas: TemaResponseDTO[] = [];
 
   existingImageUrl: string | null = null;
   selectedImageFile: File | null = null;
@@ -78,7 +82,9 @@ export class PecaFormComponent implements OnInit {
       tipoId: [null, [Validators.required]],
       materialId: [null, [Validators.required]],
       diametroCm: [null, [Validators.required, Validators.min(0.01)]],
-      alturaCm: [null, [Validators.required, Validators.min(0.01)]]
+      alturaCm: [null, [Validators.required, Validators.min(0.01)]],
+      personagem: ['', [Validators.maxLength(100)]],
+      temaId: [null]
     });
   }
 
@@ -93,6 +99,10 @@ export class PecaFormComponent implements OnInit {
 
     this.materialService.findAll().subscribe({
       next: (dados) => (this.materiais = dados)
+    });
+
+    this.temaService.findAll().subscribe({
+      next: (dados) => (this.temas = dados)
     });
   }
 
@@ -109,7 +119,9 @@ export class PecaFormComponent implements OnInit {
           tipoId: tipoEncontrado ? tipoEncontrado.id : null,
           materialId: peca.material ? peca.material.id : null,
           diametroCm: peca.diametroCm,
-          alturaCm: peca.alturaCm
+          alturaCm: peca.alturaCm,
+          personagem: peca.personagem ?? '',
+          temaId: peca.tema ? peca.tema.id : null
         });
         this.existingImageUrl = peca.imagemUrl ?? null;
         this.isLoading = false;
@@ -144,7 +156,9 @@ export class PecaFormComponent implements OnInit {
       tipoId: Number(formVal.tipoId),
       materialId: Number(formVal.materialId),
       diametroCm: Number(formVal.diametroCm),
-      alturaCm: Number(formVal.alturaCm)
+      alturaCm: Number(formVal.alturaCm),
+      personagem: formVal.personagem?.trim() || null,
+      temaId: formVal.temaId ? Number(formVal.temaId) : null
     };
 
     const save$: Observable<{ imageFailed: boolean; id: number }> = (

@@ -6,10 +6,11 @@ import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.TabuleiroRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.Tabuleiro;
+import br.unitins.tp1.xadrez.e.comerce.model.Tema;
 import br.unitins.tp1.xadrez.e.comerce.repository.FabricanteRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.MaterialRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.TabuleiroRepository;
-import io.quarkus.panache.common.Sort;
+import br.unitins.tp1.xadrez.e.comerce.repository.TemaRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -30,16 +31,19 @@ public class TabuleiroServiceImpl implements TabuleiroService {
     FabricanteRepository fabricanteRepository;
 
     @Inject
+    TemaRepository temaRepository;
+
+    @Inject
     StorageService storageService;
 
     @Override
     public List<Tabuleiro> findAll() {
-        return repository.listAll(Sort.by("id"));
+        return repository.findAllAcessiveis().list();
     }
 
     @Override
     public Tabuleiro findById(Long id) {
-        Tabuleiro tabuleiro = repository.findById(id);
+        Tabuleiro tabuleiro = repository.findAcessivelById(id);
 
         if (tabuleiro == null) {
             throw new NotFoundException("Tabuleiro não encontrado");
@@ -60,21 +64,24 @@ public class TabuleiroServiceImpl implements TabuleiroService {
 
     @Override
     public Tabuleiro create(TabuleiroRequestDTO dto) {
-        var material = materialRepository.findById(dto.materialId());
+        var material = materialRepository.findAcessivelById(dto.materialId());
         if (material == null) {
             throw new NotFoundException("Material não encontrado");
         }
 
-        var fabricante = fabricanteRepository.findById(dto.fabricanteId());
+        var fabricante = fabricanteRepository.findAcessivelById(dto.fabricanteId());
         if (fabricante == null) {
             throw new NotFoundException("Fabricante não encontrado");
         }
+        Tema tema = resolverTema(dto.temaId());
 
         Tabuleiro tabuleiro = new Tabuleiro();
         tabuleiro.setTamanho(dto.tamanho());
+        tabuleiro.setNomeTematico(dto.nomeTematico() != null && !dto.nomeTematico().isBlank() ? dto.nomeTematico().trim() : null);
         tabuleiro.setCustoProducao(dto.custoProducao());
         tabuleiro.setMaterial(material);
         tabuleiro.setFabricante(fabricante);
+        tabuleiro.setTema(tema);
 
         repository.persist(tabuleiro);
         return tabuleiro;
@@ -82,46 +89,47 @@ public class TabuleiroServiceImpl implements TabuleiroService {
 
     @Override
     public void update(Long id, TabuleiroRequestDTO dto) {
-        Tabuleiro entidade = repository.findById(id);
+        Tabuleiro entidade = repository.findAcessivelById(id);
 
         if (entidade == null) {
             throw new NotFoundException("Tabuleiro não encontrado");
         }
 
-        var material = materialRepository.findById(dto.materialId());
+        var material = materialRepository.findAcessivelById(dto.materialId());
         if (material == null) {
             throw new NotFoundException("Material não encontrado");
         }
 
-        var fabricante = fabricanteRepository.findById(dto.fabricanteId());
+        var fabricante = fabricanteRepository.findAcessivelById(dto.fabricanteId());
         if (fabricante == null) {
             throw new NotFoundException("Fabricante não encontrado");
         }
+        Tema tema = resolverTema(dto.temaId());
 
         entidade.setTamanho(dto.tamanho());
+        entidade.setNomeTematico(dto.nomeTematico() != null && !dto.nomeTematico().isBlank() ? dto.nomeTematico().trim() : null);
         entidade.setCustoProducao(dto.custoProducao());
         entidade.setMaterial(material);
         entidade.setFabricante(fabricante);
+        entidade.setTema(tema);
     }
 
     @Override
     @Transactional
     public void delete(Long id) {
-        Tabuleiro entidade = repository.findById(id);
+        Tabuleiro entidade = repository.findAcessivelById(id);
 
         if (entidade == null) {
             throw new NotFoundException("Tabuleiro não encontrado");
         }
 
-        String imageKey = entidade.getImageKey();
-        repository.delete(entidade);
-        storageService.delete(imageKey);
+        entidade.softDelete();
     }
 
     @Override
     @Transactional
     public Tabuleiro uploadImagem(Long id, FileUpload file) {
-        Tabuleiro entidade = repository.findById(id);
+        Tabuleiro entidade = repository.findAcessivelById(id);
         if (entidade == null) {
             throw new NotFoundException("Tabuleiro não encontrado");
         }
@@ -137,7 +145,7 @@ public class TabuleiroServiceImpl implements TabuleiroService {
 
     @Override
     public StorageObject downloadImagem(Long id) {
-        Tabuleiro entidade = repository.findById(id);
+        Tabuleiro entidade = repository.findAcessivelById(id);
         if (entidade == null) {
             throw new NotFoundException("Tabuleiro não encontrado");
         }
@@ -150,7 +158,7 @@ public class TabuleiroServiceImpl implements TabuleiroService {
     @Override
     @Transactional
     public void deleteImagem(Long id) {
-        Tabuleiro entidade = repository.findById(id);
+        Tabuleiro entidade = repository.findAcessivelById(id);
         if (entidade == null) {
             throw new NotFoundException("Tabuleiro não encontrado");
         }
@@ -159,5 +167,16 @@ public class TabuleiroServiceImpl implements TabuleiroService {
             entidade.setImageKey(null);
             storageService.delete(oldKey);
         }
+    }
+
+    private Tema resolverTema(Long temaId) {
+        if (temaId == null) {
+            return null;
+        }
+        Tema tema = temaRepository.findAcessivelById(temaId);
+        if (tema == null) {
+            throw new NotFoundException("Tema não encontrado");
+        }
+        return tema;
     }
 }

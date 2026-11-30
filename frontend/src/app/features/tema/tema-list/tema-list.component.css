@@ -1,0 +1,16 @@
+.page-container { padding: 16px; }
+.content-card { padding: 8px; }
+.card-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.filter-field { flex: 1 1 280px; max-width: 420px; }
+.table-responsive { overflow-x: auto; }
+.full-width-table { width: 100%; }
+.bold-text { font-weight: 600; }
+.slug-link { color: #1976d2; text-decoration: none; font-weight: 500; }
+.slug-muted { color: #94a3b8; }
+.color-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: middle; margin-right: 6px; border: 1px solid #cbd5e1; }
+.badge { font-size: 0.75rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
+.badge-active { background: #dcfce7; color: #166534; }
+.badge-inactive { background: #fef3c7; color: #92400e; }
+.badge-deleted { background: #fee2e2; color: #991b1b; }
+.action-column { text-align: right; white-space: nowrap; }

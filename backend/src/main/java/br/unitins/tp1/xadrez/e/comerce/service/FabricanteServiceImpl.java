@@ -4,9 +4,9 @@ import java.util.List;
 
 import br.unitins.tp1.xadrez.e.comerce.model.Fabricante;
 import br.unitins.tp1.xadrez.e.comerce.repository.FabricanteRepository;
-import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
 
 @ApplicationScoped
@@ -17,12 +17,12 @@ public class FabricanteServiceImpl implements FabricanteService {
 
     @Override
     public List<Fabricante> findAll() {
-        return repository.listAll(Sort.by("id"));
+        return repository.findAllAcessiveis().list();
     }
 
     @Override
     public Fabricante findById(Long id) {
-        Fabricante fabricante = repository.findById(id);
+        Fabricante fabricante = repository.findAcessivelById(id);
 
         if (fabricante == null) {
             throw new NotFoundException("Fabricante não encontrado");
@@ -55,7 +55,7 @@ public class FabricanteServiceImpl implements FabricanteService {
 
     @Override
     public void update(Long id, Fabricante fabricante) {
-        Fabricante entidade = repository.findById(id);
+        Fabricante entidade = repository.findAcessivelById(id);
 
         if (entidade == null) {
             throw new NotFoundException("Fabricante não encontrado");
@@ -67,13 +67,14 @@ public class FabricanteServiceImpl implements FabricanteService {
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
-        Fabricante entidade = repository.findById(id);
+        Fabricante entidade = repository.findAcessivelById(id);
 
         if (entidade == null) {
             throw new NotFoundException("Fabricante não encontrado");
         }
 
-        repository.delete(entidade);
+        entidade.softDelete();
     }
 }

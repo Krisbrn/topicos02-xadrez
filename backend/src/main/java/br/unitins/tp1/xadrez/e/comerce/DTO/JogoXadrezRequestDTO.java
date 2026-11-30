@@ -1,7 +1,5 @@
 package br.unitins.tp1.xadrez.e.comerce.DTO;
 
-
-
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -24,6 +22,17 @@ public record JogoXadrezRequestDTO(
     Long kitPecaId,
     @NotNull(message = "O tabuleiro é obrigatório")
     Long tabuleiroId,
-    Long relogioId
+    Long relogioId,
+    Long temaId
 ) {
+    public JogoXadrezRequestDTO(
+            String nome,
+            Double preco,
+            String descricao,
+            Integer estoqueDisponivel,
+            Long kitPecaId,
+            Long tabuleiroId,
+            Long relogioId) {
+        this(nome, preco, descricao, estoqueDisponivel, kitPecaId, tabuleiroId, relogioId, null);
+    }
 }

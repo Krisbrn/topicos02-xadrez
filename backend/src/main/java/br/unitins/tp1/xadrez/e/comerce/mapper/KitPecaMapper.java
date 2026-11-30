@@ -1,5 +1,6 @@
 package br.unitins.tp1.xadrez.e.comerce.mapper;
 
+import java.util.Collections;
 import java.util.stream.Collectors;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.FabricanteClienteResponseDTO;
@@ -17,6 +18,7 @@ public class KitPecaMapper {
         if (dto == null)
             return null;
         KitPeca kitPeca = new KitPeca();
+        kitPeca.setNome(dto.nome() != null && !dto.nome().isBlank() ? dto.nome().trim() : null);
         kitPeca.setCustoProducao(dto.custoProducao());
         kitPeca.setFabricante(fabricanteRepository.findById(dto.fabricanteId()));
         kitPeca.setItens(dto.itens().stream()
@@ -34,17 +36,24 @@ public class KitPecaMapper {
     public static KitPecaResponseDTO toResponseDTO(KitPeca kitPeca) {
         if (kitPeca == null)
             return null;
-        
-        FabricanteResponseDTO fabricanteDTO = kitPeca.getFabricante() != null 
+
+        FabricanteResponseDTO fabricanteDTO = kitPeca.getFabricante() != null
             ? FabricanteMapper.toResponseDTO(kitPeca.getFabricante())
             : null;
-        
+
+        var itens = kitPeca.getItens() != null
+            ? kitPeca.getItens().stream().map(ItemKitMapper::toResponseDTO).collect(Collectors.toList())
+            : Collections.<br.unitins.tp1.xadrez.e.comerce.DTO.ItemKitResponseDTO>emptyList();
+
         return new KitPecaResponseDTO(
             kitPeca.getId(),
-            kitPeca.getItens().stream().map(ItemKitMapper::toResponseDTO).collect(Collectors.toList()),
+            kitPeca.getNome(),
+            itens,
             kitPeca.getCustoProducao(),
             fabricanteDTO,
+            TemaMapper.toAdminResumoDTO(kitPeca.getTema()),
             toImagemUrl(kitPeca),
+            kitPeca.isAcessivelFrontend(),
             kitPeca.getDataCadastro()
         );
     }
@@ -57,10 +66,16 @@ public class KitPecaMapper {
             ? FabricanteMapper.toClienteResponseDTO(kitPeca.getFabricante())
             : null;
 
+        var itens = kitPeca.getItens() != null
+            ? kitPeca.getItens().stream().map(ItemKitMapper::toClienteResponseDTO).collect(Collectors.toList())
+            : Collections.<br.unitins.tp1.xadrez.e.comerce.DTO.ItemKitClienteResponseDTO>emptyList();
+
         return new KitPecaClienteResponseDTO(
             kitPeca.getId(),
-            kitPeca.getItens().stream().map(ItemKitMapper::toClienteResponseDTO).collect(Collectors.toList()),
+            kitPeca.getNome(),
+            itens,
             fabricanteDTO,
+            TemaMapper.toResumoDTO(kitPeca.getTema()),
             toImagemUrl(kitPeca)
         );
     }

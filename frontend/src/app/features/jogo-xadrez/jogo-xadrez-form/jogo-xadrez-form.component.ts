@@ -16,10 +16,12 @@ import { JogoXadrezRequestDTO } from '../../../core/models/jogo-xadrez.model';
 import { KitPecaResponseDTO } from '../../../core/models/kit-peca.model';
 import { TabuleiroResponseDTO } from '../../../core/models/tabuleiro.model';
 import { RelogioResponseDTO } from '../../../core/models/relogio.model';
+import { TemaResponseDTO } from '../../../core/models/tema.model';
 import { JogoXadrezService } from '../../../core/services/jogo-xadrez.service';
 import { KitPecaService } from '../../../core/services/kit-peca.service';
 import { TabuleiroService } from '../../../core/services/tabuleiro.service';
 import { RelogioService } from '../../../core/services/relogio.service';
+import { TemaService } from '../../../core/services/tema.service';
 import { ImageUploadComponent } from '../../../shared/components/image-upload/image-upload.component';
 import { applyServerValidationErrors } from '../../../shared/utils/form-error.utils';
 
@@ -50,6 +52,7 @@ export class JogoXadrezFormComponent implements OnInit {
   private readonly kitService = inject(KitPecaService);
   private readonly tabuleiroService = inject(TabuleiroService);
   private readonly relogioService = inject(RelogioService);
+  private readonly temaService = inject(TemaService);
   private readonly snackBar = inject(MatSnackBar);
 
   form!: FormGroup;
@@ -61,6 +64,7 @@ export class JogoXadrezFormComponent implements OnInit {
   kits: KitPecaResponseDTO[] = [];
   tabuleiros: TabuleiroResponseDTO[] = [];
   relogios: RelogioResponseDTO[] = [];
+  temas: TemaResponseDTO[] = [];
 
   existingImageUrl: string | null = null;
   selectedImageFile: File | null = null;
@@ -86,7 +90,8 @@ export class JogoXadrezFormComponent implements OnInit {
       estoqueDisponivel: [null, [Validators.required, Validators.min(1)]],
       kitPecaId: [null, [Validators.required]],
       tabuleiroId: [null, [Validators.required]],
-      relogioId: [null]
+      relogioId: [null],
+      temaId: [null]
     });
   }
 
@@ -102,6 +107,10 @@ export class JogoXadrezFormComponent implements OnInit {
     this.relogioService.findAll().subscribe({
       next: (dados) => (this.relogios = dados)
     });
+
+    this.temaService.findAll().subscribe({
+      next: (dados) => (this.temas = dados)
+    });
   }
 
   private carregarDadosJogo(id: number): void {
@@ -115,7 +124,8 @@ export class JogoXadrezFormComponent implements OnInit {
           estoqueDisponivel: jogo.estoqueDisponivel,
           kitPecaId: jogo.kitPeca ? jogo.kitPeca.id : null,
           tabuleiroId: jogo.tabuleiro ? jogo.tabuleiro.id : null,
-          relogioId: jogo.relogio ? jogo.relogio.id : null
+          relogioId: jogo.relogio ? jogo.relogio.id : null,
+          temaId: jogo.tema ? jogo.tema.id : null
         });
         this.existingImageUrl = jogo.imagemUrl ?? null;
         this.isLoading = false;
@@ -156,7 +166,8 @@ export class JogoXadrezFormComponent implements OnInit {
       estoqueDisponivel: Number(formVal.estoqueDisponivel),
       kitPecaId: Number(formVal.kitPecaId),
       tabuleiroId: Number(formVal.tabuleiroId),
-      relogioId: formVal.relogioId ? Number(formVal.relogioId) : null
+      relogioId: formVal.relogioId ? Number(formVal.relogioId) : null,
+      temaId: formVal.temaId ? Number(formVal.temaId) : null
     };
 
     let savedId: number | null = this.jogoId;

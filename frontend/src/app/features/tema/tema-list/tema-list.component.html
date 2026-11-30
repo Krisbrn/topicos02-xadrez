@@ -1,0 +1,137 @@
+<div class="page-container">
+  <mat-card class="content-card">
+    <mat-card-header class="card-header">
+      <div class="header-title">
+        <mat-card-title>Temas & Vitrines</mat-card-title>
+        <mat-card-subtitle>
+          Gerencie as coleções temáticas (ex.: Marvel vs DC, DC Batfamília) com soft delete reversível
+        </mat-card-subtitle>
+      </div>
+      <div class="header-actions">
+        <a mat-raised-button color="primary" routerLink="/admin/tema/novo">
+          <mat-icon>add</mat-icon>
+          Novo Tema
+        </a>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="toolbar-row">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+          <mat-label>Buscar tema</mat-label>
+          <input matInput (input)="aplicarFiltro($event)" placeholder="Ex: Marvel, Batfamília..." />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-slide-toggle
+          [checked]="incluirExcluidos"
+          (change)="alternarExcluidos($event.checked)"
+        >
+          Mostrar excluídos (soft delete)
+        </mat-slide-toggle>
+      </div>
+
+      @if (isLoading) {
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      }
+
+      <div class="table-responsive">
+        <table mat-table [dataSource]="dataSource" matSort class="full-width-table">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+            <td mat-cell *matCellDef="let row">#{{ row.id }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="imagem">
+            <th mat-header-cell *matHeaderCellDef>Banner</th>
+            <td mat-cell *matCellDef="let row">
+              <app-image-thumbnail [imagemUrl]="row.imagemUrl" [alt]="row.nome"></app-image-thumbnail>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="nome">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nome</th>
+            <td mat-cell *matCellDef="let row" class="bold-text">{{ row.nome }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="slug">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Slug / Vitrine</th>
+            <td mat-cell *matCellDef="let row">
+              @if (row.acessivelFrontend && row.ativo) {
+                <a class="slug-link" [routerLink]="['/temas', row.slug]">/temas/{{ row.slug }}</a>
+              } @else {
+                <span class="slug-muted">/temas/{{ row.slug }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="corDestaque">
+            <th mat-header-cell *matHeaderCellDef>Cor</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="color-swatch" [style.background-color]="row.corDestaque || '#1976d2'"></span>
+              <span>{{ row.corDestaque || '#1976d2' }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="ordemExibicao">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Ordem</th>
+            <td mat-cell *matCellDef="let row">{{ row.ordemExibicao }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let row">
+              @if (!row.acessivelFrontend) {
+                <span class="badge badge-deleted">Excluído (Soft Delete)</span>
+              } @else if (row.ativo) {
+                <span class="badge badge-active">Ativo na Vitrine</span>
+              } @else {
+                <span class="badge badge-inactive">Inativo</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acoes">
+            <th mat-header-cell *matHeaderCellDef class="action-column">Ações</th>
+            <td mat-cell *matCellDef="let row" class="action-column">
+              @if (row.acessivelFrontend) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  (click)="editar(row)"
+                  matTooltip="Editar Tema"
+                >
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button
+                  mat-icon-button
+                  color="warn"
+                  type="button"
+                  (click)="excluir(row)"
+                  matTooltip="Excluir (Soft Delete)"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              } @else {
+                <button
+                  mat-stroked-button
+                  color="primary"
+                  type="button"
+                  (click)="restaurar(row)"
+                >
+                  <mat-icon>restore</mat-icon>
+                  <span>Restaurar</span>
+                </button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[5, 10, 25]" pageSize="10" showFirstLastButtons></mat-paginator>
+    </mat-card-content>
+  </mat-card>
+</div>

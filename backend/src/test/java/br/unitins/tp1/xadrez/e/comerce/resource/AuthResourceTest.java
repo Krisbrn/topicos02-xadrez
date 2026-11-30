@@ -52,13 +52,13 @@ class AuthResourceTest {
 
     @Test
     @TestSecurity(user = "cliente@xadrez.com", roles = { "CLIENTE" })
-    void shouldRedirectClienteToEmObrasAfterLogin() {
+    void shouldRedirectClienteToHomeAfterLogin() {
         given()
                 .redirects().follow(false)
                 .when()
                 .get("/auth/login")
                 .then()
                 .statusCode(303)
-                .header("Location", endsWith("/em-obras"));
+                .header("Location", endsWith("/"));
     }
 }

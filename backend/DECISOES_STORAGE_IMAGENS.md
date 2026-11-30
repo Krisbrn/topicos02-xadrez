@@ -12,7 +12,7 @@ Este documento registra as decisões de escopo, nomenclatura, contrato HTTP, per
   - `KitPeca`
   - `Peca`
   - `Relogio` (cobre `RelogioDigital` e `RelogioAnalogico` via herança JPA `JOINED`)
-- **Frontend fora do escopo desta entrega:** o projeto Angular não será alterado agora, mas todo o contrato HTTP e os DTOs serão preparados para integração direta via proxy `/api`.
+- **Integração com o Frontend Angular:** originalmente prevista para uma etapa posterior, já foi implementada no projeto Angular via proxy `/api` com os componentes compartilhados `ImageUploadComponent`, `ImageThumbnailComponent`, `ImagePreviewDialogComponent` e utilitário `image-url.utils.ts`.
 
 ---
 
@@ -80,10 +80,9 @@ Todas as rotas seguem o padrão já adotado no projeto:
 
 ---
 
-## 6. Diretriz para Integração Futura no Frontend Angular
+## 6. Integração no Frontend Angular (Implementada)
 
 - O DTO retorna caminho relativo, ex.: `"/cliente/jogo-xadrez/1/imagem"`.
-- No Angular, com `environment.apiUrl = '/api'` (via `proxy.conf.json`), a exibição da imagem será:
-  - `src = jogo.imagemUrl ? `${environment.apiUrl}${jogo.imagemUrl}` : null` → resolve para `/api/cliente/jogo-xadrez/1/imagem`.
-- No upload administrativo, o `HttpClient` envia `FormData` com o campo `file` para `PATCH /api/admin/{recurso}/${id}/imagem`; o `authInterceptor` já anexa o token `Bearer` automaticamente sem interferir no boundary do `multipart/form-data`.
-- O `CORS` do backend já permite `PATCH`, `DELETE`, `GET` e `POST` a partir de `http://localhost:4200`.
+- No Angular, com `environment.apiUrl = '/api'` (via `proxy.conf.json`), o utilitário `frontend/src/app/shared/utils/image-url.utils.ts` resolve `imagemUrl` para `/api/cliente/jogo-xadrez/1/imagem` (com suporte a cache-busting após upload).
+- No upload administrativo, o `HttpClient` envia `FormData` com o campo `file` para `PATCH /api/admin/{recurso}/${id}/imagem`; o `authInterceptor` envia os cookies de sessão `HttpOnly` (`withCredentials: true`) e o header `X-Requested-With: XMLHttpRequest` sem interferir no boundary do `multipart/form-data`.
+- O `CORS` do backend permite `PATCH`, `DELETE`, `GET` e `POST` com credenciais (`access-control-allow-credentials=true`) a partir de `http://localhost:4200`.

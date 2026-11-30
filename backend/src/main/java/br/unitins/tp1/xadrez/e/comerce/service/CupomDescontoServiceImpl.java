@@ -4,9 +4,9 @@ import java.util.List;
 
 import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
 import br.unitins.tp1.xadrez.e.comerce.repository.CupomDescontoRepository;
-import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
 
 @ApplicationScoped
@@ -17,19 +17,19 @@ public class CupomDescontoServiceImpl implements CupomDescontoService {
 
     @Override
     public List<CupomDesconto> findAll() {
-        return repository.listAll(Sort.by("id"));
+        return repository.findAllAcessiveis().list();
     }
 
     @Override
     public CupomDesconto findById(Long id) {
-        CupomDesconto c = repository.findById(id);
+        CupomDesconto c = repository.findAcessivelById(id);
         if (c == null) throw new NotFoundException("Cupom não encontrado");
         return c;
     }
 
     @Override
     public CupomDesconto findByCodigo(String codigo) {
-        CupomDesconto c = repository.find("codigo", codigo).firstResult();
+        CupomDesconto c = repository.findAcessivelByCodigo(codigo);
         if (c == null) throw new NotFoundException("Cupom não encontrado");
         return c;
     }
@@ -42,7 +42,7 @@ public class CupomDescontoServiceImpl implements CupomDescontoService {
 
     @Override
     public void update(Long id, CupomDesconto cupom) {
-        CupomDesconto entidade = repository.findById(id);
+        CupomDesconto entidade = repository.findAcessivelById(id);
         if (entidade == null) throw new NotFoundException("Cupom não encontrado");
 
         entidade.setCodigo(cupom.getCodigo());
@@ -55,9 +55,10 @@ public class CupomDescontoServiceImpl implements CupomDescontoService {
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
-        CupomDesconto entidade = repository.findById(id);
+        CupomDesconto entidade = repository.findAcessivelById(id);
         if (entidade == null) throw new NotFoundException("Cupom não encontrado");
-        repository.delete(entidade);
+        entidade.softDelete();
     }
 }

@@ -1,188 +1,125 @@
-# ♟️ Gambito Store - E-commerce de Xadrez
+# ♟️ Gambito Store — Backend (Quarkus 3.32.1 + Java 25)
 
-Projeto Criado na Aula da Faculdade
+API RESTful e **BFF (Backend for Frontend) OIDC** do e-commerce de xadrez **Gambito Store**, construída com **Quarkus 3.32.1**, **Java 25**, **Hibernate ORM with Panache**, **Keycloak 25.0.2** e **SeaweedFS (S3)**.
 
-Agora o main está sendo usado pro projeto e a branch aula é os codigo feitos em aula para apoio.
+> Para visão full-stack e detalhamento arquitetural, consulte:
+> - [`../ARQUITETURA_GERAL.md`](../ARQUITETURA_GERAL.md)
+> - [`../AUTENTICACAO.md`](../AUTENTICACAO.md)
+> - [`../GUIA_BACKEND_JAVA.md`](../GUIA_BACKEND_JAVA.md)
+> - [`DECISOES_STORAGE_IMAGENS.md`](DECISOES_STORAGE_IMAGENS.md)
+> - [`RFC7807.md`](RFC7807.md)
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
+---
 
-Antes de rodar a aplicação, inicie MailHog e Keycloak em Docker e crie um novo realm chamado xadrez-e-comerce e importe o `realm-export.json` no Keycloak.cole o secret da api backend-api nas proprietis do codigo
-## 🛠️ Como Rodar a Infraestrutura (Docker)
+## 🛠️ Infraestrutura Local (Docker Compose)
 
-Para que o e-commerce funcione corretamente, é necessário subir os serviços de autenticação (Keycloak) e o servidor de testes de e-mail (Mailhog). 
+O backend desabilita DevServices (`quarkus.devservices.enabled=false` e `quarkus.s3.devservices.enabled=false`) e depende dos containers definidos em [`docker-compose.yml`](docker-compose.yml) durante a inicialização (inclusive criação automática do bucket S3 via `@Startup` em `StorageServiceImpl`).
 
-Certifique-se de ter o **Docker** instalado e rode os comandos abaixo no seu terminal:
-
-### 1. Servidor de Autenticação (Keycloak)
-Este comando sobe o Keycloak na porta `8180` (para não conflitar com a porta padrão do Quarkus), define o usuário/senha do administrador e ativa os recursos de gerenciamento de perfil que usamos no projeto.
+Suba toda a infraestrutura a partir do diretório `backend/`:
 
 ```bash
-docker run -d \
-  --name keycloak \
-  -p 8180:8080 \
-  -e KEYCLOAK_ADMIN=admin \
-  -e KEYCLOAK_ADMIN_PASSWORD=admin \
-  quay.io/keycloak/keycloak:25.0.2 \
-  start-dev 
-docker run -d \
-  --name mailhog \
-  -p 1025:1025 \
-  -p 8025:8025 \
-  mailhog/mailhog
+docker compose up -d
 ```
 
+Serviços iniciados:
+- **PostgreSQL 16**: `localhost:5432` (`topicos1` / `123456` / banco `topicos1db`)
+- **Keycloak 25.0.2**: `http://localhost:8180` (admin `admin`/`admin`, importa automaticamente [`realm-export.json`](realm-export.json) com o realm `xadrez-e-comerce`)
+- **SeaweedFS (S3)**: API S3 em `http://localhost:8333` / Filer UI em `http://localhost:8888` (credenciais em [`docker/seaweedfs/s3.json`](docker/seaweedfs/s3.json))
+- **MailHog**: SMTP `1025` / Web UI `http://localhost:8025`
 
-If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
+### Provisionar Usuários de Desenvolvimento no Keycloak
 
-## Running the application in dev mode
+Com o Keycloak já inicializado, execute:
 
-You can run your application in dev mode that enables live coding using:
+```bash
+./setup-keycloak-users.sh
+```
 
-```shell script
+Isso garante os usuários de desenvolvimento (`admin`/`admin123` e `cliente`/`cliente123`) e a configuração de `post.logout.redirect.uris` no client `backend-api`.
+
+---
+
+## 🚀 Executando a Aplicação
+
+> **Pré-requisito:** Java 25 instalado (`maven.compiler.release=25`).
+
+### Modo desenvolvimento (live coding)
+
+```bash
 ./mvnw quarkus:dev
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
+- **API / BFF**: `http://localhost:8080`
+- **Swagger UI**: `http://localhost:8080/q/swagger-ui`
+- **Quarkus Dev UI**: `http://localhost:8080/q/dev/`
 
-## Packaging and running the application
+### Testes automatizados (H2 em memória, offline)
 
-The application can be packaged using:
+```bash
+./mvnw test
+```
 
-```shell script
+### Empacotamento
+
+```bash
 ./mvnw package
+java -jar target/quarkus-app/quarkus-run.jar
 ```
 
-It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
-Be aware that it’s not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+---
 
-The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
+## 🗺️ Mapa de Endpoints
 
-If you want to build an _über-jar_, execute the following command:
+Todos os paths seguem `kebab-case`, organizados em autenticação BFF (`/auth`), administração (`/admin`), área do cliente autenticado (`/me`) e catálogo público (`/cliente`).
 
-```shell script
-./mvnw package -Dquarkus.package.jar.type=uber-jar
-```
+### Autenticação BFF OIDC (`/auth`)
 
-The application, packaged as an _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
+A autenticação é centralizada no backend via `quarkus-oidc` (`application-type=hybrid`), orquestrando Authorization Code + PKCE (`S256`) com o Keycloak e gravando cookies criptografados `HttpOnly; SameSite=Lax`, além de aceitar Bearer JWT (Swagger UI / clientes REST). Detalhes em [`../AUTENTICACAO.md`](../AUTENTICACAO.md).
 
-## Creating a native executable
+- `GET /auth/me` (`@PermitAll`) — retorna estado da sessão e dados do usuário autenticado
+- `GET /auth/login` (`@Authenticated`) — inicia o fluxo OIDC no Keycloak e redireciona pós-login para o frontend (`/admin/pedidos` ou `/em-obras`)
+- `GET /auth/logout` (nativo `quarkus-oidc`) — encerra cookies de sessão e sessão SSO no Keycloak
 
-You can create a native executable using:
-
-```shell script
-./mvnw package -Dnative
-```
-
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
-
-```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true
-```
-
-You can then execute your native executable with: `./target/xadrez_e_comerce-1.0.0-SNAPSHOT-runner`
-
-If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
-
-## Related Guides
-
-- REST ([guide](https://quarkus.io/guides/rest)): A Jakarta REST implementation utilizing build time processing and Vert.x. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it.
-- SmallRye OpenAPI ([guide](https://quarkus.io/guides/openapi-swaggerui)): Document your REST APIs with OpenAPI - comes with Swagger UI
-- REST Jackson ([guide](https://quarkus.io/guides/rest#json-serialisation)): Jackson serialization support for Quarkus REST. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it
-- Hibernate ORM with Panache ([guide](https://quarkus.io/guides/hibernate-orm-panache)): Simplify your persistence code for Hibernate ORM via the active record or the repository pattern
-- JDBC Driver - PostgreSQL ([guide](https://quarkus.io/guides/datasource)): Connect to the PostgreSQL database via JDBC
-
-## Provided Code
-
-### Hibernate ORM
-
-Create your first JPA entity
-
-[Related guide section...](https://quarkus.io/guides/hibernate-orm)
-
-
-[Related Hibernate with Panache section...](https://quarkus.io/guides/hibernate-orm-panache)
-
-
-### REST
-
-Easily start your REST Web Services
-
-[Related guide section...](https://quarkus.io/guides/getting-started-reactive#reactive-jax-rs-resources)
-
-## Atualizacoes do projeto
-
-### Mapa atual dos resources
-
-Todos os paths seguem kebab-case, com separação clara entre catálogo público, contexto do cliente autenticado (`/me`) e administração (`/admin`).
-
-O login não é feito por endpoint REST da aplicação. A autenticação é delegada ao Keycloak, e o aplicativo consome o JWT para identificar o usuário logado.
-
-#### Admin
-
-Usar role `ADMIN`.
+### Admin (`/admin`, exige role `ADMIN`)
 
 - `/admin/fabricante`
 - `/admin/material`
-- `/admin/peca`
-- `/admin/kit-peca`
-- `/admin/tabuleiro`
-- `/admin/jogo-xadrez`
-- `/admin/relogio`
-- `/admin/usuarios`
+- `/admin/peca` (+ `PATCH`/`DELETE /admin/peca/{id}/imagem`)
+- `/admin/kit-peca` (+ `PATCH`/`DELETE /admin/kit-peca/{id}/imagem`)
+- `/admin/tabuleiro` (+ `PATCH`/`DELETE /admin/tabuleiro/{id}/imagem`)
+- `/admin/jogo-xadrez` (+ `PATCH`/`DELETE /admin/jogo-xadrez/{id}/imagem`)
+- `/admin/relogio` (+ `PATCH`/`DELETE /admin/relogio/{id}/imagem`)
+- `/admin/usuarios` (`/promover`, `/remover`)
 - `/admin/cupom`
-- `/admin/pedidos`
-- `/admin/pagamentos/{id}`
+- `/admin/pedidos` (`/status`, `/pagamento/simular-*`)
+- `/admin/pagamentos/{id}` (`/estornar`)
 - `/admin/utilizadores/{utilizadorId}/enderecos`
 - `/admin/lista-desejos`
 
-#### Cliente autenticado
+### Cliente Autenticado (`/me`, exige role `CLIENTE`)
 
-Usar role `CLIENTE`.
+- `/me` e `/me/historico`
+- `/me/perfil`
+- `/me/enderecos` e `/me/enderecos/{id}`
+- `/me/pedidos`, `/me/pedidos/{id}` e `/me/pedidos/{id}/cancelar`
+- `/me/pedidos/{idPedido}/pagamento`, `/me/pagamentos` e `/me/pagamentos/{id}`
+- `/me/lista-desejos` e `/me/lista-desejos/{jogoId}`
 
-- `/me`
-- `/me/historico`
-- `/me/pedidos`
-- `/me/pedidos/{id}`
-- `/me/pedidos/{id}/cancelar`
-- `/me/pedidos/{idPedido}/pagamento`
-- `/me/pagamentos`
-- `/me/enderecos`
-- `/me/enderecos/{id}`
- - `/me/lista-desejos`
- - `/me/lista-desejos/{jogoId}`
- - `/me/perfil`
+### Catálogo Público, Imagens e Enums (`/cliente`)
 
-#### Catálogo público
+- `/cliente/jogo-xadrez` (+ `GET /cliente/jogo-xadrez/{id}/imagem`)
+- `/cliente/kit-peca` (+ `GET /cliente/kit-peca/{id}/imagem`)
+- `/cliente/tabuleiro` (+ `GET /cliente/tabuleiro/{id}/imagem`)
+- `/cliente/relogio` (+ `GET /cliente/relogio/{id}/imagem`)
+- `/cliente/peca` (+ `GET /cliente/peca/{id}/imagem`)
+- `/cliente/fabricante`
+- `/cliente/material`
+- Enums: `/cliente/cor`, `/cliente/tipo-peca`, `/cliente/mecanismo`, `/cliente/modo-tempo`
 
- - `/cliente/fabricante`
- - `/cliente/kit-peca`
- - `/cliente/jogo-xadrez`
- - `/cliente/tabuleiro`
- - `/cliente/relogio`
- - `/cliente/peca`
- - `/cliente/material`
+---
 
-#### Autenticação
+## ⚙️ Ambientes e Padrão de Erros
 
-Autenticação externa via Keycloak. Não existem endpoints `/auth/login` ou `/auth/register` dentro da API.
-
-
-
-### Endpoints de consulta de enums
-
-- `/cliente/cor`
-- `/cliente/tipo-peca`
-- `/cliente/mecanismo`
-- `/cliente/modo-tempo`
-
-### Informacoes de ambiente
-
-- Banco em desenvolvimento: PostgreSQL configurado em `src/main/resources/application.properties`
-- Banco em testes: H2 em memoria configurado em `src/test/resources/application.properties`
-
-### Padrao de erros da API
-
-- O projeto usa Problem Details for HTTP APIs com `application/problem+json`
-- Validacao de Bean Validation retorna status `422`
-- Recurso nao encontrado retorna status `404`
-- Detalhes completos em `RFC7807.md`
+- **Desenvolvimento**: PostgreSQL + Keycloak + SeaweedFS configurados em [`src/main/resources/application.properties`](src/main/resources/application.properties).
+- **Testes**: H2 em memória com `app.s3.auto-create-bucket=false` em [`src/test/resources/application.properties`](src/test/resources/application.properties).
+- **Erros HTTP**: seguem **Problem Details (RFC 7807)** com `application/problem+json` (`400`, `404`, `422`). Detalhes em [`RFC7807.md`](RFC7807.md).

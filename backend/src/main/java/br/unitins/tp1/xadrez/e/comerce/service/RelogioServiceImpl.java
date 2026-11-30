@@ -40,12 +40,12 @@ public class RelogioServiceImpl implements RelogioService {
 
     @Override
     public List<Relogio> findAll() {
-        return repository.listAll(Sort.by("id"));
+        return repository.findAllAcessiveis().list();
     }
 
     @Override
     public Relogio findById(Long id) {
-        Relogio relogio = repository.findById(id);
+        Relogio relogio = repository.findAcessivelById(id);
 
         if (relogio == null) {
             throw new NotFoundException("Relógio não encontrado");
@@ -65,7 +65,7 @@ public class RelogioServiceImpl implements RelogioService {
             throw new IllegalArgumentException("ID do tipo não pode ser nulo");
         }
         
-        List<Relogio> todos = repository.listAll(Sort.by("id"));
+        List<Relogio> todos = repository.findAllAcessiveis().list();
         
         if (idTipo == 1) {
             return todos.stream()
@@ -81,7 +81,7 @@ public class RelogioServiceImpl implements RelogioService {
     }
 
     public List<Relogio> findByTipo(String tipo) {
-        List<Relogio> todos = repository.listAll(Sort.by("id"));
+        List<Relogio> todos = repository.findAllAcessiveis().list();
         
         if ("digital".equalsIgnoreCase(tipo)) {
             return todos.stream()
@@ -197,21 +197,19 @@ public class RelogioServiceImpl implements RelogioService {
     @Override
     @Transactional
     public void delete(Long id) {
-        Relogio existente = repository.findById(id);
+        Relogio existente = repository.findAcessivelById(id);
 
         if (existente == null) {
             throw new NotFoundException("Relógio não encontrado");
         }
 
-        String imageKey = existente.getImageKey();
-        repository.delete(existente);
-        storageService.delete(imageKey);
+        existente.softDelete();
     }
 
     @Override
     @Transactional
     public Relogio uploadImagem(Long id, FileUpload file) {
-        Relogio existente = repository.findById(id);
+        Relogio existente = repository.findAcessivelById(id);
         if (existente == null) {
             throw new NotFoundException("Relógio não encontrado");
         }
@@ -227,7 +225,7 @@ public class RelogioServiceImpl implements RelogioService {
 
     @Override
     public StorageObject downloadImagem(Long id) {
-        Relogio existente = repository.findById(id);
+        Relogio existente = repository.findAcessivelById(id);
         if (existente == null) {
             throw new NotFoundException("Relógio não encontrado");
         }
@@ -240,7 +238,7 @@ public class RelogioServiceImpl implements RelogioService {
     @Override
     @Transactional
     public void deleteImagem(Long id) {
-        Relogio existente = repository.findById(id);
+        Relogio existente = repository.findAcessivelById(id);
         if (existente == null) {
             throw new NotFoundException("Relógio não encontrado");
         }

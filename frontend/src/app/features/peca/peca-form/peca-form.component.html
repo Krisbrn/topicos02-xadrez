@@ -103,6 +103,25 @@
           </mat-form-field>
         </div>
 
+        <div class="form-row">
+          <!-- Personagem (Opcional) -->
+          <mat-form-field appearance="outline" class="col-half">
+            <mat-label>Personagem / Nome Temático (Opcional)</mat-label>
+            <input matInput formControlName="personagem" placeholder="Ex: Demolidor, Homem de Ferro, Batman, Robin">
+          </mat-form-field>
+
+          <!-- Tema (Opcional) -->
+          <mat-form-field appearance="outline" class="col-half">
+            <mat-label>Tema / Coleção (Opcional)</mat-label>
+            <mat-select formControlName="temaId">
+              <mat-option [value]="null">-- Sem tema --</mat-option>
+              @for (tema of temas; track tema.id) {
+                <mat-option [value]="tema.id">{{ tema.nome }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
         <app-image-upload
           label="Imagem da Peça"
           [existingImageUrl]="existingImageUrl"

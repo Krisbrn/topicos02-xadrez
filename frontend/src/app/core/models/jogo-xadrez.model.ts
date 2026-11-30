@@ -1,6 +1,7 @@
 import { KitPecaResponseDTO } from './kit-peca.model';
 import { TabuleiroResponseDTO } from './tabuleiro.model';
 import { RelogioResponseDTO } from './relogio.model';
+import { TemaResumoDTO } from './tema.model';
 
 export interface JogoXadrezRequestDTO {
   nome: string;
@@ -10,6 +11,7 @@ export interface JogoXadrezRequestDTO {
   kitPecaId: number;
   tabuleiroId: number;
   relogioId?: number | null;
+  temaId?: number | null;
 }
 
 export interface JogoXadrezResponseDTO {
@@ -22,9 +24,10 @@ export interface JogoXadrezResponseDTO {
   kitPeca: KitPecaResponseDTO;
   tabuleiro: TabuleiroResponseDTO;
   relogio?: RelogioResponseDTO | null;
+  tema?: TemaResumoDTO | null;
   imagemUrl?: string | null;
+  acessivelFrontend?: boolean;
   dataCadastro: string;
 }
 
-// Compatibilidade retroativa para tipagem flexível se necessário
 export type JogoXadrez = JogoXadrezResponseDTO;

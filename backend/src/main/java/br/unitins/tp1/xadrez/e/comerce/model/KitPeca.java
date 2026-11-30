@@ -17,11 +17,16 @@ import jakarta.persistence.Table;
 public class KitPeca extends DefaultEntity {
    @OneToMany(mappedBy = "kit", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ItemKit> itens;
+   @Column(length = 120)
+   private String nome;
    @Column(name = "custo_producao")
    private BigDecimal custoProducao;
    @ManyToOne
    @JoinColumn(name = "id_fabricante")
     private Fabricante fabricante;
+   @ManyToOne
+   @JoinColumn(name = "id_tema")
+   private Tema tema;
 
    @Column(name = "image_key")
    private String imageKey;
@@ -46,6 +51,22 @@ public class KitPeca extends DefaultEntity {
 
    public void setCustoProducao(BigDecimal custoProducao) {
     this.custoProducao = MoneyUtil.scale(custoProducao);
+   }
+
+   public String getNome() {
+    return nome;
+   }
+
+   public void setNome(String nome) {
+    this.nome = nome;
+   }
+
+   public Tema getTema() {
+    return tema;
+   }
+
+   public void setTema(Tema tema) {
+    this.tema = tema;
    }
 
    public String getImageKey() {

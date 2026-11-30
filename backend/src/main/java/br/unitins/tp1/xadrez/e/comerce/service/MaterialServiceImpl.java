@@ -4,7 +4,6 @@ import java.util.List;
 
 import br.unitins.tp1.xadrez.e.comerce.model.Material;
 import br.unitins.tp1.xadrez.e.comerce.repository.MaterialRepository;
-import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -18,12 +17,12 @@ public class MaterialServiceImpl implements MaterialService {
 
     @Override
     public List<Material> findAll() {
-        return repository.listAll(Sort.by("id"));
+        return repository.findAllAcessiveis().list();
     }
 
     @Override
     public Material findById(Long id) {
-        Material material = repository.findById(id);
+        Material material = repository.findAcessivelById(id);
 
         if (material == null) {
             throw new NotFoundException("Material não encontrado");
@@ -47,25 +46,24 @@ public class MaterialServiceImpl implements MaterialService {
     @Override
     @Transactional
     public void update(Long id, Material material) {
-        Material existing = repository.findById(id);
+        Material existing = repository.findAcessivelById(id);
 
         if (existing == null) {
             throw new NotFoundException("Material não encontrado");
         }
 
         existing.setNome(material.getNome());
-
     }
 
     @Override
     @Transactional
     public void delete(Long id) {
-        Material existing = repository.findById(id);
+        Material existing = repository.findAcessivelById(id);
 
         if (existing == null) {
             throw new NotFoundException("Material não encontrado");
         }
 
-        repository.delete(existing);
+        existing.softDelete();
     }
 }

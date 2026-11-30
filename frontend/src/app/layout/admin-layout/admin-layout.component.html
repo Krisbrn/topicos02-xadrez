@@ -33,6 +33,10 @@
       }
 
       <mat-menu #userMenu="matMenu">
+        <a mat-menu-item routerLink="/">
+          <mat-icon>storefront</mat-icon>
+          <span>Ver Loja</span>
+        </a>
         <button mat-menu-item (click)="logout()">
           <mat-icon color="warn">logout</mat-icon>
           <span>Sair</span>
@@ -69,6 +73,10 @@
 
         <!-- Catálogo de Produtos -->
         <div class="nav-section-title">Catálogo</div>
+        <a mat-list-item routerLink="/admin/tema" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>auto_awesome</mat-icon>
+          <span matListItemTitle>Temas & Vitrines</span>
+        </a>
         <a mat-list-item routerLink="/admin/jogo-xadrez" routerLinkActive="active-link">
           <mat-icon matListItemIcon>sports_esports</mat-icon>
           <span matListItemTitle>Jogos de Xadrez</span>

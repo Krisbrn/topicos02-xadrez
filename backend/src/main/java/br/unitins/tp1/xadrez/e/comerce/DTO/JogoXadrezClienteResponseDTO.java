@@ -8,6 +8,7 @@ public record JogoXadrezClienteResponseDTO(
     KitPecaClienteResponseDTO kitPeca,
     TabuleiroClienteResponseDTO tabuleiro,
     RelogioClienteResponseDTO relogio,
+    TemaResumoDTO tema,
     String imagemUrl
 ) {
 }

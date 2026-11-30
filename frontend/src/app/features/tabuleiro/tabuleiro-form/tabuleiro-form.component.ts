@@ -15,9 +15,11 @@ import { Observable, catchError, map, of, switchMap } from 'rxjs';
 import { TabuleiroRequestDTO } from '../../../core/models/tabuleiro.model';
 import { MaterialAdminResponseDTO } from '../../../core/models/material.model';
 import { FabricanteResponseDTO } from '../../../core/models/fabricante.model';
+import { TemaResponseDTO } from '../../../core/models/tema.model';
 import { TabuleiroService } from '../../../core/services/tabuleiro.service';
 import { MaterialService } from '../../../core/services/material.service';
 import { FabricanteService } from '../../../core/services/fabricante.service';
+import { TemaService } from '../../../core/services/tema.service';
 import { ImageUploadComponent } from '../../../shared/components/image-upload/image-upload.component';
 import { applyServerValidationErrors } from '../../../shared/utils/form-error.utils';
 
@@ -47,6 +49,7 @@ export class TabuleiroFormComponent implements OnInit {
   private readonly tabuleiroService = inject(TabuleiroService);
   private readonly materialService = inject(MaterialService);
   private readonly fabricanteService = inject(FabricanteService);
+  private readonly temaService = inject(TemaService);
   private readonly snackBar = inject(MatSnackBar);
 
   form!: FormGroup;
@@ -57,6 +60,7 @@ export class TabuleiroFormComponent implements OnInit {
 
   materiais: MaterialAdminResponseDTO[] = [];
   fabricantes: FabricanteResponseDTO[] = [];
+  temas: TemaResponseDTO[] = [];
 
   existingImageUrl: string | null = null;
   selectedImageFile: File | null = null;
@@ -77,9 +81,11 @@ export class TabuleiroFormComponent implements OnInit {
   private initForm(): void {
     this.form = this.fb.group({
       tamanho: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
+      nomeTematico: ['', [Validators.maxLength(120)]],
       materialId: [null, [Validators.required]],
       fabricanteId: [null, [Validators.required]],
-      custoProducao: [null, [Validators.required, Validators.min(0.01)]]
+      custoProducao: [null, [Validators.required, Validators.min(0.01)]],
+      temaId: [null]
     });
   }
 
@@ -91,6 +97,10 @@ export class TabuleiroFormComponent implements OnInit {
     this.fabricanteService.findAll().subscribe({
       next: (dados) => (this.fabricantes = dados)
     });
+
+    this.temaService.findAll().subscribe({
+      next: (dados) => (this.temas = dados)
+    });
   }
 
   private carregarTabuleiro(id: number): void {
@@ -99,9 +109,11 @@ export class TabuleiroFormComponent implements OnInit {
       next: (tab) => {
         this.form.patchValue({
           tamanho: tab.tamanho,
+          nomeTematico: tab.nomeTematico ?? '',
           materialId: tab.material ? tab.material.id : null,
           fabricanteId: tab.fabricante ? tab.fabricante.id : null,
-          custoProducao: tab.custoProducao
+          custoProducao: tab.custoProducao,
+          temaId: tab.tema ? tab.tema.id : null
         });
         this.existingImageUrl = tab.imagemUrl ?? null;
         this.isLoading = false;
@@ -133,9 +145,11 @@ export class TabuleiroFormComponent implements OnInit {
 
     const payload: TabuleiroRequestDTO = {
       tamanho: formVal.tamanho,
+      nomeTematico: formVal.nomeTematico?.trim() || null,
       materialId: Number(formVal.materialId),
       fabricanteId: Number(formVal.fabricanteId),
-      custoProducao: Number(formVal.custoProducao)
+      custoProducao: Number(formVal.custoProducao),
+      temaId: formVal.temaId ? Number(formVal.temaId) : null
     };
 
     const save$: Observable<{ imageFailed: boolean; id: number }> = (

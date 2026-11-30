@@ -1,0 +1,83 @@
+<div class="page-container">
+  <div class="page-header">
+    <a mat-button routerLink="/admin/tema">
+      <mat-icon>arrow_back</mat-icon>
+      <span>Voltar para Lista de Temas</span>
+    </a>
+    <h1>{{ isEditMode ? 'Editar Tema #' + temaId : 'Cadastrar Novo Tema' }}</h1>
+    <p class="subtitle">Crie coleções que geram vitrines exclusivas em /temas/:slug.</p>
+  </div>
+
+  <mat-card class="form-card">
+    @if (isLoading || isSubmitting) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="salvar()" class="form-layout">
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Nome do Tema</mat-label>
+            <input matInput formControlName="nome" placeholder="Ex: Marvel vs DC" />
+            @if (form.get('nome')?.hasError('required')) {
+              <mat-error>O nome do tema é obrigatório.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Slug da Vitrine (opcional)</mat-label>
+            <input matInput formControlName="slug" placeholder="Gerado automaticamente (ex: marvel-vs-dc)" />
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Cor de Destaque (Hex)</mat-label>
+            <input matInput formControlName="corDestaque" placeholder="#b91c1c" />
+            <input
+              matSuffix
+              type="color"
+              class="color-picker"
+              [value]="form.get('corDestaque')?.value || '#1976d2'"
+              (input)="form.get('corDestaque')?.setValue($any($event.target).value)"
+              aria-label="Selecionar cor de destaque"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Ordem de Exibição</mat-label>
+            <input matInput type="number" formControlName="ordemExibicao" min="0" />
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Descrição Editorial da Vitrine</mat-label>
+          <textarea
+            matInput
+            rows="3"
+            formControlName="descricao"
+            placeholder="Descreva o universo, peças e tabuleiros desta linha..."
+          ></textarea>
+        </mat-form-field>
+
+        <mat-slide-toggle formControlName="ativo">Tema ativo e visível nas vitrines</mat-slide-toggle>
+
+        <app-image-upload
+          label="Banner do Tema (Opcional)"
+          [existingImageUrl]="existingImageUrl"
+          [disabled]="isSubmitting"
+          (fileSelected)="onImageSelected($event)"
+          (removeChanged)="onImageRemoveChanged($event)"
+        ></app-image-upload>
+
+        <div class="form-actions">
+          <button mat-button type="button" routerLink="/admin/tema">Cancelar</button>
+          <button mat-flat-button color="primary" type="submit" [disabled]="isSubmitting">
+            <mat-icon>save</mat-icon>
+            <span>{{ isEditMode ? 'Atualizar Tema' : 'Salvar Tema' }}</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

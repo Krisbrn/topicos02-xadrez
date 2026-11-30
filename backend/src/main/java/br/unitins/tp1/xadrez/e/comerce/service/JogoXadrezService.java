@@ -16,6 +16,8 @@ public interface JogoXadrezService {
 
     List<JogoXadrez> findByTabuleiro(Long tabuleiroId);
 
+    List<JogoXadrez> findByTemaSlug(String slug);
+
     JogoXadrez create(JogoXadrezRequestDTO dto);
 
     void update(Long id, JogoXadrezRequestDTO dto);

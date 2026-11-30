@@ -26,6 +26,13 @@ public class Peca extends DefaultEntity {
     @JoinColumn(name = "id_material")
     private Material material;
 
+    @Column(length = 100)
+    private String personagem;
+
+    @ManyToOne
+    @JoinColumn(name = "id_tema")
+    private Tema tema;
+
     @Column(name = "image_key")
     private String imageKey;
     
@@ -67,6 +74,22 @@ public class Peca extends DefaultEntity {
 
     public void setMaterial(Material material) {
         this.material = material;
+    }
+
+    public String getPersonagem() {
+        return personagem;
+    }
+
+    public void setPersonagem(String personagem) {
+        this.personagem = personagem;
+    }
+
+    public Tema getTema() {
+        return tema;
+    }
+
+    public void setTema(Tema tema) {
+        this.tema = tema;
     }
 
     public String getImageKey() {

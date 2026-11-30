@@ -104,8 +104,14 @@
 
 .login-actions {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   padding-top: 4px;
+}
+
+.back-store-link {
+  width: 100%;
 }
 
 .login-button {

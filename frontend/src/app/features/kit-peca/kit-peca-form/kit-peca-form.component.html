@@ -18,6 +18,24 @@
     <mat-card-content class="card-content">
       <form [formGroup]="form" (ngSubmit)="salvar()" class="form-layout">
 
+        <!-- Nome e Tema do Kit (Opcionais) -->
+        <div class="form-grid-2">
+          <mat-form-field appearance="outline">
+            <mat-label>Nome do Kit (Opcional)</mat-label>
+            <input matInput formControlName="nome" placeholder="Ex: Confronto Marvel vs Batfamília">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Tema / Coleção (Opcional)</mat-label>
+            <mat-select formControlName="temaId">
+              <mat-option [value]="null">-- Sem tema --</mat-option>
+              @for (tema of temas; track tema.id) {
+                <mat-option [value]="tema.id">{{ tema.nome }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
         <!-- Informações Principais do Kit -->
         <div class="form-grid-2">
           <!-- Fabricante -->
@@ -84,7 +102,7 @@
                     <mat-select formControlName="pecaId">
                       @for (p of pecas; track p.id) {
                         <mat-option [value]="p.id">
-                          {{ p.tipo }} ({{ p.cor }}) - #{{ p.id }}
+                          {{ p.tipo }} ({{ p.cor }}){{ p.personagem ? ' — ' + p.personagem : '' }} - #{{ p.id }}
                         </mat-option>
                       }
                     </mat-select>

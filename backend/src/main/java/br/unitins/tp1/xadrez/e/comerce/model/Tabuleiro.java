@@ -11,6 +11,10 @@ import jakarta.persistence.ManyToOne;
 public class Tabuleiro extends DefaultEntity {
     
     private String tamanho;
+
+    @Column(name = "nome_tematico", length = 120)
+    private String nomeTematico;
+
     @Column(name = "custo_producao")
     private BigDecimal custoProducao;
     
@@ -21,6 +25,10 @@ public class Tabuleiro extends DefaultEntity {
     @ManyToOne
     @JoinColumn(name = "id_fabricante")
     private Fabricante fabricante;
+
+    @ManyToOne
+    @JoinColumn(name = "id_tema")
+    private Tema tema;
 
     @Column(name = "image_key")
     private String imageKey;
@@ -55,6 +63,22 @@ public class Tabuleiro extends DefaultEntity {
 
     public void setCustoProducao(BigDecimal custoProducao) {
         this.custoProducao = MoneyUtil.scale(custoProducao);
+    }
+
+    public String getNomeTematico() {
+        return nomeTematico;
+    }
+
+    public void setNomeTematico(String nomeTematico) {
+        this.nomeTematico = nomeTematico;
+    }
+
+    public Tema getTema() {
+        return tema;
+    }
+
+    public void setTema(Tema tema) {
+        this.tema = tema;
     }
 
     public String getImageKey() {

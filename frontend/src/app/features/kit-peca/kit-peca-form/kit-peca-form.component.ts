@@ -17,9 +17,11 @@ import { Observable, catchError, map, of, switchMap } from 'rxjs';
 import { FabricanteResponseDTO } from '../../../core/models/fabricante.model';
 import { KitPecaRequestDTO } from '../../../core/models/kit-peca.model';
 import { PecaResponseDTO } from '../../../core/models/peca.model';
+import { TemaResponseDTO } from '../../../core/models/tema.model';
 import { KitPecaService } from '../../../core/services/kit-peca.service';
 import { FabricanteService } from '../../../core/services/fabricante.service';
 import { PecaService } from '../../../core/services/peca.service';
+import { TemaService } from '../../../core/services/tema.service';
 import { ImageUploadComponent } from '../../../shared/components/image-upload/image-upload.component';
 import { applyServerValidationErrors } from '../../../shared/utils/form-error.utils';
 
@@ -52,6 +54,7 @@ export class KitPecaFormComponent implements OnInit {
   private readonly kitService = inject(KitPecaService);
   private readonly fabricanteService = inject(FabricanteService);
   private readonly pecaService = inject(PecaService);
+  private readonly temaService = inject(TemaService);
   private readonly snackBar = inject(MatSnackBar);
 
   form!: FormGroup;
@@ -62,6 +65,7 @@ export class KitPecaFormComponent implements OnInit {
 
   fabricantes: FabricanteResponseDTO[] = [];
   pecas: PecaResponseDTO[] = [];
+  temas: TemaResponseDTO[] = [];
 
   existingImageUrl: string | null = null;
   selectedImageFile: File | null = null;
@@ -85,6 +89,8 @@ export class KitPecaFormComponent implements OnInit {
 
   private initForm(): void {
     this.form = this.fb.group({
+      nome: ['', [Validators.maxLength(120)]],
+      temaId: [null],
       fabricanteId: [null, [Validators.required, Validators.min(1)]],
       custoProducao: [null, [Validators.required, Validators.min(0.01)]],
       itens: this.fb.array([])
@@ -125,6 +131,10 @@ export class KitPecaFormComponent implements OnInit {
     this.pecaService.findAll().subscribe({
       next: (dados) => (this.pecas = dados)
     });
+
+    this.temaService.findAll().subscribe({
+      next: (dados) => (this.temas = dados)
+    });
   }
 
   private carregarDadosKit(id: number): void {
@@ -132,6 +142,8 @@ export class KitPecaFormComponent implements OnInit {
     this.kitService.findById(id).subscribe({
       next: (kit) => {
         this.form.patchValue({
+          nome: kit.nome ?? '',
+          temaId: kit.tema?.id ?? null,
           fabricanteId: kit.fabricante?.id ?? null,
           custoProducao: kit.custoProducao
         });
@@ -181,6 +193,8 @@ export class KitPecaFormComponent implements OnInit {
     this.isSubmitting = true;
 
     const payload: KitPecaRequestDTO = {
+      nome: this.form.value.nome?.trim() || null,
+      temaId: this.form.value.temaId ? Number(this.form.value.temaId) : null,
       fabricanteId: Number(this.form.value.fabricanteId),
       custoProducao: Number(this.form.value.custoProducao),
       itens: this.itensFormArray.value.map((item: { pecaId: number; quantidade: number }) => ({

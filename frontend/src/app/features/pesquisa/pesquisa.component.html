@@ -1,0 +1,281 @@
+<div class="search-shell">
+  @if (loadingService.isLoading()) {
+    <mat-progress-bar mode="indeterminate" class="top-progress"></mat-progress-bar>
+  }
+
+  <!-- Cabeçalho focado em Pesquisa -->
+  <mat-toolbar class="search-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/" aria-label="Voltar para a página inicial">
+        <mat-icon class="brand-icon">arrow_back</mat-icon>
+        <span class="brand-name">Gambito Store</span>
+      </a>
+
+      <div class="header-search">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <input
+            matInput
+            type="search"
+            placeholder="Pesquisar jogos, temas, cenários ou personagens..."
+            [value]="searchTerm()"
+            (input)="atualizarBusca($any($event.target).value)"
+            aria-label="Pesquisar produtos"
+          />
+          @if (searchTerm()) {
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="atualizarBusca('')"
+              aria-label="Limpar busca"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="header-actions">
+        @if (authService.isAuthenticated()) {
+          @if (authService.hasRole('ADMIN')) {
+            <a mat-stroked-button routerLink="/admin/pedidos">
+              <mat-icon>admin_panel_settings</mat-icon>
+              <span>Admin</span>
+            </a>
+          }
+          <button mat-button [matMenuTriggerFor]="userMenu">
+            <mat-icon>account_circle</mat-icon>
+            <span class="user-name">{{ authService.user?.nome || authService.user?.username }}</span>
+          </button>
+          <mat-menu #userMenu="matMenu">
+            <button mat-menu-item type="button" (click)="logout()">
+              <mat-icon color="warn">logout</mat-icon>
+              <span>Sair</span>
+            </button>
+          </mat-menu>
+        } @else {
+          <a mat-flat-button color="primary" routerLink="/login">Entrar</a>
+        }
+      </div>
+    </div>
+  </mat-toolbar>
+
+  <!-- Conteúdo: APENAS Filtros (sidebar) + Produtos Encontrados -->
+  <main class="search-layout">
+    <!-- Barra Lateral de Filtros -->
+    <aside class="filters-sidebar" [class.mobile-open]="mobileFiltersOpen()">
+      <mat-card class="filters-card" appearance="outlined">
+        <div class="filters-header">
+          <h2 class="filters-title">
+            <mat-icon>tune</mat-icon>
+            <span>Filtros</span>
+          </h2>
+          @if (activeFiltersCount() > 0) {
+            <button mat-button color="primary" type="button" (click)="limparFiltros()">
+              Limpar ({{ activeFiltersCount() }})
+            </button>
+          }
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="filter-group">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Tema / Coleção</mat-label>
+            <mat-select [value]="selectedTema()" (selectionChange)="selecionarTema($event.value)">
+              <mat-option value="TODOS">Todos os temas</mat-option>
+              @for (tema of temas(); track tema.id) {
+                <mat-option [value]="tema.slug">{{ tema.nome }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="filter-group">
+          <div class="group-label">Relógio</div>
+          <mat-radio-group
+            class="radio-stack"
+            [value]="selectedRelogio()"
+            (change)="selecionarRelogio($event.value)"
+            aria-label="Filtrar por tipo de relógio"
+          >
+            <mat-radio-button value="TODOS">Todos</mat-radio-button>
+            <mat-radio-button value="DIGITAL">Com Relógio Digital</mat-radio-button>
+            <mat-radio-button value="ANALOGICO">Com Relógio Analógico</mat-radio-button>
+            <mat-radio-button value="SEM_RELOGIO">Sem Relógio</mat-radio-button>
+          </mat-radio-group>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="filter-group">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Faixa de Preço</mat-label>
+            <mat-select [value]="selectedFaixa()" (selectionChange)="selecionarFaixa($event.value)">
+              <mat-option value="TODAS">Todas as faixas</mat-option>
+              <mat-option value="ATE_500">Até R$ 500</mat-option>
+              <mat-option value="500_A_800">R$ 500 a R$ 800</mat-option>
+              <mat-option value="ACIMA_800">Acima de R$ 800</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="filter-group">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Material do Tabuleiro</mat-label>
+            <mat-select
+              [value]="selectedMaterial()"
+              (selectionChange)="selecionarMaterial($event.value)"
+            >
+              <mat-option value="TODOS">Todos os materiais</mat-option>
+              @for (mat of materiaisDisponiveis(); track mat) {
+                <mat-option [value]="mat">{{ mat | titlecase }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="filter-group">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Fabricante</mat-label>
+            <mat-select
+              [value]="selectedFabricante()"
+              (selectionChange)="selecionarFabricante($event.value)"
+            >
+              <mat-option value="TODOS">Todos os fabricantes</mat-option>
+              @for (fab of fabricantesDisponiveis(); track fab) {
+                <mat-option [value]="fab">{{ fab }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </mat-card>
+    </aside>
+
+    <!-- Área de Produtos Encontrados -->
+    <section class="results-area">
+      <div class="results-topbar">
+        <div class="results-summary">
+          <button
+            mat-stroked-button
+            type="button"
+            class="mobile-filter-btn"
+            (click)="mobileFiltersOpen.set(!mobileFiltersOpen())"
+          >
+            <mat-icon>tune</mat-icon>
+            <span>
+              Filtros{{ activeFiltersCount() > 0 ? ' (' + activeFiltersCount() + ')' : '' }}
+            </span>
+          </button>
+
+          <span class="results-count">
+            <strong>{{ jogosFiltrados().length }}</strong>
+            {{ jogosFiltrados().length === 1 ? 'produto encontrado' : 'produtos encontrados' }}
+          </span>
+        </div>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sort-field">
+          <mat-label>Ordenar por</mat-label>
+          <mat-select [value]="sortBy()" (selectionChange)="selecionarOrdenacao($event.value)">
+            <mat-option value="DESTAQUE">Relevância</mat-option>
+            <mat-option value="MENOR_PRECO">Menor preço</mat-option>
+            <mat-option value="MAIOR_PRECO">Maior preço</mat-option>
+            <mat-option value="NOME_ASC">Nome (A–Z)</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      @if (activeChips().length > 0) {
+        <mat-chip-set aria-label="Filtros ativos" class="active-chips">
+          @for (chip of activeChips(); track chip.key) {
+            <mat-chip-row (removed)="removerChip(chip.key)">
+              {{ chip.label }}
+              <button matChipRemove type="button" [attr.aria-label]="'Remover ' + chip.label">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            </mat-chip-row>
+          }
+        </mat-chip-set>
+      }
+
+      @if (carregando()) {
+        <div class="state-box">
+          <mat-spinner diameter="40"></mat-spinner>
+          <p>Buscando produtos...</p>
+        </div>
+      } @else if (erroCarregamento()) {
+        <mat-card class="state-box" appearance="outlined">
+          <mat-icon class="state-icon">cloud_off</mat-icon>
+          <h3>Erro ao carregar produtos</h3>
+          <p>{{ erroCarregamento() }}</p>
+          <button mat-flat-button color="primary" type="button" (click)="carregarDados()">
+            Tentar novamente
+          </button>
+        </mat-card>
+      } @else if (jogosFiltrados().length === 0) {
+        <mat-card class="state-box" appearance="outlined">
+          <mat-icon class="state-icon">search_off</mat-icon>
+          <h3>Nenhum produto encontrado</h3>
+          <p>Ajuste os filtros laterais ou tente outra palavra-chave.</p>
+          <button mat-stroked-button color="primary" type="button" (click)="limparFiltros()">
+            Limpar filtros
+          </button>
+        </mat-card>
+      } @else {
+        <div class="products-grid">
+          @for (jogo of jogosPaginados(); track jogo.id) {
+            <mat-card class="product-card" appearance="outlined">
+              <app-product-image-placeholder
+                [imagemUrl]="jogo.imagemUrl"
+                [alt]="jogo.nome"
+                variant="card"
+              ></app-product-image-placeholder>
+
+              <mat-card-content class="card-body">
+                <div class="card-chips">
+                  @if (jogo.tema; as tema) {
+                    <span
+                      class="pill pill-theme"
+                      [style.background-color]="tema.corDestaque || '#1976d2'"
+                    >
+                      {{ tema.nome }}
+                    </span>
+                  }
+                  @if (jogo.tabuleiro?.nomeTematico) {
+                    <span class="pill">{{ jogo.tabuleiro?.nomeTematico }}</span>
+                  } @else if (jogo.tabuleiro?.material?.nome) {
+                    <span class="pill">{{ jogo.tabuleiro?.material?.nome | titlecase }}</span>
+                  }
+                  <span class="pill pill-muted">{{ getRelogioBadge(jogo) }}</span>
+                </div>
+
+                <h3 class="product-title">{{ jogo.nome }}</h3>
+                <p class="product-brand">{{ getFabricantePrincipal(jogo) }}</p>
+                <p class="product-description">{{ jogo.descricao }}</p>
+              </mat-card-content>
+
+              <mat-card-actions class="card-footer">
+                <span class="product-price">{{ formatPrice(jogo.preco) }}</span>
+                <button mat-stroked-button color="primary" type="button" (click)="abrirDetalhes(jogo)">
+                  Ver detalhes
+                </button>
+              </mat-card-actions>
+            </mat-card>
+          }
+        </div>
+
+        <mat-paginator
+          class="catalog-paginator"
+          [length]="jogosFiltrados().length"
+          [pageSize]="pageSize()"
+          [pageIndex]="pageIndex()"
+          [pageSizeOptions]="[9, 12, 24, 36]"
+          showFirstLastButtons
+          aria-label="Paginação dos resultados de pesquisa"
+          (page)="aoPaginar($event)"
+        ></mat-paginator>
+      }
+    </section>
+  </main>
+</div>

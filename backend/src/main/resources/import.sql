@@ -601,3 +601,97 @@ insert into pagamento (dtype, pedido_id, status, valor, identificadortransacao, 
 ('CARTAO_CREDITO', 5, 'RECUSADO', 269.90, 'TX-CC-0005-2026', null, null, null, null, 'MASTERCARD', 1, 'MAGNUS CARLSEN', '5100', null, '2026-04-08 19:22:00', '2026-04-08 20:00:00'),
 -- Pagamento do Pedido 6 (CARTAO_DEBITO ESTORNADO)
 ('CARTAO_DEBITO', 6, 'ESTORNADO', 421.90, 'TX-CD-0006-2026', '2026-04-06 13:15:00', null, null, null, null, null, 'BETH HARMON', '8899', 'Banco do Brasil', '2026-04-06 13:12:00', '2026-04-07 15:30:00');
+
+
+-- ==========================================================
+-- 19. TEMAS / LINHAS TEMÁTICAS (IDs gerados: 1 a 3)
+-- ==========================================================
+insert into tema (nome, slug, descricao, cor_destaque, ativo, ordem_exibicao, acessivel_frontend, data_cadastro) values
+('Marvel vs DC', 'marvel-vs-dc', 'Confronto épico entre heróis da Marvel e a Batfamília da DC em tabuleiros colecionáveis como Asgard e a Arena Multiverso.', '#b91c1c', true, 1, true, '2026-04-15 09:00:00'),
+('DC Batfamília', 'dc-batfamilia', 'Linha dedicada a Gotham City com Batman, Robin, Alfred e os maiores aliados enfrentando a galeria de vilões na Batcaverna.', '#1e293b', true, 2, true, '2026-04-15 09:05:00'),
+('Linha Clássica', 'classico', 'Conjuntos tradicionais de torneio e coleção em madeira nobre, mármore e acabamentos artesanais.', '#1976d2', true, 3, true, '2026-04-15 09:10:00');
+
+-- Vincula jogos clássicos de destaque ao tema Linha Clássica (ID 3)
+update jogo_xadrez set id_tema = 3 where id in (1, 2, 3, 7, 15, 30);
+
+-- ==========================================================
+-- 20. TABULEIROS TEMÁTICOS (IDs gerados: 34 a 36)
+-- ==========================================================
+insert into tabuleiro (tamanho, nome_tematico, custo_producao, id_material, id_fabricante, id_tema, acessivel_frontend, data_cadastro) values
+('8x8 temático', 'Asgard', 210.00, 3, 3, 1, true, '2026-04-15 09:15:00'),
+('8x8 torneio temático', 'Arena Multiverso', 190.00, 5, 4, 1, true, '2026-04-15 09:16:00'),
+('8x8 temático', 'Batcaverna — Gotham City', 205.00, 12, 3, 2, true, '2026-04-15 09:17:00');
+
+-- ==========================================================
+-- 21. PEÇAS TEMATIZADAS COM PERSONAGENS (IDs gerados: 67 a 84)
+-- CorPeca: 1 = PRETO, 2 = BRANCO
+-- TipoPeca: 1 = REI, 2 = RAINHA, 3 = TORRE, 4 = BISPO, 5 = CAVALO, 6 = PEAO
+-- ==========================================================
+-- Lado Branco — Marvel (IDs 67 a 72)
+insert into peca (cor, tipo, id_material, diametro_cm, altura_cm, personagem, id_tema, acessivel_frontend, data_cadastro) values
+(2, 1, 3, 3.8, 8.2, 'Homem de Ferro', 1, true, '2026-04-15 09:20:00'),
+(2, 2, 3, 3.7, 7.6, 'Feiticeira Escarlate', 1, true, '2026-04-15 09:20:01'),
+(2, 3, 3, 3.6, 6.6, 'Hulk', 1, true, '2026-04-15 09:20:02'),
+(2, 4, 3, 3.5, 6.9, 'Doutor Estranho', 1, true, '2026-04-15 09:20:03'),
+(2, 5, 3, 3.5, 6.4, 'Homem-Aranha', 1, true, '2026-04-15 09:20:04'),
+(2, 6, 3, 3.2, 5.0, 'Demolidor', 1, true, '2026-04-15 09:20:05'),
+-- Lado Preto — DC Batfamília (IDs 73 a 78)
+(1, 1, 12, 3.8, 8.2, 'Alfred', 2, true, '2026-04-15 09:20:06'),
+(1, 2, 12, 3.7, 7.8, 'Batman', 2, true, '2026-04-15 09:20:07'),
+(1, 3, 12, 3.6, 6.6, 'Asa Noturna', 2, true, '2026-04-15 09:20:08'),
+(1, 4, 12, 3.5, 6.9, 'Capuz Vermelho', 2, true, '2026-04-15 09:20:09'),
+(1, 5, 12, 3.5, 6.4, 'Batgirl', 2, true, '2026-04-15 09:20:10'),
+(1, 6, 12, 3.2, 5.0, 'Robin', 2, true, '2026-04-15 09:20:11'),
+-- Lado Branco — Vilões de Gotham (IDs 79 a 84)
+(2, 1, 5, 3.8, 8.2, 'Coringa', 2, true, '2026-04-15 09:20:12'),
+(2, 2, 5, 3.7, 7.6, 'Arlequina', 2, true, '2026-04-15 09:20:13'),
+(2, 3, 5, 3.6, 6.8, 'Bane', 2, true, '2026-04-15 09:20:14'),
+(2, 4, 5, 3.5, 6.9, 'Charada', 2, true, '2026-04-15 09:20:15'),
+(2, 5, 5, 3.5, 6.4, 'Mulher-Gato', 2, true, '2026-04-15 09:20:16'),
+(2, 6, 5, 3.2, 5.0, 'Capanga de Gotham', 2, true, '2026-04-15 09:20:17');
+
+-- ==========================================================
+-- 22. KITS DE PEÇAS TEMÁTICOS (IDs gerados: 33 e 34)
+-- ==========================================================
+insert into kit_peca (nome, custo_producao, id_fabricante, id_tema, acessivel_frontend, data_cadastro) values
+('Confronto Marvel vs Batfamília', 240.00, 3, 1, true, '2026-04-15 09:25:00'),
+('DC Batfamília vs Vilões de Gotham', 225.00, 3, 2, true, '2026-04-15 09:26:00');
+
+-- Itens do Kit 33 (Marvel Brancas vs DC Batfamília Pretas = 32 peças)
+insert into item_kit (kit_id, peca_id, quantidade, acessivel_frontend, data_cadastro) values
+(33, 67, 1, true, '2026-04-15 09:27:00'),
+(33, 68, 1, true, '2026-04-15 09:27:01'),
+(33, 69, 2, true, '2026-04-15 09:27:02'),
+(33, 70, 2, true, '2026-04-15 09:27:03'),
+(33, 71, 2, true, '2026-04-15 09:27:04'),
+(33, 72, 8, true, '2026-04-15 09:27:05'),
+(33, 73, 1, true, '2026-04-15 09:27:06'),
+(33, 74, 1, true, '2026-04-15 09:27:07'),
+(33, 75, 2, true, '2026-04-15 09:27:08'),
+(33, 76, 2, true, '2026-04-15 09:27:09'),
+(33, 77, 2, true, '2026-04-15 09:27:10'),
+(33, 78, 8, true, '2026-04-15 09:27:11');
+
+-- Itens do Kit 34 (DC Batfamília Pretas vs Vilões de Gotham Brancas = 32 peças)
+insert into item_kit (kit_id, peca_id, quantidade, acessivel_frontend, data_cadastro) values
+(34, 73, 1, true, '2026-04-15 09:28:00'),
+(34, 74, 1, true, '2026-04-15 09:28:01'),
+(34, 75, 2, true, '2026-04-15 09:28:02'),
+(34, 76, 2, true, '2026-04-15 09:28:03'),
+(34, 77, 2, true, '2026-04-15 09:28:04'),
+(34, 78, 8, true, '2026-04-15 09:28:05'),
+(34, 79, 1, true, '2026-04-15 09:28:06'),
+(34, 80, 1, true, '2026-04-15 09:28:07'),
+(34, 81, 2, true, '2026-04-15 09:28:08'),
+(34, 82, 2, true, '2026-04-15 09:28:09'),
+(34, 83, 2, true, '2026-04-15 09:28:10'),
+(34, 84, 8, true, '2026-04-15 09:28:11');
+
+-- ==========================================================
+-- 23. JOGOS DE XADREZ TEMÁTICOS (IDs gerados: 34 a 37)
+-- ==========================================================
+insert into jogo_xadrez (nome, preco, descricao, estoque_disponivel, id_kit_peca, id_tabuleiro, id_relogio, id_tema, custo_producao, acessivel_frontend, data_cadastro) values
+('Marvel vs DC — Batalha em Asgard', 1199.90, 'Edição especial no tabuleiro Asgard com heróis Marvel (Homem de Ferro, Demolidor) contra a DC Batfamília (Alfred, Batman, Robin) e relógio digital.', 8, 33, 34, 10, 1, 542.00, true, '2026-04-15 09:30:00'),
+('Marvel vs DC — Edição Multiverso', 989.90, 'Confronto colecionável na Arena Multiverso reunindo as 32 peças temáticas Marvel e DC Batfamília em acabamento premium.', 10, 33, 35, null, 1, 430.00, true, '2026-04-15 09:31:00'),
+('DC Batfamília — Defesa da Batcaverna', 1099.90, 'Tabuleiro Batcaverna em granito negro com Batman, Robin e Alfred frente à galeria de vilões de Gotham e relógio analógico.', 6, 34, 36, 28, 2, 495.00, true, '2026-04-15 09:32:00'),
+('DC Batfamília — Edição Essencial Gotham', 849.90, 'Conjunto completo da Batfamília contra os vilões de Gotham no tabuleiro Batcaverna, ideal para partidas casuais e coleção.', 12, 34, 36, null, 2, 430.00, true, '2026-04-15 09:33:00');

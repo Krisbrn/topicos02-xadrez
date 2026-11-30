@@ -16,6 +16,7 @@ public class TabuleiroMapper {
             return null;
         Tabuleiro tabuleiro = new Tabuleiro();
         tabuleiro.setTamanho(dto.tamanho());
+        tabuleiro.setNomeTematico(dto.nomeTematico() != null && !dto.nomeTematico().isBlank() ? dto.nomeTematico().trim() : null);
         tabuleiro.setCustoProducao(dto.custoProducao());
         tabuleiro.setMaterial(material);
         tabuleiro.setFabricante(fabricanteRepository.findById(dto.fabricanteId()));
@@ -25,22 +26,25 @@ public class TabuleiroMapper {
     public static TabuleiroResponseDTO toResponseDTO(Tabuleiro tabuleiro) {
         if (tabuleiro == null)
             return null;
-        
-        MaterialResponseDTO materialDTO = tabuleiro.getMaterial() != null 
+
+        MaterialResponseDTO materialDTO = tabuleiro.getMaterial() != null
             ? MaterialMapper.toResponseDTO(tabuleiro.getMaterial())
             : null;
-        
-        FabricanteResponseDTO fabricanteDTO = tabuleiro.getFabricante() != null 
+
+        FabricanteResponseDTO fabricanteDTO = tabuleiro.getFabricante() != null
             ? FabricanteMapper.toResponseDTO(tabuleiro.getFabricante())
             : null;
-        
+
         return new TabuleiroResponseDTO(
             tabuleiro.getId(),
             tabuleiro.getTamanho(),
+            tabuleiro.getNomeTematico(),
             tabuleiro.getCustoProducao(),
             materialDTO,
             fabricanteDTO,
+            TemaMapper.toAdminResumoDTO(tabuleiro.getTema()),
             toImagemUrl(tabuleiro),
+            tabuleiro.isAcessivelFrontend(),
             tabuleiro.getDataCadastro()
         );
     }
@@ -60,8 +64,10 @@ public class TabuleiroMapper {
         return new TabuleiroClienteResponseDTO(
             tabuleiro.getId(),
             tabuleiro.getTamanho(),
+            tabuleiro.getNomeTematico(),
             materialDTO,
             fabricanteDTO,
+            TemaMapper.toResumoDTO(tabuleiro.getTema()),
             toImagemUrl(tabuleiro)
         );
     }

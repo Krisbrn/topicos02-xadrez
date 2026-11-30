@@ -1,5 +1,7 @@
 # TASK: Integração de Upload e Exibição de Imagens de Produtos com SeaweedFS (S3) no Backend
 
+> **Status:** Concluída (backend e integração frontend implementados). Consulte [`DECISOES_STORAGE_IMAGENS.md`](DECISOES_STORAGE_IMAGENS.md) para o contrato final adotado (`/admin/{recurso}/{id}/imagem` e `/cliente/{recurso}/{id}/imagem`).
+
 ## 1. Escopo e Objetivo
 Implementar o armazenamento de imagens de produtos (tabuleiros, peças, relógios) no backend **Java Quarkus** utilizando o **SeaweedFS** (via Docker) como Object Storage compatível com a API S3. O frontend **não** faz parte desta tarefa.
 
@@ -53,6 +55,6 @@ Antes de alterar o código, inspecione o `pom.xml`, `application.properties`, as
 ---
 
 ## 4. Critérios de Aceite
-- [ ] `docker compose up -d` sobe o SeaweedFS e a aplicação Quarkus cria o bucket `chess-products` automaticamente na inicialização.
-- [ ] `./mvnw compile` (ou `./gradlew compileJava`) executa sem erros ou warnings de configuração S3.
-- [ ] Fluxo completo validável via `curl` ou cliente REST (upload multipart em `/products/{id}/image` e recuperação da imagem em `GET /products/{id}/image`).
+- [x] `docker compose up -d` sobe o SeaweedFS e a aplicação Quarkus cria o bucket `chess-products` automaticamente na inicialização.
+- [x] `./mvnw compile` executa sem erros ou warnings de configuração S3.
+- [x] Fluxo completo validado (upload multipart em `PATCH /admin/{recurso}/{id}/imagem`, remoção em `DELETE /admin/{recurso}/{id}/imagem` e recuperação em `GET /cliente/{recurso}/{id}/imagem`).

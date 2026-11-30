@@ -79,7 +79,7 @@ public class AuthResource {
 
         String targetPath = securityIdentity.hasRole(ADMIN_ROLE)
                 ? "/admin/pedidos"
-                : "/em-obras";
+                : "/";
 
         return Response.seeOther(URI.create(baseUrl + targetPath)).build();
     }

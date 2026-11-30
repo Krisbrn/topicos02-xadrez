@@ -7,6 +7,8 @@ public record PecaClienteResponseDTO(
     MaterialResponseDTO material,
     double diametroCm,
     double alturaCm,
+    String personagem,
+    TemaResumoDTO tema,
     String imagemUrl
 ) {
 }

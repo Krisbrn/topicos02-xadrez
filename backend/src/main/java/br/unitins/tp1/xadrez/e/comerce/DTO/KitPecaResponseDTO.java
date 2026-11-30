@@ -6,10 +6,13 @@ import java.util.List;
 
 public record KitPecaResponseDTO(
     Long id,
+    String nome,
     List<ItemKitResponseDTO> itens,
     BigDecimal custoProducao,
     FabricanteResponseDTO fabricante,
+    TemaResumoDTO tema,
     String imagemUrl,
+    boolean acessivelFrontend,
     LocalDateTime dataCadastro
 ) {
 }

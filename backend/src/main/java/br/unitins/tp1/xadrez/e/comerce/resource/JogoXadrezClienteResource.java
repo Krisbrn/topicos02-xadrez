@@ -57,6 +57,17 @@ public class JogoXadrezClienteResource {
     }
 
     @GET
+    @Path("/find/tema/{slug}")
+    public Response findByTemaSlug(@PathParam("slug") String slug) {
+        List<JogoXadrezClienteResponseDTO> lista = service.findByTemaSlug(slug)
+                .stream()
+                .map(JogoXadrezMapper::toClienteResponseDTO)
+                .toList();
+
+        return Response.ok(lista).build();
+    }
+
+    @GET
     @Path("/{id}")
     public Response findById(@PathParam("id") Long id) {
         JogoXadrez jogoXadrez = service.findById(id);

@@ -76,7 +76,7 @@
             <mat-select formControlName="kitPecaId">
               @for (k of kits; track k.id) {
                 <mat-option [value]="k.id">
-                  Kit #{{ k.id }} - {{ k.fabricante ? k.fabricante.nome : 'Sem fabricante' }} ({{ k.itens.length }} tipos)
+                  Kit #{{ k.id }}{{ k.nome ? ' - ' + k.nome : '' }} ({{ k.fabricante ? k.fabricante.nome : 'Sem fabricante' }})
                 </mat-option>
               }
             </mat-select>
@@ -95,7 +95,7 @@
             <mat-select formControlName="tabuleiroId">
               @for (tab of tabuleiros; track tab.id) {
                 <mat-option [value]="tab.id">
-                  Tabuleiro #{{ tab.id }} - {{ tab.tamanho }} ({{ tab.material?.nome || '—' }})
+                  Tabuleiro #{{ tab.id }}{{ tab.nomeTematico ? ' - ' + tab.nomeTematico : '' }} ({{ tab.tamanho }}, {{ tab.material?.nome || '—' }})
                 </mat-option>
               }
             </mat-select>
@@ -125,6 +125,18 @@
             }
           </mat-form-field>
         </div>
+
+        <!-- Tema / Vitrine (Opcional) -->
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Tema / Vitrine (Opcional)</mat-label>
+          <mat-select formControlName="temaId">
+            <mat-option [value]="null">-- Sem tema específico --</mat-option>
+            @for (tema of temas; track tema.id) {
+              <mat-option [value]="tema.id">{{ tema.nome }} (/temas/{{ tema.slug }})</mat-option>
+            }
+          </mat-select>
+          <mat-icon matSuffix>auto_awesome</mat-icon>
+        </mat-form-field>
 
         <!-- Descrição -->
         <mat-form-field appearance="outline" class="w-100">

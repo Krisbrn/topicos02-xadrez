@@ -1,13 +1,23 @@
 import { Routes } from '@angular/router';
 import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
-import { authGuard, emObrasGuard, loginGuard, rootRedirectGuard } from './core/guards/auth.guard';
+import { authGuard, loginGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    canActivate: [rootRedirectGuard],
-    children: []
+    loadComponent: () =>
+      import('./features/home/home.component').then((m) => m.HomeComponent)
+  },
+  {
+    path: 'pesquisa',
+    loadComponent: () =>
+      import('./features/pesquisa/pesquisa.component').then((m) => m.PesquisaComponent)
+  },
+  {
+    path: 'temas/:slug',
+    loadComponent: () =>
+      import('./features/tema-vitrine/tema-vitrine.component').then((m) => m.TemaVitrineComponent)
   },
   {
     path: 'login',
@@ -17,9 +27,8 @@ export const routes: Routes = [
   },
   {
     path: 'em-obras',
-    canActivate: [emObrasGuard],
-    loadComponent: () =>
-      import('./features/em-obras/em-obras.component').then((m) => m.EmObrasComponent)
+    redirectTo: '',
+    pathMatch: 'full'
   },
   {
     path: 'admin',
@@ -73,7 +82,22 @@ export const routes: Routes = [
           import('./features/cupom/cupom-form/cupom-form.component').then((m) => m.CupomFormComponent)
       },
 
-      // D. Catálogo: Fabricantes e Materiais
+      // D. Catálogo: Temas, Fabricantes e Materiais
+      {
+        path: 'tema',
+        loadComponent: () =>
+          import('./features/tema/tema-list/tema-list.component').then((m) => m.TemaListComponent)
+      },
+      {
+        path: 'tema/novo',
+        loadComponent: () =>
+          import('./features/tema/tema-form/tema-form.component').then((m) => m.TemaFormComponent)
+      },
+      {
+        path: 'tema/editar/:id',
+        loadComponent: () =>
+          import('./features/tema/tema-form/tema-form.component').then((m) => m.TemaFormComponent)
+      },
       {
         path: 'fabricante',
         loadComponent: () =>

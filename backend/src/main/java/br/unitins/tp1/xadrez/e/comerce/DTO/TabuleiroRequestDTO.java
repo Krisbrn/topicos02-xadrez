@@ -20,6 +20,12 @@ public record TabuleiroRequestDTO(
     Long fabricanteId,
     @NotNull(message = "O custo de produção é obrigatório")
     @DecimalMin(value = "0.0", inclusive = false, message = "O custo de produção deve ser maior que 0")
-    BigDecimal custoProducao
+    BigDecimal custoProducao,
+    @Size(max = 120, message = "O nome temático deve ter no máximo 120 caracteres")
+    String nomeTematico,
+    Long temaId
 ) {
+    public TabuleiroRequestDTO(String tamanho, Long materialId, Long fabricanteId, BigDecimal custoProducao) {
+        this(tamanho, materialId, fabricanteId, custoProducao, null, null);
+    }
 }
