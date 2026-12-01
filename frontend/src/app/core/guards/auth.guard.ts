@@ -24,6 +24,22 @@ export const authGuard: CanActivateFn = () => {
 };
 
 /**
+ * Protege rotas exclusivas de usuários autenticados (ex.: /carrinho):
+ * - Permite qualquer perfil autenticado ('CLIENTE' ou 'ADMIN').
+ * - Redireciona visitantes não autenticados para '/login'.
+ */
+export const authenticatedGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  if (authService.isAuthenticated()) {
+    return true;
+  }
+
+  return router.createUrlTree(['/login']);
+};
+
+/**
  * Evita que usuários já autenticados permaneçam na tela '/login':
  * - Role 'ADMIN' -> '/admin/pedidos'
  * - Demais perfis (ex.: 'CLIENTE') -> '/' (Home Page pública)

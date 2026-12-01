@@ -1,5 +1,8 @@
 package br.unitins.tp1.xadrez.e.comerce.repository;
 
+import java.util.Collection;
+import java.util.List;
+
 import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
 import io.quarkus.hibernate.orm.panache.PanacheQuery;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
@@ -14,6 +17,13 @@ public class JogoXadrezRepository implements PanacheRepository<JogoXadrez> {
 
     public JogoXadrez findAcessivelById(Long id) {
         return find("id = ?1 and acessivelFrontend = true", id).firstResult();
+    }
+
+    public List<JogoXadrez> findByIds(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return find("id in ?1", ids).list();
     }
 
     public PanacheQuery<JogoXadrez> findByKitPeca(Long kitPecaId) {

@@ -45,6 +45,7 @@ flowchart LR
     subgraph Infra ["Infraestrutura Docker (backend/docker-compose.yml)"]
         KC["Keycloak 25.0.2\n(:8180 - OIDC/IdP)"]
         PG[("PostgreSQL 16\n(:5432 - topicos1db)")]
+        RD[("Redis 7 (AOF)\n(:6379 - Carrinho)")]
         S3[("SeaweedFS S3\n(:8333 API / :8888 UI)")]
         MH["MailHog\n(:1025 SMTP / :8025 Web)"]
     end
@@ -52,7 +53,8 @@ flowchart LR
     PROXY -- "1. /api/** + Cookies HttpOnly" --> OIDC
     OIDC <-- "2. OIDC (PKCE + client_secret)\n+ Admin Client M2M" --> KC
     PAN -- "3. Persistência JDBC" --> PG
-    SVC -- "4. Upload/Download Imagens S3" --> S3
+    SVC -- "4. Carrinho Persistente (TTL 30d)" --> RD
+    SVC -- "5. Upload/Download Imagens S3" --> S3
 ```
 
 ---
@@ -64,6 +66,7 @@ flowchart LR
 | **Backend Runtime** | Java + Quarkus | Java 25 / Quarkus 3.32.1 | API REST e BFF OIDC (`quarkus-rest`, `quarkus-arc`, `quarkus-oidc`) |
 | **Persistência** | Hibernate ORM with Panache | Quarkus BOM | Padrão Repository (`PanacheRepository`), JPA e transações |
 | **Banco de Dados** | PostgreSQL (Dev) / H2 (Test) | Postgres 16 | Banco relacional principal e banco em memória para testes |
+| **Carrinho Persistente** | RedisDB + Quarkus Redis Client | Redis 7 (`AOF`) / `quarkus-redis-client` | Estado persistente cross-device do carrinho (`gambito:cart:user:{sub}`, TTL deslizante 30d) hidratado ao vivo no PostgreSQL |
 | **Object Storage** | SeaweedFS + Quarkus Amazon S3 | `quarkus-amazon-s3` 3.32.1 | Armazenamento compatível com S3 para imagens de produtos (`chess-products`) |
 | **Validação & Erros** | Hibernate Validator + RFC 7807 | Jakarta Validation | Bean Validation com respostas padronizadas `application/problem+json` |
 | **Segurança & IAM** | Keycloak (OIDC BFF + Admin Client) | 25.0.2 | Identity Provider (`RS256`, PKCE `S256`, Google IdP), roles (`ADMIN`, `CLIENTE`) e gestão de usuários |
@@ -128,6 +131,7 @@ docker compose up -d
 ```
 Serviços disponibilizados pelo [`backend/docker-compose.yml`](backend/docker-compose.yml):
 - **PostgreSQL 16**: porta `5432` (usuário `topicos1`, senha `123456`, banco `topicos1db`)
+- **Redis 7 (AOF)**: porta `6379` (carrinho de compras persistente com volume `redis_data` e `--appendonly yes`)
 - **Keycloak 25.0.2**: `http://localhost:8180` (admin: `admin` / `admin`, realm `xadrez-e-comerce`)
 - **SeaweedFS (S3)**: API S3 em `http://localhost:8333` / Filer UI em `http://localhost:8888`
 - **MailHog**: SMTP `1025` / Web UI `http://localhost:8025`

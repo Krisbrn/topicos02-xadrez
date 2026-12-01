@@ -1,0 +1,298 @@
+<div class="cart-shell">
+  @if (loadingService.isLoading()) {
+    <mat-progress-bar mode="indeterminate" class="top-progress"></mat-progress-bar>
+  }
+
+  <mat-toolbar class="cart-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/">
+        <mat-icon class="brand-icon">arrow_back</mat-icon>
+        <div class="brand-copy">
+          <span class="brand-name">Gambito Store</span>
+          <span class="brand-tagline">Voltar para o catálogo</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <a mat-button routerLink="/pesquisa">
+          <mat-icon>search</mat-icon>
+          <span>Pesquisar</span>
+        </a>
+
+        @if (authService.hasRole('ADMIN')) {
+          <a mat-stroked-button routerLink="/admin/pedidos">
+            <mat-icon>admin_panel_settings</mat-icon>
+            <span>Admin</span>
+          </a>
+        }
+
+        <button mat-button [matMenuTriggerFor]="userMenu">
+          <mat-icon>account_circle</mat-icon>
+          <span class="user-name">{{ authService.user?.nome || authService.user?.username }}</span>
+          <mat-icon>arrow_drop_down</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu">
+          @if (authService.hasRole('ADMIN')) {
+            <a mat-menu-item routerLink="/admin/pedidos">
+              <mat-icon>dashboard</mat-icon>
+              <span>Painel Administrativo</span>
+            </a>
+          }
+          <button mat-menu-item type="button" (click)="logout()">
+            <mat-icon color="warn">logout</mat-icon>
+            <span>Sair</span>
+          </button>
+        </mat-menu>
+      </div>
+    </div>
+  </mat-toolbar>
+
+  <main class="cart-main">
+    <div class="page-heading">
+      <div>
+        <h1 class="page-title">
+          <mat-icon>shopping_cart</mat-icon>
+          <span>Meu Carrinho</span>
+        </h1>
+        <p class="page-subtitle">
+          Sincronizado automaticamente com a sua conta em qualquer dispositivo.
+        </p>
+      </div>
+
+      @if (!carrinhoService.vazio()) {
+        <button
+          mat-stroked-button
+          color="warn"
+          type="button"
+          (click)="confirmarLimparCarrinho()"
+          [disabled]="carrinhoService.carregando()"
+        >
+          <mat-icon>delete_sweep</mat-icon>
+          <span>Limpar carrinho</span>
+        </button>
+      }
+    </div>
+
+    @if (carrinhoService.carregando() && carrinhoService.vazio()) {
+      <div class="state-box">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Carregando seu carrinho...</p>
+      </div>
+    } @else if (carrinhoService.erro() && carrinhoService.vazio()) {
+      <mat-card class="state-box" appearance="outlined">
+        <mat-icon class="state-icon">cloud_off</mat-icon>
+        <h3>Não foi possível carregar o carrinho</h3>
+        <p>{{ carrinhoService.erro() }}</p>
+        <button mat-flat-button color="primary" type="button" (click)="recarregar()">
+          <mat-icon>refresh</mat-icon>
+          <span>Tentar novamente</span>
+        </button>
+      </mat-card>
+    } @else if (carrinhoService.vazio()) {
+      <mat-card class="state-box" appearance="outlined">
+        <mat-icon class="state-icon">shopping_cart_checkout</mat-icon>
+        <h2>Seu carrinho está vazio</h2>
+        <p>
+          Explore nossos jogos de xadrez temáticos e clássicos. Os itens adicionados ficam salvos na
+          sua conta para continuar de onde parou, no PC ou no celular.
+        </p>
+        <div class="empty-actions">
+          <a mat-flat-button color="primary" routerLink="/">
+            <mat-icon>storefront</mat-icon>
+            <span>Explorar Catálogo</span>
+          </a>
+          <a mat-stroked-button routerLink="/pesquisa">
+            <mat-icon>search</mat-icon>
+            <span>Pesquisar Jogos</span>
+          </a>
+        </div>
+      </mat-card>
+    } @else {
+      @if (carrinhoService.temIndisponiveis()) {
+        <mat-card class="warning-banner" appearance="outlined">
+          <mat-icon>warning_amber</mat-icon>
+          <div>
+            <strong>Atenção à disponibilidade:</strong>
+            Alguns itens no seu carrinho estão indisponíveis ou acima do estoque atual. Ajuste as
+            quantidades ou remova os itens sinalizados abaixo.
+          </div>
+        </mat-card>
+      }
+
+      <div class="cart-grid">
+        <!-- Lista de Itens -->
+        <section class="items-column" aria-label="Itens no carrinho">
+          @for (item of carrinhoService.itens(); track item.jogoId) {
+            <mat-card
+              class="cart-item-card"
+              appearance="outlined"
+              [class.item-warning]="item.estoqueInsuficiente || !item.disponivel"
+            >
+              <div class="item-media">
+                <app-product-image-placeholder
+                  [imagemUrl]="item.imagemUrl"
+                  [alt]="item.nome"
+                  variant="mini"
+                ></app-product-image-placeholder>
+              </div>
+
+              <div class="item-info">
+                <div class="item-top-row">
+                  <div>
+                    @if (item.temaNome) {
+                      <span
+                        class="tema-pill"
+                        [style.background-color]="item.temaCorDestaque || '#1976d2'"
+                      >
+                        {{ item.temaNome }}
+                      </span>
+                    }
+                    <h3 class="item-title">{{ item.nome }}</h3>
+                    <p class="item-description">{{ item.descricao }}</p>
+                  </div>
+
+                  <button
+                    mat-icon-button
+                    type="button"
+                    color="warn"
+                    (click)="remover(item)"
+                    [disabled]="isProcessando(item.jogoId)"
+                    matTooltip="Remover do carrinho"
+                    aria-label="Remover item do carrinho"
+                  >
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                </div>
+
+                @if (!item.disponivel) {
+                  <div class="stock-alert stock-alert-error">
+                    <mat-icon>error_outline</mat-icon>
+                    <span>Este produto está indisponível no momento.</span>
+                  </div>
+                } @else if (item.estoqueInsuficiente) {
+                  <div class="stock-alert stock-alert-warn">
+                    <mat-icon>inventory_2</mat-icon>
+                    <span>
+                      Apenas {{ item.estoqueDisponivel }} unidade(s) em estoque.
+                    </span>
+                    <button
+                      mat-button
+                      color="primary"
+                      type="button"
+                      (click)="ajustarParaEstoqueMaximo(item)"
+                      [disabled]="isProcessando(item.jogoId)"
+                    >
+                      Ajustar para {{ item.estoqueDisponivel }}
+                    </button>
+                  </div>
+                } @else {
+                  <div class="stock-ok">
+                    <mat-icon>check_circle_outline</mat-icon>
+                    <span>Em estoque ({{ item.estoqueDisponivel }} disponíveis)</span>
+                  </div>
+                }
+
+                <div class="item-bottom-row">
+                  <div class="qty-controls" aria-label="Controle de quantidade">
+                    <button
+                      mat-icon-button
+                      type="button"
+                      (click)="decrementar(item)"
+                      [disabled]="isProcessando(item.jogoId)"
+                      aria-label="Diminuir quantidade"
+                    >
+                      <mat-icon>remove</mat-icon>
+                    </button>
+
+                    <span class="qty-value">
+                      @if (isProcessando(item.jogoId)) {
+                        <mat-spinner diameter="18"></mat-spinner>
+                      } @else {
+                        {{ item.quantidade }}
+                      }
+                    </span>
+
+                    <button
+                      mat-icon-button
+                      type="button"
+                      (click)="incrementar(item)"
+                      [disabled]="
+                        isProcessando(item.jogoId) ||
+                        !item.disponivel ||
+                        item.quantidade >= item.estoqueDisponivel
+                      "
+                      aria-label="Aumentar quantidade"
+                    >
+                      <mat-icon>add</mat-icon>
+                    </button>
+                  </div>
+
+                  <div class="item-pricing">
+                    <span class="unit-price">{{ formatPrice(item.precoUnitario) }} / un.</span>
+                    <strong class="item-subtotal">{{ formatPrice(item.subtotal) }}</strong>
+                  </div>
+                </div>
+              </div>
+            </mat-card>
+          }
+        </section>
+
+        <!-- Resumo do Carrinho -->
+        <aside class="summary-column">
+          <mat-card class="summary-card" appearance="outlined">
+            <h2 class="summary-title">Resumo do Carrinho</h2>
+            <mat-divider></mat-divider>
+
+            <div class="summary-rows">
+              <div class="summary-row">
+                <span>Itens distintos</span>
+                <strong>{{ carrinhoService.totalItensDistintos() }}</strong>
+              </div>
+              <div class="summary-row">
+                <span>Total de unidades</span>
+                <strong>{{ carrinhoService.totalQuantidade() }}</strong>
+              </div>
+              <mat-divider></mat-divider>
+              <div class="summary-row summary-total">
+                <span>Subtotal</span>
+                <strong>{{ formatPrice(carrinhoService.subtotal()) }}</strong>
+              </div>
+            </div>
+
+            <div class="sync-note">
+              <mat-icon>cloud_done</mat-icon>
+              <span>
+                Carrinho salvo na sua conta
+                @if (formatarValidadeDias(); as dias) {
+                  (retido por até {{ dias }} dias de inatividade).
+                } @else {
+                  e sincronizado entre PC e celular.
+                }
+              </span>
+            </div>
+
+            <div class="summary-actions">
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                class="checkout-btn"
+                [disabled]="carrinhoService.temIndisponiveis()"
+                (click)="finalizarCompraEmBreve()"
+              >
+                <mat-icon>shopping_bag</mat-icon>
+                <span>Finalizar compra</span>
+              </button>
+
+              <a mat-stroked-button routerLink="/" class="continue-btn">
+                <mat-icon>storefront</mat-icon>
+                <span>Continuar comprando</span>
+              </a>
+            </div>
+          </mat-card>
+        </aside>
+      </div>
+    }
+  </main>
+</div>

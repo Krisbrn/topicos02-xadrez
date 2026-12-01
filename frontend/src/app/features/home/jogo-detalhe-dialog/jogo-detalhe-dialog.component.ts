@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -12,6 +12,7 @@ import {
   ItemKitClienteDTO,
   JogoXadrezClienteDTO
 } from '../../../core/models/catalogo-cliente.model';
+import { CarrinhoService } from '../../../core/services/carrinho.service';
 import { ProductImagePlaceholderComponent } from '../../../shared/components/product-image-placeholder/product-image-placeholder.component';
 
 @Component({
@@ -34,12 +35,47 @@ import { ProductImagePlaceholderComponent } from '../../../shared/components/pro
 export class JogoDetalheDialogComponent {
   readonly dialogRef = inject(MatDialogRef<JogoDetalheDialogComponent>);
   readonly jogo = inject<JogoXadrezClienteDTO>(MAT_DIALOG_DATA);
+  readonly carrinhoService = inject(CarrinhoService);
   private readonly router = inject(Router);
+
+  readonly quantidade = signal<number>(1);
 
   private readonly priceFormatter = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL'
   });
+
+  get estoqueDisponivel(): number | null {
+    return this.jogo.estoqueDisponivel !== undefined ? this.jogo.estoqueDisponivel : null;
+  }
+
+  get estaEsgotado(): boolean {
+    return this.estoqueDisponivel !== null && this.estoqueDisponivel <= 0;
+  }
+
+  incrementarQuantidade(): void {
+    const limite = this.estoqueDisponivel ?? 99;
+    if (this.quantidade() < limite) {
+      this.quantidade.update((q) => q + 1);
+    }
+  }
+
+  decrementarQuantidade(): void {
+    if (this.quantidade() > 1) {
+      this.quantidade.update((q) => q - 1);
+    }
+  }
+
+  adicionarAoCarrinho(): void {
+    if (this.estaEsgotado) {
+      return;
+    }
+    this.carrinhoService.adicionarItem(this.jogo.id, this.quantidade()).subscribe((res) => {
+      if (res) {
+        this.dialogRef.close();
+      }
+    });
+  }
 
   formatPrice(value: number): string {
     return this.priceFormatter.format(value ?? 0);

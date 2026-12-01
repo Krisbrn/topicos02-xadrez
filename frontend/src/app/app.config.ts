@@ -11,6 +11,7 @@ import { provideNativeDateAdapter } from '@angular/material/core';
 
 import { routes } from './app.routes';
 import { AuthService } from './core/services/auth.service';
+import { CarrinhoService } from './core/services/carrinho.service';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { loadingInterceptor } from './core/interceptors/loading.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
@@ -18,7 +19,14 @@ import { errorInterceptor } from './core/interceptors/error.interceptor';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideAppInitializer(() => inject(AuthService).init()),
+    provideAppInitializer(async () => {
+      const authService = inject(AuthService);
+      const carrinhoService = inject(CarrinhoService);
+      const authenticated = await authService.init();
+      if (authenticated) {
+        await carrinhoService.carregarCarrinho();
+      }
+    }),
     provideRouter(routes),
     provideHttpClient(
       withFetch(),

@@ -45,3 +45,10 @@
   .mobile-filter-btn { display: inline-flex; }
 }
 @media (max-width: 540px) { .products-grid { grid-template-columns: 1fr; } .sort-field { width: 100%; } }
+
+.card-footer-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}

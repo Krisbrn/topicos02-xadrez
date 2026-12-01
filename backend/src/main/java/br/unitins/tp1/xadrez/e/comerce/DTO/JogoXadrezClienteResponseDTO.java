@@ -5,6 +5,7 @@ public record JogoXadrezClienteResponseDTO(
     String nome,
     double preco,
     String descricao,
+    int estoqueDisponivel,
     KitPecaClienteResponseDTO kitPeca,
     TabuleiroClienteResponseDTO tabuleiro,
     RelogioClienteResponseDTO relogio,

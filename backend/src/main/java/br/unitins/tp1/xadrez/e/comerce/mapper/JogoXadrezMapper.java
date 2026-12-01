@@ -90,6 +90,7 @@ public class JogoXadrezMapper {
             jogoXadrez.getNome(),
             jogoXadrez.getPreco(),
             jogoXadrez.getDescricao(),
+            jogoXadrez.getEstoqueDisponivel(),
             kitPecaDTO,
             tabuleiroDTO,
             relogioDTO,

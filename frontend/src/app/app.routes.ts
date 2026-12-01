@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
-import { authGuard, loginGuard } from './core/guards/auth.guard';
+import { authenticatedGuard, authGuard, loginGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -18,6 +18,12 @@ export const routes: Routes = [
     path: 'temas/:slug',
     loadComponent: () =>
       import('./features/tema-vitrine/tema-vitrine.component').then((m) => m.TemaVitrineComponent)
+  },
+  {
+    path: 'carrinho',
+    canActivate: [authenticatedGuard],
+    loadComponent: () =>
+      import('./features/carrinho/carrinho.component').then((m) => m.CarrinhoComponent)
   },
   {
     path: 'login',

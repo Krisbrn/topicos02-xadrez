@@ -75,6 +75,7 @@ export interface JogoXadrezClienteDTO {
   nome: string;
   preco: number;
   descricao: string;
+  estoqueDisponivel?: number;
   kitPeca?: KitPecaClienteDTO | null;
   tabuleiro?: TabuleiroClienteDTO | null;
   relogio?: RelogioClienteDTO | null;

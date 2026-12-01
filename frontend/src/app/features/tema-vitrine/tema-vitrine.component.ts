@@ -18,9 +18,11 @@ import { JogoXadrezClienteDTO } from '../../core/models/catalogo-cliente.model';
 import { TemaClienteDTO } from '../../core/models/tema.model';
 import { CatalogoClienteService } from '../../core/services/catalogo-cliente.service';
 import { AuthService } from '../../core/services/auth.service';
+import { CarrinhoService } from '../../core/services/carrinho.service';
 import { LoadingService } from '../../core/services/loading.service';
 import { normalizeText } from '../../shared/utils/string.utils';
 import { ProductImagePlaceholderComponent } from '../../shared/components/product-image-placeholder/product-image-placeholder.component';
+import { CartButtonComponent } from '../../shared/components/cart-button/cart-button.component';
 import { JogoDetalheDialogComponent } from '../home/jogo-detalhe-dialog/jogo-detalhe-dialog.component';
 
 @Component({
@@ -40,7 +42,8 @@ import { JogoDetalheDialogComponent } from '../home/jogo-detalhe-dialog/jogo-det
     MatProgressBarModule,
     MatProgressSpinnerModule,
     MatDialogModule,
-    ProductImagePlaceholderComponent
+    ProductImagePlaceholderComponent,
+    CartButtonComponent
   ],
   templateUrl: './tema-vitrine.component.html',
   styleUrls: ['./tema-vitrine.component.css']
@@ -50,6 +53,7 @@ export class TemaVitrineComponent implements OnInit {
   private readonly catalogoService = inject(CatalogoClienteService);
   private readonly dialog = inject(MatDialog);
   readonly authService = inject(AuthService);
+  readonly carrinhoService = inject(CarrinhoService);
   readonly loadingService = inject(LoadingService);
 
   private readonly priceFormatter = new Intl.NumberFormat('pt-BR', {
@@ -150,6 +154,17 @@ export class TemaVitrineComponent implements OnInit {
       maxHeight: '90vh',
       autoFocus: false
     });
+  }
+
+  adicionarAoCarrinho(jogo: JogoXadrezClienteDTO): void {
+    if (this.estaEsgotado(jogo)) {
+      return;
+    }
+    this.carrinhoService.adicionarItem(jogo.id, 1).subscribe();
+  }
+
+  estaEsgotado(jogo: JogoXadrezClienteDTO): boolean {
+    return jogo.estoqueDisponivel !== undefined && jogo.estoqueDisponivel <= 0;
   }
 
   formatPrice(value: number): string {

@@ -21,3 +21,51 @@
 .pecas-list { margin-top: 8px; max-height: 220px; overflow-y: auto; }
 .empty-note { margin: 8px 0; color: #64748b; font-size: 0.9rem; }
 @media (max-width: 680px) { .hero-row, .sides-grid { grid-template-columns: 1fr; } }
+
+.stock-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #15803d;
+  margin-bottom: 8px;
+}
+
+.stock-status.stock-out {
+  color: #b91c1c;
+}
+
+.stock-status mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.dialog-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cart-action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dialog-qty-box {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #f9fafb;
+}
+
+.dialog-qty-value {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 600;
+}

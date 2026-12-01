@@ -34,6 +34,19 @@
     <div class="summary-col">
       <div class="price-tag">{{ formatPrice(jogo.preco) }}</div>
 
+      @if (estoqueDisponivel !== null) {
+        <div class="stock-status" [class.stock-out]="estaEsgotado">
+          <mat-icon>{{ estaEsgotado ? 'error_outline' : 'check_circle_outline' }}</mat-icon>
+          <span>
+            {{
+              estaEsgotado
+                ? 'Produto esgotado no momento'
+                : 'Em estoque (' + estoqueDisponivel + ' disponíveis)'
+            }}
+          </span>
+        </div>
+      }
+
       <p class="description">{{ jogo.descricao }}</p>
 
       <div class="badge-row">
@@ -237,12 +250,50 @@
   </mat-tab-group>
 </mat-dialog-content>
 
-<mat-dialog-actions align="end">
+<mat-dialog-actions align="end" class="dialog-actions-bar">
   @if (jogo.tema) {
     <button mat-stroked-button color="primary" type="button" (click)="abrirVitrineTema()">
       <mat-icon>storefront</mat-icon>
       <span>Ver vitrine {{ jogo.tema.nome }}</span>
     </button>
   }
-  <button mat-flat-button color="primary" type="button" (click)="fechar()">Fechar</button>
+
+  <div class="cart-action-group">
+    @if (!estaEsgotado) {
+      <div class="dialog-qty-box" aria-label="Selecionar quantidade">
+        <button
+          mat-icon-button
+          type="button"
+          (click)="decrementarQuantidade()"
+          [disabled]="quantidade() <= 1"
+          aria-label="Diminuir quantidade"
+        >
+          <mat-icon>remove</mat-icon>
+        </button>
+        <span class="dialog-qty-value">{{ quantidade() }}</span>
+        <button
+          mat-icon-button
+          type="button"
+          (click)="incrementarQuantidade()"
+          [disabled]="estoqueDisponivel !== null && quantidade() >= estoqueDisponivel"
+          aria-label="Aumentar quantidade"
+        >
+          <mat-icon>add</mat-icon>
+        </button>
+      </div>
+    }
+
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      [disabled]="estaEsgotado || carrinhoService.processandoJogoId() === jogo.id"
+      (click)="adicionarAoCarrinho()"
+    >
+      <mat-icon>add_shopping_cart</mat-icon>
+      <span>{{ estaEsgotado ? 'Esgotado' : 'Adicionar ao carrinho' }}</span>
+    </button>
+  </div>
+
+  <button mat-button type="button" (click)="fechar()">Fechar</button>
 </mat-dialog-actions>
