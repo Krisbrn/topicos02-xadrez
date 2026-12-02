@@ -17,7 +17,7 @@ export interface KitPecaRequestDTO {
   itens: ItemKitRequestDTO[];
   fabricanteId: number;
   custoProducao: number;
-  nome?: string | null;
+  nome: string;
   temaId?: number | null;
 }
 

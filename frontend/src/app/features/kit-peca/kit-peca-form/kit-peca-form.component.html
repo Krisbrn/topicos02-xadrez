@@ -18,11 +18,20 @@
     <mat-card-content class="card-content">
       <form [formGroup]="form" (ngSubmit)="salvar()" class="form-layout">
 
-        <!-- Nome e Tema do Kit (Opcionais) -->
+        <!-- Nome e Tema do Kit -->
         <div class="form-grid-2">
           <mat-form-field appearance="outline">
-            <mat-label>Nome do Kit (Opcional)</mat-label>
-            <input matInput formControlName="nome" placeholder="Ex: Confronto Marvel vs Batfamília">
+            <mat-label>Nome do Kit</mat-label>
+            <input matInput formControlName="nome" required maxlength="120" placeholder="Ex: Confronto Marvel vs Batfamília">
+            @if (form.get('nome')?.hasError('required') || form.get('nome')?.hasError('whitespace')) {
+              <mat-error>O nome do kit é obrigatório.</mat-error>
+            }
+            @if (form.get('nome')?.hasError('maxlength')) {
+              <mat-error>O nome do kit deve ter no máximo 120 caracteres.</mat-error>
+            }
+            @if (form.get('nome')?.hasError('serverError')) {
+              <mat-error>{{ form.get('nome')?.getError('serverError') }}</mat-error>
+            }
           </mat-form-field>
 
           <mat-form-field appearance="outline">
@@ -160,9 +169,9 @@
           <button mat-button type="button" (click)="cancelar()" [disabled]="isSubmitting">
             Cancelar
           </button>
-          <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || isSubmitting">
+          <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || isSubmitting">
             <mat-icon matButtonIcon>save</mat-icon>
-            {{ isEditMode ? 'Salvar Alterações' : 'Cadastrar Kit' }}
+            <span>{{ isEditMode ? 'Salvar Alterações' : 'Cadastrar Kit' }}</span>
           </button>
         </div>
       </form>

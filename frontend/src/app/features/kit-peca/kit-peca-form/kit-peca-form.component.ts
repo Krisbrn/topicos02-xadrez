@@ -1,6 +1,14 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators
+} from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -24,6 +32,14 @@ import { PecaService } from '../../../core/services/peca.service';
 import { TemaService } from '../../../core/services/tema.service';
 import { ImageUploadComponent } from '../../../shared/components/image-upload/image-upload.component';
 import { applyServerValidationErrors } from '../../../shared/utils/form-error.utils';
+
+function nonBlankValidator(control: AbstractControl): ValidationErrors | null {
+  const value = control.value;
+  if (typeof value === 'string' && value.length > 0 && value.trim().length === 0) {
+    return { whitespace: true };
+  }
+  return null;
+}
 
 @Component({
   selector: 'app-kit-peca-form',
@@ -89,7 +105,7 @@ export class KitPecaFormComponent implements OnInit {
 
   private initForm(): void {
     this.form = this.fb.group({
-      nome: ['', [Validators.maxLength(120)]],
+      nome: ['', [Validators.required, nonBlankValidator, Validators.maxLength(120)]],
       temaId: [null],
       fabricanteId: [null, [Validators.required, Validators.min(1)]],
       custoProducao: [null, [Validators.required, Validators.min(0.01)]],
@@ -193,7 +209,7 @@ export class KitPecaFormComponent implements OnInit {
     this.isSubmitting = true;
 
     const payload: KitPecaRequestDTO = {
-      nome: this.form.value.nome?.trim() || null,
+      nome: String(this.form.value.nome).trim(),
       temaId: this.form.value.temaId ? Number(this.form.value.temaId) : null,
       fabricanteId: Number(this.form.value.fabricanteId),
       custoProducao: Number(this.form.value.custoProducao),

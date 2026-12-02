@@ -187,9 +187,9 @@
           <button mat-button type="button" (click)="cancelar()" [disabled]="isSubmitting">
             Cancelar
           </button>
-          <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || isSubmitting">
+          <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || isSubmitting">
             <mat-icon matButtonIcon>save</mat-icon>
-            {{ isEditMode ? 'Salvar Alterações' : 'Cadastrar Cliente' }}
+            <span>{{ isEditMode ? 'Salvar Alterações' : 'Cadastrar Cliente' }}</span>
           </button>
         </div>
       </form>
