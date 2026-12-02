@@ -147,4 +147,33 @@ describe('CarrinhoService', () => {
     expect(service.vazio()).toBe(true);
     expect(service.totalQuantidade()).toBe(0);
   });
+
+  it('deve bloquear todas as operações de carrinho e não disparar chamadas HTTP para ADMIN', async () => {
+    authService.authenticatedSignal.set(true);
+    authService.currentUserSignal.set({ username: 'admin', roles: ['ADMIN', 'CLIENTE'] });
+    TestBed.flushEffects();
+
+    const loaded = await service.carregarCarrinho();
+    expect(loaded.totalQuantidade).toBe(0);
+
+    let addResult: CarrinhoResponseDTO | null | undefined;
+    service.adicionarItem(1, 1).subscribe((res) => (addResult = res));
+    expect(addResult).toBeNull();
+
+    let updResult: CarrinhoResponseDTO | null | undefined;
+    service.atualizarQuantidade(1, 2).subscribe((res) => (updResult = res));
+    expect(updResult).toBeNull();
+
+    let remResult: CarrinhoResponseDTO | null | undefined;
+    service.removerItem(1).subscribe((res) => (remResult = res));
+    expect(remResult).toBeNull();
+
+    let clearResult: boolean | undefined;
+    service.limparCarrinho().subscribe((res) => (clearResult = res));
+    expect(clearResult).toBe(false);
+
+    httpMock.expectNone('/api/me/carrinho');
+    httpMock.expectNone('/api/me/carrinho/itens');
+    httpMock.expectNone('/api/me/carrinho/itens/1');
+  });
 });

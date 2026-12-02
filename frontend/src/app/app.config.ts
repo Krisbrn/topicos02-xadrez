@@ -23,8 +23,10 @@ export const appConfig: ApplicationConfig = {
       const authService = inject(AuthService);
       const carrinhoService = inject(CarrinhoService);
       const authenticated = await authService.init();
-      if (authenticated) {
+      if (authenticated && !authService.isAdmin()) {
         await carrinhoService.carregarCarrinho();
+      } else {
+        carrinhoService.limparEstadoLocal();
       }
     }),
     provideRouter(routes),

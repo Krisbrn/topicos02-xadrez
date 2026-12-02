@@ -5,10 +5,12 @@ import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 
 import { CheckoutService } from './checkout.service';
+import { AuthService } from './auth.service';
 import { CarrinhoService } from './carrinho.service';
 
 describe('CheckoutService', () => {
   let service: CheckoutService;
+  let authService: AuthService;
   let httpMock: HttpTestingController;
   let limparEstadoLocalSpy: ReturnType<typeof vi.fn>;
 
@@ -20,12 +22,14 @@ describe('CheckoutService', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        AuthService,
         CheckoutService,
         { provide: CarrinhoService, useValue: { limparEstadoLocal: limparEstadoLocalSpy } }
       ]
     });
 
     service = TestBed.inject(CheckoutService);
+    authService = TestBed.inject(AuthService);
     httpMock = TestBed.inject(HttpTestingController);
   });
 
@@ -80,5 +84,28 @@ describe('CheckoutService', () => {
     });
 
     expect(limparEstadoLocalSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('deve bloquear preview e finalizar checkout para ADMIN sem chamar a API', () => {
+    authService.authenticatedSignal.set(true);
+    authService.currentUserSignal.set({ username: 'admin', roles: ['ADMIN', 'CLIENTE'] });
+
+    let previewError: Error | undefined;
+    service.preview('CUPOM10').subscribe({ error: (err) => (previewError = err) });
+    expect(previewError).toBeTruthy();
+
+    let finalizarError: Error | undefined;
+    service
+      .finalizar({
+        enderecoId: 5,
+        cupomCodigo: null,
+        pagamento: { tipo: 'PIX' }
+      })
+      .subscribe({ error: (err) => (finalizarError = err) });
+    expect(finalizarError).toBeTruthy();
+
+    httpMock.expectNone('/api/me/carrinho/checkout/preview?cupomCodigo=CUPOM10');
+    httpMock.expectNone('/api/me/carrinho/checkout');
+    expect(limparEstadoLocalSpy).not.toHaveBeenCalled();
   });
 });

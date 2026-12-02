@@ -14,24 +14,26 @@ import { CarrinhoService } from '../../../core/services/carrinho.service';
   standalone: true,
   imports: [CommonModule, MatButtonModule, MatIconModule, MatBadgeModule, MatTooltipModule],
   template: `
-    <button
-      mat-icon-button
-      type="button"
-      class="cart-icon-btn"
-      (click)="abrirCarrinho()"
-      [matTooltip]="tooltipText()"
-      aria-label="Abrir carrinho de compras"
-    >
-      <mat-icon
-        [matBadge]="carrinhoService.totalQuantidade()"
-        [matBadgeHidden]="!authService.isAuthenticated() || carrinhoService.totalQuantidade() === 0"
-        matBadgeColor="accent"
-        matBadgeSize="small"
-        aria-hidden="false"
+    @if (!authService.isAdmin()) {
+      <button
+        mat-icon-button
+        type="button"
+        class="cart-icon-btn"
+        (click)="abrirCarrinho()"
+        [matTooltip]="tooltipText()"
+        aria-label="Abrir carrinho de compras"
       >
-        shopping_cart
-      </mat-icon>
-    </button>
+        <mat-icon
+          [matBadge]="carrinhoService.totalQuantidade()"
+          [matBadgeHidden]="!authService.isAuthenticated() || carrinhoService.totalQuantidade() === 0"
+          matBadgeColor="accent"
+          matBadgeSize="small"
+          aria-hidden="false"
+        >
+          shopping_cart
+        </mat-icon>
+      </button>
+    }
   `,
   styles: [
     `
@@ -56,6 +58,10 @@ export class CartButtonComponent {
   }
 
   abrirCarrinho(): void {
+    if (this.authService.isAdmin()) {
+      return;
+    }
+
     if (!this.authService.isAuthenticated()) {
       this.snackBar.open('Faça login para acessar seu carrinho de compras.', 'Entrar', {
         duration: 4000,

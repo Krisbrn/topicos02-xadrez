@@ -151,7 +151,7 @@ export class HomeComponent implements OnInit {
   }
 
   adicionarAoCarrinho(jogo: JogoXadrezClienteDTO): void {
-    if (this.estaEsgotado(jogo)) {
+    if (this.estaEsgotado(jogo) || this.authService.isAdmin()) {
       return;
     }
     this.carrinhoService.adicionarItem(jogo.id, 1).subscribe();

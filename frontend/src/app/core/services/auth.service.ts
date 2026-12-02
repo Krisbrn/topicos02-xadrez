@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { AuthSessionResponse, AuthUser } from '../models/auth.model';
@@ -13,6 +13,9 @@ export class AuthService {
 
   readonly authenticatedSignal = signal<boolean>(false);
   readonly currentUserSignal = signal<AuthUser | null>(null);
+  readonly isAdminSignal = computed<boolean>(
+    () => this.authenticatedSignal() && (this.currentUserSignal()?.roles.includes('ADMIN') ?? false)
+  );
 
   async init(): Promise<boolean> {
     if (typeof window === 'undefined') {
@@ -56,6 +59,14 @@ export class AuthService {
 
   hasRole(role: string): boolean {
     return this.authenticatedSignal() && this.getRoles().includes(role);
+  }
+
+  isAdmin(): boolean {
+    return this.isAdminSignal();
+  }
+
+  canPurchase(): boolean {
+    return !this.isAdminSignal();
   }
 
   login(): void {

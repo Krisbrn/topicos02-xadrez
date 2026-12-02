@@ -50,17 +50,17 @@ export class CarrinhoService {
   readonly vazio = computed<boolean>(() => this.carrinhoState().itens.length === 0);
 
   constructor() {
-    // Quando a sessão local é encerrada, limpa apenas o estado em memória
-    // (o carrinho permanece persistido no Redis vinculado à conta).
+    // Quando a sessão local é encerrada ou pertence a um ADMIN, limpa apenas o estado em memória
+    // sem disparar sincronização ou mutação no Redis.
     effect(() => {
-      if (!this.authService.authenticatedSignal()) {
+      if (!this.authService.authenticatedSignal() || this.authService.isAdminSignal()) {
         this.limparEstadoLocal();
       }
     });
   }
 
   async carregarCarrinho(): Promise<CarrinhoResponseDTO> {
-    if (!this.authService.isAuthenticated()) {
+    if (!this.authService.isAuthenticated() || this.authService.isAdmin()) {
       this.limparEstadoLocal();
       return CARRINHO_VAZIO;
     }
@@ -83,6 +83,11 @@ export class CarrinhoService {
   }
 
   adicionarItem(jogoId: number, quantidade = 1): Observable<CarrinhoResponseDTO | null> {
+    if (this.authService.isAdmin()) {
+      this.limparEstadoLocal();
+      return of(null);
+    }
+
     if (!this.authService.isAuthenticated()) {
       this.snackBar.open('Faça login para adicionar produtos ao carrinho.', 'Entrar', {
         duration: 4000,
@@ -114,6 +119,11 @@ export class CarrinhoService {
   }
 
   atualizarQuantidade(jogoId: number, quantidade: number): Observable<CarrinhoResponseDTO | null> {
+    if (this.authService.isAdmin()) {
+      this.limparEstadoLocal();
+      return of(null);
+    }
+
     if (!this.authService.isAuthenticated()) {
       this.router.navigate(['/login']);
       return of(null);
@@ -132,6 +142,11 @@ export class CarrinhoService {
   }
 
   removerItem(jogoId: number): Observable<CarrinhoResponseDTO | null> {
+    if (this.authService.isAdmin()) {
+      this.limparEstadoLocal();
+      return of(null);
+    }
+
     if (!this.authService.isAuthenticated()) {
       this.router.navigate(['/login']);
       return of(null);
@@ -154,6 +169,11 @@ export class CarrinhoService {
   }
 
   limparCarrinho(): Observable<boolean> {
+    if (this.authService.isAdmin()) {
+      this.limparEstadoLocal();
+      return of(false);
+    }
+
     if (!this.authService.isAuthenticated()) {
       this.router.navigate(['/login']);
       return of(false);

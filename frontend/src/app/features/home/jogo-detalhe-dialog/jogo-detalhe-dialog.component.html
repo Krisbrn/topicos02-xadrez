@@ -258,42 +258,49 @@
     </button>
   }
 
-  <div class="cart-action-group">
-    @if (!estaEsgotado) {
-      <div class="dialog-qty-box" aria-label="Selecionar quantidade">
-        <button
-          mat-icon-button
-          type="button"
-          (click)="decrementarQuantidade()"
-          [disabled]="quantidade() <= 1"
-          aria-label="Diminuir quantidade"
-        >
-          <mat-icon>remove</mat-icon>
-        </button>
-        <span class="dialog-qty-value">{{ quantidade() }}</span>
-        <button
-          mat-icon-button
-          type="button"
-          (click)="incrementarQuantidade()"
-          [disabled]="estoqueDisponivel !== null && quantidade() >= estoqueDisponivel"
-          aria-label="Aumentar quantidade"
-        >
-          <mat-icon>add</mat-icon>
-        </button>
-      </div>
-    }
+  @if (!authService.isAdmin()) {
+    <div class="cart-action-group">
+      @if (!estaEsgotado) {
+        <div class="dialog-qty-box" aria-label="Selecionar quantidade">
+          <button
+            mat-icon-button
+            type="button"
+            (click)="decrementarQuantidade()"
+            [disabled]="quantidade() <= 1"
+            aria-label="Diminuir quantidade"
+          >
+            <mat-icon>remove</mat-icon>
+          </button>
+          <span class="dialog-qty-value">{{ quantidade() }}</span>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="incrementarQuantidade()"
+            [disabled]="estoqueDisponivel !== null && quantidade() >= estoqueDisponivel"
+            aria-label="Aumentar quantidade"
+          >
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
+      }
 
-    <button
-      mat-flat-button
-      color="primary"
-      type="button"
-      [disabled]="estaEsgotado || carrinhoService.processandoJogoId() === jogo.id"
-      (click)="adicionarAoCarrinho()"
-    >
-      <mat-icon matButtonIcon>add_shopping_cart</mat-icon>
-      <span>{{ estaEsgotado ? 'Esgotado' : 'Adicionar ao carrinho' }}</span>
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        [disabled]="estaEsgotado || carrinhoService.processandoJogoId() === jogo.id"
+        (click)="adicionarAoCarrinho()"
+      >
+        <mat-icon matButtonIcon>add_shopping_cart</mat-icon>
+        <span>{{ estaEsgotado ? 'Esgotado' : 'Adicionar ao carrinho' }}</span>
+      </button>
+    </div>
+  } @else {
+    <button mat-flat-button color="primary" type="button" (click)="editarNoAdmin()">
+      <mat-icon matButtonIcon>edit</mat-icon>
+      <span>Editar Produto</span>
     </button>
-  </div>
+  }
 
   <button mat-button type="button" (click)="fechar()">Fechar</button>
 </mat-dialog-actions>

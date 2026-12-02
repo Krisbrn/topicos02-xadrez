@@ -51,14 +51,21 @@
             <span class="user-name">{{ authService.user?.nome || authService.user?.username }}</span>
           </button>
           <mat-menu #userMenu="matMenu">
-            <a mat-menu-item routerLink="/meus-pedidos">
-              <mat-icon>receipt_long</mat-icon>
-              <span>Meus Pedidos</span>
-            </a>
-            <a mat-menu-item routerLink="/carrinho">
-              <mat-icon>shopping_cart</mat-icon>
-              <span>Meu Carrinho</span>
-            </a>
+            @if (!authService.isAdmin()) {
+              <a mat-menu-item routerLink="/meus-pedidos">
+                <mat-icon>receipt_long</mat-icon>
+                <span>Meus Pedidos</span>
+              </a>
+              <a mat-menu-item routerLink="/carrinho">
+                <mat-icon>shopping_cart</mat-icon>
+                <span>Meu Carrinho</span>
+              </a>
+            } @else {
+              <a mat-menu-item routerLink="/admin/pedidos">
+                <mat-icon>dashboard</mat-icon>
+                <span>Painel Administrativo</span>
+              </a>
+            }
             <button mat-menu-item type="button" (click)="logout()">
               <mat-icon color="warn">logout</mat-icon>
               <span>Sair</span>
@@ -271,16 +278,23 @@
                   <button mat-stroked-button color="primary" type="button" (click)="abrirDetalhes(jogo)">
                     Ver detalhes
                   </button>
-                  <button
-                    mat-flat-button
-                    color="primary"
-                    type="button"
-                    [disabled]="estaEsgotado(jogo) || carrinhoService.processandoJogoId() === jogo.id"
-                    (click)="adicionarAoCarrinho(jogo)"
-                  >
-                    <mat-icon matButtonIcon>add_shopping_cart</mat-icon>
-                    <span>{{ estaEsgotado(jogo) ? 'Esgotado' : 'Adicionar' }}</span>
-                  </button>
+                  @if (!authService.isAdmin()) {
+                    <button
+                      mat-flat-button
+                      color="primary"
+                      type="button"
+                      [disabled]="estaEsgotado(jogo) || carrinhoService.processandoJogoId() === jogo.id"
+                      (click)="adicionarAoCarrinho(jogo)"
+                    >
+                      <mat-icon matButtonIcon>add_shopping_cart</mat-icon>
+                      <span>{{ estaEsgotado(jogo) ? 'Esgotado' : 'Adicionar' }}</span>
+                    </button>
+                  } @else {
+                    <a mat-flat-button color="primary" [routerLink]="['/admin/jogo-xadrez/editar', jogo.id]">
+                      <mat-icon matButtonIcon>edit</mat-icon>
+                      <span>Editar Produto</span>
+                    </a>
+                  }
                 </div>
               </mat-card-actions>
             </mat-card>

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, UrlTree } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
-import { authenticatedGuard, authGuard, loginGuard } from './auth.guard';
+import { authenticatedGuard, authGuard, customerOnlyGuard, loginGuard } from './auth.guard';
 import { AuthService } from '../services/auth.service';
 
 describe('Auth Guards (BFF)', () => {
@@ -56,5 +56,17 @@ describe('Auth Guards (BFF)', () => {
 
     authService.currentUserSignal.set({ username: 'admin', roles: ['ADMIN', 'CLIENTE'] });
     expect(serialize(runGuard(authenticatedGuard))).toBe(true);
+  });
+
+  it('deve bloquear ADMIN e anônimo em customerOnlyGuard, liberando apenas CLIENTE', () => {
+    authService.clearSession();
+    expect(serialize(runGuard(customerOnlyGuard))).toBe('/login');
+
+    authService.authenticatedSignal.set(true);
+    authService.currentUserSignal.set({ username: 'cliente', roles: ['CLIENTE'] });
+    expect(serialize(runGuard(customerOnlyGuard))).toBe(true);
+
+    authService.currentUserSignal.set({ username: 'admin', roles: ['ADMIN', 'CLIENTE'] });
+    expect(serialize(runGuard(customerOnlyGuard))).toBe('/admin/pedidos');
   });
 });

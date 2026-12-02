@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   EnderecoDTO,
@@ -10,48 +10,66 @@ import {
 } from '../models/checkout.model';
 import { PedidoResponseDTO } from '../models/pedido.model';
 import { PagamentoResponseDTO } from '../models/pagamento.model';
+import { AuthService } from './auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class MeService {
   private readonly http = inject(HttpClient);
+  private readonly authService = inject(AuthService);
   private readonly baseUrl = `${environment.apiUrl}/me`;
 
+  private blockIfAdmin<T>(): Observable<T> | null {
+    if (this.authService.isAdmin()) {
+      return throwError(
+        () => new Error('Operações pessoais de compra não estão disponíveis para administradores.')
+      );
+    }
+    return null;
+  }
+
   obterMeuPerfil(): Observable<MePerfilDTO> {
-    return this.http.get<MePerfilDTO>(this.baseUrl);
+    return this.blockIfAdmin<MePerfilDTO>() ?? this.http.get<MePerfilDTO>(this.baseUrl);
   }
 
   atualizarMeuPerfil(dto: UsuarioPerfilUpdateDTO): Observable<void> {
-    return this.http.put<void>(`${this.baseUrl}/perfil`, dto);
+    return this.blockIfAdmin<void>() ?? this.http.put<void>(`${this.baseUrl}/perfil`, dto);
   }
 
   listarMeusEnderecos(): Observable<EnderecoDTO[]> {
-    return this.http.get<EnderecoDTO[]>(`${this.baseUrl}/enderecos`);
+    return this.blockIfAdmin<EnderecoDTO[]>() ?? this.http.get<EnderecoDTO[]>(`${this.baseUrl}/enderecos`);
   }
 
   criarEndereco(dto: EnderecoRequestDTO): Observable<EnderecoDTO> {
-    return this.http.post<EnderecoDTO>(`${this.baseUrl}/enderecos`, dto);
+    return this.blockIfAdmin<EnderecoDTO>() ?? this.http.post<EnderecoDTO>(`${this.baseUrl}/enderecos`, dto);
   }
 
   removerEndereco(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/enderecos/${id}`);
+    return this.blockIfAdmin<void>() ?? this.http.delete<void>(`${this.baseUrl}/enderecos/${id}`);
   }
 
   listarMeusPedidos(page = 0, size = 20): Observable<PedidoResponseDTO[]> {
+    const blocked = this.blockIfAdmin<PedidoResponseDTO[]>();
+    if (blocked) {
+      return blocked;
+    }
     const params = new HttpParams().set('page', page).set('size', size);
     return this.http.get<PedidoResponseDTO[]>(`${this.baseUrl}/pedidos`, { params });
   }
 
   obterMeuPedido(id: number): Observable<PedidoResponseDTO> {
-    return this.http.get<PedidoResponseDTO>(`${this.baseUrl}/pedidos/${id}`);
+    return this.blockIfAdmin<PedidoResponseDTO>() ?? this.http.get<PedidoResponseDTO>(`${this.baseUrl}/pedidos/${id}`);
   }
 
   obterPagamentoDoPedido(idPedido: number): Observable<PagamentoResponseDTO> {
-    return this.http.get<PagamentoResponseDTO>(`${this.baseUrl}/pedidos/${idPedido}/pagamento`);
+    return (
+      this.blockIfAdmin<PagamentoResponseDTO>() ??
+      this.http.get<PagamentoResponseDTO>(`${this.baseUrl}/pedidos/${idPedido}/pagamento`)
+    );
   }
 
   cancelarMeuPedido(id: number): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/pedidos/${id}/cancelar`, {});
+    return this.blockIfAdmin<void>() ?? this.http.post<void>(`${this.baseUrl}/pedidos/${id}/cancelar`, {});
   }
 }

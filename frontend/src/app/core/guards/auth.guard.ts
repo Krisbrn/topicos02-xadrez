@@ -24,7 +24,7 @@ export const authGuard: CanActivateFn = () => {
 };
 
 /**
- * Protege rotas exclusivas de usuários autenticados (ex.: /carrinho):
+ * Protege rotas exclusivas de usuários autenticados:
  * - Permite qualquer perfil autenticado ('CLIENTE' ou 'ADMIN').
  * - Redireciona visitantes não autenticados para '/login'.
  */
@@ -37,6 +37,27 @@ export const authenticatedGuard: CanActivateFn = () => {
   }
 
   return router.createUrlTree(['/login']);
+};
+
+/**
+ * Protege rotas exclusivas de fluxo de compra/cliente (/carrinho, /checkout, /meus-pedidos/**):
+ * - Redireciona visitantes não autenticados para '/login'.
+ * - Bloqueia usuários com papel 'ADMIN' (segregação de funções), redirecionando para '/admin/pedidos'.
+ * - Permite apenas clientes autenticados sem papel administrativo.
+ */
+export const customerOnlyGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  if (!authService.isAuthenticated()) {
+    return router.createUrlTree(['/login']);
+  }
+
+  if (authService.isAdmin()) {
+    return router.createUrlTree(['/admin/pedidos']);
+  }
+
+  return true;
 };
 
 /**

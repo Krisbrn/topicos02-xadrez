@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
-import { authenticatedGuard, authGuard, loginGuard } from './core/guards/auth.guard';
+import { authGuard, customerOnlyGuard, loginGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -21,19 +21,19 @@ export const routes: Routes = [
   },
   {
     path: 'carrinho',
-    canActivate: [authenticatedGuard],
+    canActivate: [customerOnlyGuard],
     loadComponent: () =>
       import('./features/carrinho/carrinho.component').then((m) => m.CarrinhoComponent)
   },
   {
     path: 'checkout',
-    canActivate: [authenticatedGuard],
+    canActivate: [customerOnlyGuard],
     loadComponent: () =>
       import('./features/checkout/checkout.component').then((m) => m.CheckoutComponent)
   },
   {
     path: 'meus-pedidos',
-    canActivate: [authenticatedGuard],
+    canActivate: [customerOnlyGuard],
     loadComponent: () =>
       import('./features/meus-pedidos/meus-pedidos-list/meus-pedidos-list.component').then(
         (m) => m.MeusPedidosListComponent
@@ -41,7 +41,7 @@ export const routes: Routes = [
   },
   {
     path: 'meus-pedidos/:id',
-    canActivate: [authenticatedGuard],
+    canActivate: [customerOnlyGuard],
     loadComponent: () =>
       import('./features/meus-pedidos/meu-pedido-detail/meu-pedido-detail.component').then(
         (m) => m.MeuPedidoDetailComponent
