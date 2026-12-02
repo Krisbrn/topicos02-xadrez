@@ -89,10 +89,12 @@
             <!-- Excluir Conta -->
             <button
               mat-icon-button
+              type="button"
               color="warn"
               (click)="excluirUsuario(u)"
-              matTooltip="Excluir Conta">
-              <mat-icon>delete</mat-icon>
+              matTooltip="Excluir Conta"
+              aria-label="Excluir Conta">
+              <mat-icon color="warn">delete</mat-icon>
             </button>
           </td>
         </ng-container>

@@ -106,10 +106,10 @@ export class ClienteListComponent implements OnInit {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '400px',
       data: {
-        title: 'Confirmar Exclusão',
-        message: `Deseja realmente excluir o cliente "${cliente.nome}"?`,
-        confirmText: 'Excluir',
-        cancelText: 'Cancelar'
+        titulo: 'Confirmar Exclusão',
+        mensagem: `Deseja realmente excluir o cliente "${cliente.nome}"?`,
+        botaoConfirmar: 'Excluir',
+        botaoCancelar: 'Cancelar'
       }
     });
 

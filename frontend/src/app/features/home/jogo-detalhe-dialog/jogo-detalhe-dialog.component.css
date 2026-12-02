@@ -1,10 +1,11 @@
-.dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 20px 8px; }
+.dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 24px 12px; }
 .tema-badge {
   display: inline-flex; align-items: center; gap: 4px; color: #fff;
   font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;
 }
-.tema-badge mat-icon { font-size: 14px; width: 14px; height: 14px; }
+.tema-badge mat-icon { font-size: 14px; width: 14px; height: 14px; line-height: 1; }
 .dialog-title { margin: 0; padding: 0; font-size: 1.35rem; font-weight: 600; color: #0f172a; }
+.dialog-title::before { display: none; }
 .dialog-subtitle { margin: 4px 0 0; font-size: 0.875rem; color: #64748b; }
 .dialog-body { padding-top: 8px; }
 .hero-row { display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: 20px; align-items: start; }
@@ -40,13 +41,16 @@
   font-size: 18px;
   width: 18px;
   height: 18px;
+  line-height: 1;
 }
 
 .dialog-actions-bar {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 12px;
+  padding: 16px 24px 20px;
+  border-top: 1px solid #e2e8f0;
   flex-wrap: wrap;
 }
 

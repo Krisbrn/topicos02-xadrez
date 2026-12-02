@@ -111,10 +111,10 @@ export class TemaListComponent implements OnInit {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '420px',
       data: {
-        title: 'Ocultar Tema (Soft Delete)',
-        message: `Deseja remover o tema "${tema.nome}" do frontend? O registro será mantido no banco (acessivelFrontend = false) e poderá ser restaurado depois.`,
-        confirmText: 'Confirmar Exclusão',
-        cancelText: 'Cancelar'
+        titulo: 'Ocultar Tema (Soft Delete)',
+        mensagem: `Deseja remover o tema "${tema.nome}" do frontend? O registro será mantido no banco (acessivelFrontend = false) e poderá ser restaurado depois.`,
+        botaoConfirmar: 'Confirmar Exclusão',
+        botaoCancelar: 'Cancelar'
       }
     });
 

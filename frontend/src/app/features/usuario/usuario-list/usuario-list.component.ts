@@ -78,7 +78,10 @@ export class UsuarioListComponent implements OnInit {
       data: {
         titulo: 'Promover para Administrador',
         mensagem: `Deseja conceder privilégios de administrador para ${usuario.nome || usuario.email}?`,
-        botaoConfirmar: 'Promover'
+        botaoConfirmar: 'Promover',
+        cor: 'primary',
+        icone: 'admin_panel_settings',
+        iconeTitulo: 'admin_panel_settings'
       } as ConfirmDialogData
     });
 

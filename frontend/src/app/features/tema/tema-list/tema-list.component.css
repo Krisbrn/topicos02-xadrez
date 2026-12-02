@@ -13,4 +13,4 @@
 .badge-active { background: #dcfce7; color: #166534; }
 .badge-inactive { background: #fef3c7; color: #92400e; }
 .badge-deleted { background: #fee2e2; color: #991b1b; }
-.action-column { text-align: right; white-space: nowrap; }
+.action-column { text-align: right; white-space: nowrap; overflow: visible; text-overflow: clip; min-width: 112px; }

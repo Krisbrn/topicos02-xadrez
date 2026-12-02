@@ -112,11 +112,11 @@
         <ng-container matColumnDef="acoes">
           <th mat-header-cell *matHeaderCellDef class="acoes-th">Ações</th>
           <td mat-cell *matCellDef="let r" class="acoes-td">
-            <a mat-icon-button color="primary" [routerLink]="['/admin/relogio/editar', r.id]" matTooltip="Editar Relógio">
+            <a mat-icon-button color="primary" [routerLink]="['/admin/relogio/editar', r.id]" matTooltip="Editar Relógio" aria-label="Editar Relógio">
               <mat-icon>edit</mat-icon>
             </a>
-            <button mat-icon-button color="warn" (click)="excluirRelogio(r)" matTooltip="Excluir Relógio">
-              <mat-icon>delete</mat-icon>
+            <button mat-icon-button type="button" color="warn" (click)="excluirRelogio(r)" matTooltip="Excluir Relógio" aria-label="Excluir Relógio">
+              <mat-icon color="warn">delete</mat-icon>
             </button>
           </td>
         </ng-container>

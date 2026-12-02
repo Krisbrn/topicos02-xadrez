@@ -88,6 +88,9 @@ table {
 .acoes-th, .acoes-td {
   text-align: right;
   white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  min-width: 112px;
 }
 
 .no-data-cell {

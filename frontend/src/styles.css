@@ -65,5 +65,93 @@ mat-icon {
   justify-content: center;
   line-height: 1;
   vertical-align: middle;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Suporte semântico à cor "warn" (erro/ação destrutiva) em Angular Material 3 */
+.mat-mdc-unelevated-button.mat-warn:not(:disabled),
+.mat-mdc-unelevated-button[color='warn']:not(:disabled) {
+  --mat-button-filled-container-color: var(--mat-sys-error);
+  --mat-button-filled-label-text-color: var(--mat-sys-on-error);
+  --mat-button-filled-state-layer-color: var(--mat-sys-on-error);
+  --mat-button-filled-ripple-color: color-mix(in srgb, var(--mat-sys-on-error) 12%, transparent);
+}
+
+.mat-mdc-raised-button.mat-warn:not(:disabled),
+.mat-mdc-raised-button[color='warn']:not(:disabled) {
+  --mat-button-protected-container-color: var(--mat-sys-error);
+  --mat-button-protected-label-text-color: var(--mat-sys-on-error);
+  --mat-button-protected-state-layer-color: var(--mat-sys-on-error);
+}
+
+.mat-mdc-outlined-button.mat-warn:not(:disabled),
+.mat-mdc-outlined-button[color='warn']:not(:disabled) {
+  --mat-button-outlined-label-text-color: var(--mat-sys-error);
+  --mat-button-outlined-outline-color: var(--mat-sys-error);
+  --mat-button-outlined-state-layer-color: var(--mat-sys-error);
+}
+
+.mat-mdc-button.mat-warn:not(:disabled),
+.mat-mdc-button[color='warn']:not(:disabled) {
+  --mat-button-text-label-text-color: var(--mat-sys-error);
+  --mat-button-text-state-layer-color: var(--mat-sys-error);
+}
+
+.mat-mdc-icon-button.mat-warn:not(:disabled),
+.mat-mdc-icon-button[color='warn']:not(:disabled) {
+  --mat-icon-button-icon-color: var(--mat-sys-error);
+  --mat-icon-button-state-layer-color: var(--mat-sys-error);
+  --mat-icon-color: var(--mat-sys-error);
+  color: var(--mat-sys-error);
+}
+
+.mat-mdc-icon-button.mat-warn:not(:disabled) mat-icon,
+.mat-mdc-icon-button[color='warn']:not(:disabled) mat-icon {
+  color: var(--mat-sys-error);
+}
+
+.mat-mdc-icon-button.mat-primary:not(:disabled),
+.mat-mdc-icon-button[color='primary']:not(:disabled) {
+  --mat-icon-button-icon-color: var(--mat-sys-primary);
+  --mat-icon-button-state-layer-color: var(--mat-sys-primary);
+  --mat-icon-color: var(--mat-sys-primary);
+  color: var(--mat-sys-primary);
+}
+
+mat-icon.mat-warn,
+mat-icon[color='warn'] {
+  color: var(--mat-sys-error);
+}
+
+mat-icon.mat-primary,
+mat-icon[color='primary'] {
+  color: var(--mat-sys-primary);
+}
+
+/* Evita truncamento ("...") de botões de ícone em células de ações de MatTable */
+td.mat-mdc-cell.mat-column-acoes,
+td.mat-mdc-cell.mat-column-actions,
+td.mat-mdc-cell.acoes-td,
+td.mat-mdc-cell.actions-cell,
+td.mat-mdc-cell.action-column {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap;
+  min-width: 112px;
+}
+
+td.mat-mdc-cell.mat-column-acoes .mat-mdc-icon-button,
+td.mat-mdc-cell.mat-column-actions .mat-mdc-icon-button,
+td.mat-mdc-cell.acoes-td .mat-mdc-icon-button,
+td.mat-mdc-cell.actions-cell .mat-mdc-icon-button,
+td.mat-mdc-cell.action-column .mat-mdc-icon-button {
+  vertical-align: middle;
+}
+
+/* Padronização de respiro interno nos rodapés de Angular Material Dialog (M3) */
+.mat-mdc-dialog-actions {
+  padding: 16px 24px 20px;
+  gap: 12px;
 }
 

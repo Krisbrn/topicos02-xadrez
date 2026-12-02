@@ -90,7 +90,7 @@ export interface ImagePreviewDialogData {
       }
     </mat-dialog-content>
 
-    <mat-dialog-actions align="end">
+    <mat-dialog-actions align="end" class="dialog-actions">
       <button mat-flat-button color="primary" mat-dialog-close type="button">Fechar</button>
     </mat-dialog-actions>
   `,
@@ -111,6 +111,10 @@ export interface ImagePreviewDialogData {
       font-weight: 600;
       color: #1e293b;
       line-height: 1.3;
+    }
+
+    .dialog-titles h2::before {
+      display: none;
     }
 
     .dialog-subtitle {
@@ -158,6 +162,7 @@ export interface ImagePreviewDialogData {
       font-size: 48px;
       width: 48px;
       height: 48px;
+      line-height: 1;
     }
 
     .active-caption {
@@ -250,6 +255,12 @@ export interface ImagePreviewDialogData {
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 74px;
+    }
+
+    .dialog-actions {
+      padding: 16px 24px 20px;
+      gap: 12px;
+      border-top: 1px solid #e2e8f0;
     }
   `]
 })

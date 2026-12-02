@@ -68,6 +68,9 @@ table {
 .actions-cell {
   text-align: center;
   white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  min-width: 112px;
 }
 
 .empty-table {
