@@ -20,6 +20,7 @@ import {
   ImagePreviewDialogComponent,
   ImagePreviewDialogData
 } from '../../../shared/components/image-preview-dialog/image-preview-dialog.component';
+import { formatTabuleiroLabel } from '../../../shared/utils/tabuleiro.utils';
 
 @Component({
   selector: 'app-tabuleiro-list',
@@ -50,6 +51,7 @@ export class TabuleiroListComponent implements OnInit {
   dataSource = new MatTableDataSource<TabuleiroResponseDTO>([]);
   isLoading = false;
   imageCacheBuster = Date.now();
+  readonly formatTabuleiroLabel = formatTabuleiroLabel;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -75,9 +77,13 @@ export class TabuleiroListComponent implements OnInit {
   }
 
   visualizarImagem(tabuleiro: TabuleiroResponseDTO): void {
+    const nome = tabuleiro.nomeTematico?.trim();
+    const specs = [tabuleiro.tamanho?.trim(), tabuleiro.material?.nome?.trim()].filter(Boolean).join(', ');
     const dialogData: ImagePreviewDialogData = {
-      titulo: `Tabuleiro ${tabuleiro.tamanho}`,
-      subtitulo: `Tabuleiro #${tabuleiro.id}`,
+      titulo: nome || formatTabuleiroLabel(tabuleiro),
+      subtitulo: nome
+        ? specs || tabuleiro.fabricante?.nome || undefined
+        : tabuleiro.fabricante?.nome || undefined,
       badges: [
         tabuleiro.material?.nome ? `Material: ${tabuleiro.material.nome}` : '',
         tabuleiro.fabricante?.nome ? `Fabricante: ${tabuleiro.fabricante.nome}` : ''
@@ -96,7 +102,7 @@ export class TabuleiroListComponent implements OnInit {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       data: {
         titulo: 'Excluir Tabuleiro',
-        mensagem: `Deseja realmente excluir o tabuleiro de tamanho "${tabuleiro.tamanho}"?`
+        mensagem: `Deseja realmente excluir o tabuleiro "${formatTabuleiroLabel(tabuleiro)}"?`
       } as ConfirmDialogData
     });
 

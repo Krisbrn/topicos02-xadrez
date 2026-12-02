@@ -24,6 +24,7 @@ import {
   ImagePreviewDialogData
 } from '../../../shared/components/image-preview-dialog/image-preview-dialog.component';
 import { createNormalizedFilterPredicate } from '../../../shared/utils/table-filter.utils';
+import { formatKitPecaLabel } from '../../../shared/utils/kit-peca.utils';
 
 @Component({
   selector: 'app-kit-peca-list',
@@ -112,6 +113,8 @@ export class KitPecaListComponent implements OnInit {
     }
   }
 
+  readonly formatKitLabel = formatKitPecaLabel;
+
   totalPecas(kit: KitPecaResponseDTO): number {
     return kit.itens?.reduce((acc: number, item: any) => acc + (item.quantidade || 0), 0) || 0;
   }
@@ -120,9 +123,10 @@ export class KitPecaListComponent implements OnInit {
     if (event) {
       event.stopPropagation();
     }
+    const nome = kit.nome?.trim();
     const dialogData: ImagePreviewDialogData = {
-      titulo: `Kit de Peças #${kit.id}`,
-      subtitulo: kit.fabricante?.nome || 'Sem fabricante',
+      titulo: nome || formatKitPecaLabel(kit),
+      subtitulo: nome ? (kit.fabricante?.nome || 'Sem fabricante') : undefined,
       badges: [`${kit.itens?.length || 0} tipo(s)`, `${this.totalPecas(kit)} peças`],
       imagemUrl: kit.imagemUrl
     };
@@ -147,13 +151,13 @@ export class KitPecaListComponent implements OnInit {
     }
     if (!kit.id) return;
 
-    const fabNome = kit.fabricante?.nome ? ` (${kit.fabricante.nome})` : '';
+    const kitLabel = formatKitPecaLabel(kit);
 
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '420px',
       data: {
         titulo: 'Excluir Kit de Peças',
-        mensagem: `Deseja realmente excluir o kit de peças #${kit.id}${fabNome}? Esta ação não poderá ser desfeita.`,
+        mensagem: `Deseja realmente excluir o kit de peças "${kitLabel}"? Esta ação não poderá ser desfeita.`,
         botaoConfirmar: 'Excluir Kit',
         botaoCancelar: 'Cancelar'
       }
@@ -163,7 +167,7 @@ export class KitPecaListComponent implements OnInit {
       if (confirmado) {
         this.kitService.delete(kit.id!).subscribe({
           next: () => {
-            this.snackBar.open(`Kit de peças #${kit.id} excluído com sucesso!`, 'Fechar', {
+            this.snackBar.open(`Kit de peças "${kitLabel}" excluído com sucesso!`, 'Fechar', {
               duration: 3000,
               horizontalPosition: 'end',
               verticalPosition: 'top'

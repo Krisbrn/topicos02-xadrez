@@ -23,7 +23,7 @@
           <!-- Tipo da Peça -->
           <mat-form-field appearance="outline" class="col-third">
             <mat-label>Tipo da Peça</mat-label>
-            <mat-select formControlName="tipoId">
+            <mat-select formControlName="tipoId" [panelWidth]="null" panelClass="select-panel-auto-width">
               @for (tipo of tipos; track tipo.id) {
                 <mat-option [value]="tipo.id">{{ tipo.nome }}</mat-option>
               }
@@ -39,7 +39,7 @@
           <!-- Cor da Peça -->
           <mat-form-field appearance="outline" class="col-third">
             <mat-label>Cor da Peça</mat-label>
-            <mat-select formControlName="corId">
+            <mat-select formControlName="corId" [panelWidth]="null" panelClass="select-panel-auto-width">
               @for (cor of cores; track cor.id) {
                 <mat-option [value]="cor.id">{{ cor.nome }}</mat-option>
               }
@@ -55,7 +55,7 @@
           <!-- Material -->
           <mat-form-field appearance="outline" class="col-third">
             <mat-label>Material de Fabricação</mat-label>
-            <mat-select formControlName="materialId">
+            <mat-select formControlName="materialId" [panelWidth]="null" panelClass="select-panel-auto-width">
               @for (mat of materiais; track mat.id) {
                 <mat-option [value]="mat.id">{{ mat.nome }}</mat-option>
               }

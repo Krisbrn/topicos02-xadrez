@@ -15,6 +15,54 @@ html, body {
 /* Material Form field enhancements */
 .mat-mdc-form-field {
   width: 100%;
+  min-width: 0;
+}
+
+/* Truncamento elegante com reticências (...) em textos longos no <mat-select> */
+.mat-mdc-select-trigger {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mat-mdc-select-value {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mat-mdc-select-value-text,
+.mat-mdc-select-min-line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Painel suspenso (<mat-select>) com largura automática ao conteúdo em colunas estreitas */
+.cdk-overlay-pane:has(> .select-panel-auto-width) {
+  max-width: 90vw !important;
+}
+
+div.mat-mdc-select-panel.select-panel-auto-width {
+  min-width: min(240px, 90vw);
+  width: max-content;
+  max-width: 90vw;
+}
+
+div.mat-mdc-select-panel.select-panel-auto-width .mat-mdc-option {
+  min-height: 44px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+div.mat-mdc-select-panel.select-panel-auto-width .mat-mdc-option .mdc-list-item__primary-text {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 /* Material Snack Bar customization */

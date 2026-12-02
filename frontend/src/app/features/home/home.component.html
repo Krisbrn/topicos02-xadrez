@@ -240,9 +240,14 @@
                         <span>{{ estaEsgotado(jogo) ? 'Esgotado' : 'Adicionar' }}</span>
                       </button>
                     } @else {
-                      <a mat-flat-button color="primary" [routerLink]="['/admin/jogo-xadrez/editar', jogo.id]">
+                      <a
+                        mat-flat-button
+                        color="primary"
+                        [routerLink]="['/admin/jogo-xadrez/editar', jogo.id]"
+                        aria-label="Editar produto"
+                      >
                         <mat-icon matButtonIcon>edit</mat-icon>
-                        <span>Editar Produto</span>
+                        <span>Editar</span>
                       </a>
                     }
                   </div>
@@ -309,9 +314,14 @@
                         <span>{{ estaEsgotado(jogo) ? 'Esgotado' : 'Adicionar' }}</span>
                       </button>
                     } @else {
-                      <a mat-flat-button color="primary" [routerLink]="['/admin/jogo-xadrez/editar', jogo.id]">
+                      <a
+                        mat-flat-button
+                        color="primary"
+                        [routerLink]="['/admin/jogo-xadrez/editar', jogo.id]"
+                        aria-label="Editar produto"
+                      >
                         <mat-icon matButtonIcon>edit</mat-icon>
-                        <span>Editar Produto</span>
+                        <span>Editar</span>
                       </a>
                     }
                   </div>

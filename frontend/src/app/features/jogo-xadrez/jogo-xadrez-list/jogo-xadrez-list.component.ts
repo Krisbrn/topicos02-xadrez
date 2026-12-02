@@ -24,6 +24,8 @@ import {
   ImagePreviewDialogData
 } from '../../../shared/components/image-preview-dialog/image-preview-dialog.component';
 import { createNormalizedFilterPredicate } from '../../../shared/utils/table-filter.utils';
+import { formatKitPecaLabel } from '../../../shared/utils/kit-peca.utils';
+import { formatTabuleiroLabel } from '../../../shared/utils/tabuleiro.utils';
 
 @Component({
   selector: 'app-jogo-xadrez-list',
@@ -126,13 +128,13 @@ export class JogoXadrezListComponent implements OnInit {
     const galeria: ImageGalleryItem[] = [];
     if (jogo.tabuleiro?.imagemUrl) {
       galeria.push({
-        label: `Tabuleiro (${jogo.tabuleiro.tamanho})`,
+        label: `Tabuleiro: ${formatTabuleiroLabel(jogo.tabuleiro)}`,
         imagemUrl: jogo.tabuleiro.imagemUrl
       });
     }
     if (jogo.kitPeca?.imagemUrl) {
       galeria.push({
-        label: `Kit de Peças #${jogo.kitPeca.id}`,
+        label: `Kit: ${formatKitPecaLabel(jogo.kitPeca)}`,
         imagemUrl: jogo.kitPeca.imagemUrl
       });
     }

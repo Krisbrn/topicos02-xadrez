@@ -73,10 +73,10 @@
           <!-- Kit de Peças -->
           <mat-form-field appearance="outline" class="col-third">
             <mat-label>Kit de Peças</mat-label>
-            <mat-select formControlName="kitPecaId">
+            <mat-select formControlName="kitPecaId" [panelWidth]="null" panelClass="select-panel-auto-width">
               @for (k of kits; track k.id) {
                 <mat-option [value]="k.id">
-                  Kit #{{ k.id }}{{ k.nome ? ' - ' + k.nome : '' }} ({{ k.fabricante ? k.fabricante.nome : 'Sem fabricante' }})
+                  {{ formatKitLabel(k) }}
                 </mat-option>
               }
             </mat-select>
@@ -92,10 +92,10 @@
           <!-- Tabuleiro -->
           <mat-form-field appearance="outline" class="col-third">
             <mat-label>Tabuleiro</mat-label>
-            <mat-select formControlName="tabuleiroId">
+            <mat-select formControlName="tabuleiroId" [panelWidth]="null" panelClass="select-panel-auto-width">
               @for (tab of tabuleiros; track tab.id) {
                 <mat-option [value]="tab.id">
-                  Tabuleiro #{{ tab.id }}{{ tab.nomeTematico ? ' - ' + tab.nomeTematico : '' }} ({{ tab.tamanho }}, {{ tab.material?.nome || '—' }})
+                  {{ formatTabuleiroLabel(tab) }}
                 </mat-option>
               }
             </mat-select>
@@ -111,7 +111,7 @@
           <!-- Relógio (Opcional) -->
           <mat-form-field appearance="outline" class="col-third">
             <mat-label>Relógio (Opcional)</mat-label>
-            <mat-select formControlName="relogioId">
+            <mat-select formControlName="relogioId" [panelWidth]="null" panelClass="select-panel-auto-width">
               <mat-option [value]="null">-- Nenhum Relógio --</mat-option>
               @for (rel of relogios; track rel.id) {
                 <mat-option [value]="rel.id">

@@ -24,6 +24,8 @@ import { RelogioService } from '../../../core/services/relogio.service';
 import { TemaService } from '../../../core/services/tema.service';
 import { ImageUploadComponent } from '../../../shared/components/image-upload/image-upload.component';
 import { applyServerValidationErrors } from '../../../shared/utils/form-error.utils';
+import { formatKitPecaLabel } from '../../../shared/utils/kit-peca.utils';
+import { formatTabuleiroLabel } from '../../../shared/utils/tabuleiro.utils';
 
 @Component({
   selector: 'app-jogo-xadrez-form',
@@ -65,6 +67,9 @@ export class JogoXadrezFormComponent implements OnInit {
   tabuleiros: TabuleiroResponseDTO[] = [];
   relogios: RelogioResponseDTO[] = [];
   temas: TemaResponseDTO[] = [];
+
+  readonly formatKitLabel = formatKitPecaLabel;
+  readonly formatTabuleiroLabel = formatTabuleiroLabel;
 
   existingImageUrl: string | null = null;
   selectedImageFile: File | null = null;

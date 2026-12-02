@@ -62,7 +62,7 @@
             <td mat-cell *matCellDef="let row">
               <app-image-thumbnail
                 [imagemUrl]="row.imagemUrl"
-                [alt]="'Kit de Peças #' + row.id"
+                [alt]="formatKitLabel(row)"
                 [cacheBuster]="imageCacheBuster"
                 (previewClick)="visualizarImagem(row, $event)"
               ></app-image-thumbnail>

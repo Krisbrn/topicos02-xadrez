@@ -31,7 +31,7 @@
           <td mat-cell *matCellDef="let tab">
             <app-image-thumbnail
               [imagemUrl]="tab.imagemUrl"
-              [alt]="'Tabuleiro ' + tab.tamanho"
+              [alt]="formatTabuleiroLabel(tab)"
               [cacheBuster]="imageCacheBuster"
               (previewClick)="visualizarImagem(tab)"
             ></app-image-thumbnail>

@@ -7,7 +7,7 @@
           <span>Voltar para Lista de Tabuleiros</span>
         </a>
       </div>
-      <h1>{{ isEditMode ? 'Editar Tabuleiro #' + tabuleiroId : 'Cadastrar Tabuleiro' }}</h1>
+      <h1>{{ isEditMode ? 'Editar Tabuleiro' : 'Cadastrar Tabuleiro' }}</h1>
       <p class="subtitle">Especifique dimensões do tabuleiro, material, produtor e custos de produção.</p>
     </div>
   </div>
@@ -36,7 +36,7 @@
           <!-- Material -->
           <mat-form-field appearance="outline" class="col-third">
             <mat-label>Material</mat-label>
-            <mat-select formControlName="materialId">
+            <mat-select formControlName="materialId" [panelWidth]="null" panelClass="select-panel-auto-width">
               @for (mat of materiais; track mat.id) {
                 <mat-option [value]="mat.id">{{ mat.nome }}</mat-option>
               }
@@ -52,7 +52,7 @@
           <!-- Fabricante -->
           <mat-form-field appearance="outline" class="col-third">
             <mat-label>Fabricante</mat-label>
-            <mat-select formControlName="fabricanteId">
+            <mat-select formControlName="fabricanteId" [panelWidth]="null" panelClass="select-panel-auto-width">
               @for (fab of fabricantes; track fab.id) {
                 <mat-option [value]="fab.id">{{ fab.nome }}</mat-option>
               }
