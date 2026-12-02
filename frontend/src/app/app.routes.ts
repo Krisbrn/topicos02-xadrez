@@ -26,6 +26,28 @@ export const routes: Routes = [
       import('./features/carrinho/carrinho.component').then((m) => m.CarrinhoComponent)
   },
   {
+    path: 'checkout',
+    canActivate: [authenticatedGuard],
+    loadComponent: () =>
+      import('./features/checkout/checkout.component').then((m) => m.CheckoutComponent)
+  },
+  {
+    path: 'meus-pedidos',
+    canActivate: [authenticatedGuard],
+    loadComponent: () =>
+      import('./features/meus-pedidos/meus-pedidos-list/meus-pedidos-list.component').then(
+        (m) => m.MeusPedidosListComponent
+      )
+  },
+  {
+    path: 'meus-pedidos/:id',
+    canActivate: [authenticatedGuard],
+    loadComponent: () =>
+      import('./features/meus-pedidos/meu-pedido-detail/meu-pedido-detail.component').then(
+        (m) => m.MeuPedidoDetailComponent
+      )
+  },
+  {
     path: 'login',
     canActivate: [loginGuard],
     loadComponent: () =>

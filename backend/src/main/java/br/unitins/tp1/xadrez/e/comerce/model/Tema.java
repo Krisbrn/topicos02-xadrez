@@ -3,15 +3,19 @@ package br.unitins.tp1.xadrez.e.comerce.model;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "tema")
+@Table(name = "tema", uniqueConstraints = {
+    @UniqueConstraint(name = "uk_tema_nome", columnNames = "nome"),
+    @UniqueConstraint(name = "uk_tema_slug", columnNames = "slug")
+})
 public class Tema extends DefaultEntity {
 
-    @Column(nullable = false, unique = true, length = 100)
+    @Column(nullable = false, length = 100)
     private String nome;
 
-    @Column(nullable = false, unique = true, length = 120)
+    @Column(nullable = false, length = 120)
     private String slug;
 
     @Column(length = 500)

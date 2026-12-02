@@ -33,7 +33,7 @@
 
       <div class="header-actions">
         <a mat-button routerLink="/pesquisa">
-          <mat-icon>search</mat-icon>
+          <mat-icon matButtonIcon>search</mat-icon>
           <span>Pesquisar</span>
         </a>
 
@@ -42,18 +42,26 @@
         @if (authService.isAuthenticated()) {
           @if (authService.hasRole('ADMIN')) {
             <a mat-stroked-button routerLink="/admin/pedidos">
-              <mat-icon>admin_panel_settings</mat-icon>
+              <mat-icon matButtonIcon>admin_panel_settings</mat-icon>
               <span>Painel Admin</span>
             </a>
           }
 
           <button mat-button [matMenuTriggerFor]="userMenu">
-            <mat-icon>account_circle</mat-icon>
+            <mat-icon matButtonIcon>account_circle</mat-icon>
             <span class="user-name">{{ authService.user?.nome || authService.user?.username }}</span>
-            <mat-icon>arrow_drop_down</mat-icon>
+            <mat-icon matButtonIcon iconPositionEnd>arrow_drop_down</mat-icon>
           </button>
 
           <mat-menu #userMenu="matMenu">
+            <a mat-menu-item routerLink="/meus-pedidos">
+              <mat-icon>receipt_long</mat-icon>
+              <span>Meus Pedidos</span>
+            </a>
+            <a mat-menu-item routerLink="/carrinho">
+              <mat-icon>shopping_cart</mat-icon>
+              <span>Meu Carrinho</span>
+            </a>
             @if (authService.hasRole('ADMIN')) {
               <a mat-menu-item routerLink="/admin/pedidos">
                 <mat-icon>dashboard</mat-icon>
@@ -67,7 +75,7 @@
           </mat-menu>
         } @else {
           <a mat-flat-button color="primary" routerLink="/login">
-            <mat-icon>login</mat-icon>
+            <mat-icon matButtonIcon>login</mat-icon>
             <span>Entrar</span>
           </a>
         }
@@ -89,11 +97,11 @@
             </p>
             <div class="hero-cta-row">
               <button mat-flat-button color="primary" type="button" (click)="irParaSecao('vitrines-temas')">
-                <mat-icon>auto_awesome</mat-icon>
+                <mat-icon matButtonIcon>auto_awesome</mat-icon>
                 <span>Explorar Vitrines Temáticas</span>
               </button>
               <a mat-stroked-button routerLink="/pesquisa">
-                <mat-icon>search</mat-icon>
+                <mat-icon matButtonIcon>search</mat-icon>
                 <span>Pesquisar no Catálogo</span>
               </a>
             </div>
@@ -131,7 +139,7 @@
         <h3>Erro ao carregar o catálogo</h3>
         <p>{{ erroCarregamento() }}</p>
         <button mat-flat-button color="primary" type="button" (click)="carregarCatalogo()">
-          <mat-icon>refresh</mat-icon>
+          <mat-icon matButtonIcon>refresh</mat-icon>
           <span>Tentar novamente</span>
         </button>
       </mat-card>
@@ -160,7 +168,7 @@
                 <mat-card-actions class="card-footer">
                   <a mat-stroked-button color="primary" [routerLink]="['/temas', tema.slug]">
                     <span>Abrir vitrine</span>
-                    <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+                    <mat-icon matButtonIcon iconPositionEnd>arrow_forward</mat-icon>
                   </a>
                 </mat-card-actions>
               </mat-card>
@@ -179,7 +187,7 @@
             </div>
             <a mat-stroked-button color="primary" [routerLink]="['/temas', prateleira.tema.slug]">
               <span>Ver vitrine completa</span>
-              <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+              <mat-icon matButtonIcon iconPositionEnd>arrow_forward</mat-icon>
             </a>
           </div>
 
@@ -225,7 +233,7 @@
                       [disabled]="estaEsgotado(jogo) || carrinhoService.processandoJogoId() === jogo.id"
                       (click)="adicionarAoCarrinho(jogo)"
                     >
-                      <mat-icon>add_shopping_cart</mat-icon>
+                      <mat-icon matButtonIcon>add_shopping_cart</mat-icon>
                       <span>{{ estaEsgotado(jogo) ? 'Esgotado' : 'Adicionar' }}</span>
                     </button>
                   </div>
@@ -247,7 +255,7 @@
               </p>
             </div>
             <a mat-flat-button color="primary" routerLink="/pesquisa">
-              <mat-icon>search</mat-icon>
+              <mat-icon matButtonIcon>search</mat-icon>
               <span>Ver todos os {{ jogos().length }} jogos</span>
             </a>
           </div>
@@ -287,7 +295,7 @@
                       [disabled]="estaEsgotado(jogo) || carrinhoService.processandoJogoId() === jogo.id"
                       (click)="adicionarAoCarrinho(jogo)"
                     >
-                      <mat-icon>add_shopping_cart</mat-icon>
+                      <mat-icon matButtonIcon>add_shopping_cart</mat-icon>
                       <span>{{ estaEsgotado(jogo) ? 'Esgotado' : 'Adicionar' }}</span>
                     </button>
                   </div>

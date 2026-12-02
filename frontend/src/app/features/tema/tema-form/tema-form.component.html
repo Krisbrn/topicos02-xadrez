@@ -1,7 +1,7 @@
 <div class="page-container">
   <div class="page-header">
     <a mat-button routerLink="/admin/tema">
-      <mat-icon>arrow_back</mat-icon>
+      <mat-icon matButtonIcon>arrow_back</mat-icon>
       <span>Voltar para Lista de Temas</span>
     </a>
     <h1>{{ isEditMode ? 'Editar Tema #' + temaId : 'Cadastrar Novo Tema' }}</h1>
@@ -73,7 +73,7 @@
         <div class="form-actions">
           <button mat-button type="button" routerLink="/admin/tema">Cancelar</button>
           <button mat-flat-button color="primary" type="submit" [disabled]="isSubmitting">
-            <mat-icon>save</mat-icon>
+            <mat-icon matButtonIcon>save</mat-icon>
             <span>{{ isEditMode ? 'Atualizar Tema' : 'Salvar Tema' }}</span>
           </button>
         </div>

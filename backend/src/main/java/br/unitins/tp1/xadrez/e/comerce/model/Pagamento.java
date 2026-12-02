@@ -8,14 +8,18 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "pagamento")
+@Table(name = "pagamento", uniqueConstraints = {
+    @UniqueConstraint(name = "uk_pagamento_pedido", columnNames = "pedido_id")
+})
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public abstract class Pagamento extends DefaultEntity {
 
@@ -31,7 +35,7 @@ public abstract class Pagamento extends DefaultEntity {
     private LocalDateTime dataConfirmacao;
 
     @OneToOne
-    @JoinColumn(name = "pedido_id")
+    @JoinColumn(name = "pedido_id", foreignKey = @ForeignKey(name = "fk_pagamento_pedido"))
     private Pedido pedido;
 
     public PagamentoStatus getStatus() {

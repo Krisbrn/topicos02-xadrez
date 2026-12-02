@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,7 +11,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { AuthService } from '../../core/services/auth.service';
 import { CarrinhoService } from '../../core/services/carrinho.service';
@@ -48,8 +47,8 @@ export class CarrinhoComponent implements OnInit {
   readonly authService = inject(AuthService);
   readonly carrinhoService = inject(CarrinhoService);
   readonly loadingService = inject(LoadingService);
+  private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
 
   private readonly priceFormatter = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -114,16 +113,11 @@ export class CarrinhoComponent implements OnInit {
     });
   }
 
-  finalizarCompraEmBreve(): void {
-    this.snackBar.open(
-      'Fluxo de checkout em preparação. Seu carrinho permanece salvo na sua conta!',
-      'OK',
-      {
-        duration: 4000,
-        horizontalPosition: 'end',
-        verticalPosition: 'top'
-      }
-    );
+  irParaCheckout(): void {
+    if (this.carrinhoService.vazio() || this.carrinhoService.temIndisponiveis()) {
+      return;
+    }
+    this.router.navigate(['/checkout']);
   }
 
   logout(): void {

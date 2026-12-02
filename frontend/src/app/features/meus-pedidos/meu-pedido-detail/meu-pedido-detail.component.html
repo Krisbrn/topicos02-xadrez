@@ -1,0 +1,229 @@
+<div class="detail-shell">
+  @if (loadingService.isLoading()) {
+    <mat-progress-bar mode="indeterminate" class="top-progress"></mat-progress-bar>
+  }
+
+  <mat-toolbar class="detail-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/meus-pedidos">
+        <mat-icon class="brand-icon">arrow_back</mat-icon>
+        <div class="brand-copy">
+          <span class="brand-name">Meus Pedidos</span>
+          <span class="brand-tagline">Voltar para o histórico</span>
+        </div>
+      </a>
+
+      <a mat-stroked-button color="primary" routerLink="/">
+        <mat-icon matButtonIcon>storefront</mat-icon>
+        <span>Voltar à Loja</span>
+      </a>
+    </div>
+  </mat-toolbar>
+
+  <main class="detail-main">
+    @if (carregando()) {
+      <div class="state-box">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Carregando detalhes do pedido...</p>
+      </div>
+    } @else if (erro() || !pedido()) {
+      <mat-card class="state-box" appearance="outlined">
+        <mat-icon class="state-icon">error_outline</mat-icon>
+        <h3>{{ erro() || 'Pedido não encontrado' }}</h3>
+        <a mat-flat-button color="primary" routerLink="/meus-pedidos">Ir para Meus Pedidos</a>
+      </mat-card>
+    } @else {
+      @if (recemConfirmado()) {
+        <mat-card class="success-banner" appearance="outlined">
+          <mat-icon>check_circle</mat-icon>
+          <div>
+            <h2>Pedido #{{ pedido()!.id }} realizado com sucesso!</h2>
+            <p>
+              Recebemos seu pedido e esvaziamos o seu carrinho. Confira abaixo os dados do pagamento
+              e acompanhe o status por aqui.
+            </p>
+          </div>
+        </mat-card>
+      }
+
+      <div class="detail-heading">
+        <div>
+          <h1>Pedido #{{ pedido()!.id }}</h1>
+          <p class="subtitle">
+            Realizado em {{ pedido()!.dataCadastro | date: 'dd/MM/yyyy HH:mm' }} • Status:
+            <strong>{{ statusLabel(pedido()!.status) }}</strong>
+          </p>
+        </div>
+
+        @if (podeCancelar()) {
+          <button
+            mat-stroked-button
+            color="warn"
+            type="button"
+            [disabled]="cancelando()"
+            (click)="confirmarCancelamento()"
+          >
+            <mat-icon matButtonIcon>cancel</mat-icon>
+            <span>{{ cancelando() ? 'Cancelando...' : 'Cancelar pedido' }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="detail-grid">
+        <section class="left-col">
+          <!-- Pagamento -->
+          @if (pagamento(); as pag) {
+            <mat-card class="info-card" appearance="outlined">
+              <div class="card-head">
+                <h2>
+                  <mat-icon>payments</mat-icon>
+                  <span>Pagamento — {{ tipoPagamentoLabel(pag.tipo) }}</span>
+                </h2>
+                <span class="status-pill">{{ pag.status }}</span>
+              </div>
+
+              @if (pag.tipo === 'PIX' && pag.chavePix) {
+                <div class="code-box">
+                  <span class="code-label">Chave PIX Copia e Cola</span>
+                  <div class="code-row">
+                    <code>{{ pag.chavePix }}</code>
+                    <button
+                      mat-stroked-button
+                      color="primary"
+                      type="button"
+                      (click)="copiarTexto(pag.chavePix, 'Chave PIX')"
+                    >
+                      <mat-icon matButtonIcon>content_copy</mat-icon>
+                      <span>Copiar</span>
+                    </button>
+                  </div>
+                </div>
+              } @else if (pag.tipo === 'BOLETO' && pag.linhaDigitavel) {
+                <div class="code-box">
+                  <span class="code-label">
+                    Linha Digitável
+                    @if (pag.dataVencimento) {
+                      (Vencimento: {{ pag.dataVencimento | date: 'dd/MM/yyyy' }})
+                    }
+                  </span>
+                  <div class="code-row">
+                    <code>{{ pag.linhaDigitavel }}</code>
+                    <button
+                      mat-stroked-button
+                      color="primary"
+                      type="button"
+                      (click)="copiarTexto(pag.linhaDigitavel, 'Linha digitável')"
+                    >
+                      <mat-icon matButtonIcon>content_copy</mat-icon>
+                      <span>Copiar</span>
+                    </button>
+                  </div>
+                </div>
+              } @else if (pag.tipo === 'CARTAO_CREDITO') {
+                <div class="meta-grid">
+                  <div><strong>Bandeira:</strong> {{ pag.bandeira }}</div>
+                  <div><strong>Cartão:</strong> •••• {{ pag.ultimosDigitos }}</div>
+                  <div><strong>Titular:</strong> {{ pag.nomeTitular }}</div>
+                  <div><strong>Parcelas:</strong> {{ pag.parcelas }}x</div>
+                </div>
+              } @else if (pag.tipo === 'CARTAO_DEBITO') {
+                <div class="meta-grid">
+                  <div><strong>Banco:</strong> {{ pag.banco }}</div>
+                  <div><strong>Cartão:</strong> •••• {{ pag.ultimosDigitos }}</div>
+                  <div><strong>Titular:</strong> {{ pag.nomeTitular }}</div>
+                </div>
+              }
+
+              @if (pag.status === 'PENDENTE') {
+                <p class="demo-hint">
+                  <mat-icon>info_outline</mat-icon>
+                  <span>
+                    Pagamento aguardando confirmação (em ambiente de demonstração, um administrador
+                    pode simular a aprovação no painel Admin).
+                  </span>
+                </p>
+              }
+            </mat-card>
+          }
+
+          <!-- Itens -->
+          <mat-card class="info-card" appearance="outlined">
+            <h2>
+              <mat-icon>sports_esports</mat-icon>
+              <span>Itens do Pedido</span>
+            </h2>
+            <mat-divider></mat-divider>
+            <div class="items-list">
+              @for (item of pedido()!.items; track item.id) {
+                <div class="item-row">
+                  <div>
+                    <strong>{{ item.jogoNome }}</strong>
+                    <div class="item-sub">
+                      {{ item.quantidade }}x {{ formatPrice(item.precoUnitario) }}
+                    </div>
+                  </div>
+                  <strong>{{ formatPrice(item.totalItem) }}</strong>
+                </div>
+              }
+            </div>
+          </mat-card>
+        </section>
+
+        <aside class="right-col">
+          <!-- Endereço -->
+          @if (pedido()!.endereco; as end) {
+            <mat-card class="info-card" appearance="outlined">
+              <h2>
+                <mat-icon>local_shipping</mat-icon>
+                <span>Endereço de Entrega</span>
+              </h2>
+              <p class="address-text">
+                <strong>{{ end.rua }}, {{ end.numero }}</strong>
+                @if (end.complemento) {
+                  <span> — {{ end.complemento }}</span>
+                }
+                <br />
+                {{ end.bairro }}<br />
+                {{ end.cidade }} / {{ end.estado }} — CEP {{ end.cep }}
+              </p>
+            </mat-card>
+          }
+
+          <!-- Totais -->
+          <mat-card class="info-card" appearance="outlined">
+            <h2>
+              <mat-icon>receipt</mat-icon>
+              <span>Resumo Financeiro</span>
+            </h2>
+            <mat-divider></mat-divider>
+            <div class="totals-list">
+              <div class="total-row">
+                <span>Subtotal</span>
+                <span>{{ formatPrice(pedido()!.subtotal) }}</span>
+              </div>
+              @if (pedido()!.desconto > 0) {
+                <div class="total-row discount">
+                  <span>Desconto</span>
+                  <span>- {{ formatPrice(pedido()!.desconto) }}</span>
+                </div>
+              }
+              <div class="total-row">
+                <span>Frete</span>
+                <span>{{ pedido()!.frete === 0 ? 'Grátis' : formatPrice(pedido()!.frete) }}</span>
+              </div>
+              <div class="total-row">
+                <span>Taxas</span>
+                <span>{{ formatPrice(pedido()!.taxas) }}</span>
+              </div>
+              <mat-divider></mat-divider>
+              <div class="total-row grand-total">
+                <span>Total</span>
+                <strong>{{ formatPrice(pedido()!.valorTotal) }}</strong>
+              </div>
+            </div>
+          </mat-card>
+        </aside>
+      </div>
+    }
+  </main>
+</div>

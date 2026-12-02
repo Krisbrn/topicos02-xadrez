@@ -23,11 +23,47 @@ html, body {
 }
 
 /* Material Icons rendering guarantee */
-.material-icons, mat-icon {
+.material-icons,
+mat-icon {
   font-family: 'Material Icons', 'Material Icons Outlined', 'Material Symbols Outlined' !important;
   font-feature-settings: 'liga';
   -webkit-font-feature-settings: 'liga';
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+/* Padronização de alinhamento vertical de <mat-icon> dentro de botões Angular Material (MDC) */
+.mat-mdc-button-base:not([hidden]),
+.mat-mdc-icon-button:not([hidden]),
+.mat-mdc-fab:not([hidden]),
+.mat-mdc-mini-fab:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mat-mdc-button-base .mdc-button__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mat-mdc-button-base mat-icon,
+.mat-mdc-button-base .mat-icon,
+.mat-mdc-button-base [matButtonIcon],
+.mat-mdc-icon-button mat-icon,
+.mat-mdc-icon-button .mat-icon,
+.mat-mdc-fab mat-icon,
+.mat-mdc-fab .mat-icon,
+.mat-mdc-mini-fab mat-icon,
+.mat-mdc-mini-fab .mat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   vertical-align: middle;
 }
 

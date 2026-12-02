@@ -70,7 +70,7 @@ import {
                   (click)="fileInput.click()"
                   [disabled]="disabled"
                 >
-                  <mat-icon>photo_camera</mat-icon>
+                  <mat-icon matButtonIcon>photo_camera</mat-icon>
                   <span>Trocar imagem</span>
                 </button>
 
@@ -81,7 +81,7 @@ import {
                   (click)="removerImagem(fileInput)"
                   [disabled]="disabled"
                 >
-                  <mat-icon>delete_outline</mat-icon>
+                  <mat-icon matButtonIcon>delete_outline</mat-icon>
                   <span>Remover</span>
                 </button>
               </div>
@@ -105,7 +105,7 @@ import {
                 (click)="$event.stopPropagation(); fileInput.click()"
                 [disabled]="disabled"
               >
-                <mat-icon>upload_file</mat-icon>
+                <mat-icon matButtonIcon>upload_file</mat-icon>
                 <span>Selecionar arquivo</span>
               </button>
 
@@ -116,7 +116,7 @@ import {
                   (click)="$event.stopPropagation(); desfazerRemocao()"
                   [disabled]="disabled"
                 >
-                  <mat-icon>undo</mat-icon>
+                  <mat-icon matButtonIcon>undo</mat-icon>
                   <span>Desfazer remoção</span>
                 </button>
               }

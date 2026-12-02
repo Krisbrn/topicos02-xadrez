@@ -6,19 +6,24 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "usuario")
+@Table(name = "usuario", uniqueConstraints = {
+    @UniqueConstraint(name = "uk_usuario_email", columnNames = "email"),
+    @UniqueConstraint(name = "uk_usuario_keycloak_id", columnNames = "keycloak_id"),
+    @UniqueConstraint(name = "uk_usuario_cpf", columnNames = "cpf")
+})
 public class Usuario extends DefaultEntity {
 
-    @Column(nullable = false, unique = true, length = 80)
+    @Column(nullable = false, length = 80)
     private String email;
 
 
-    @Column(name = "keycloak_id", length = 80, unique = true)
+    @Column(name = "keycloak_id", length = 80)
     private String keycloakId;
 
     @Column(length = 120)
@@ -27,7 +32,7 @@ public class Usuario extends DefaultEntity {
     @Column(length = 40)
     private String telefone;
 
-    @Column(length = 20, unique = true)
+    @Column(length = 20)
     private String cpf;
 
     @Column(name = "cadastro_completo")

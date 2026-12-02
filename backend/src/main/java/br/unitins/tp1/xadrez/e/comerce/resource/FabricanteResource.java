@@ -9,7 +9,6 @@ import br.unitins.tp1.xadrez.e.comerce.model.Fabricante;
 import br.unitins.tp1.xadrez.e.comerce.service.FabricanteService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -66,7 +65,6 @@ public class FabricanteResource {
     }
 
     @POST
-    @Transactional
     public Response create(@Valid FabricanteRequestDTO dto) {
         Fabricante fabricante = FabricanteMapper.toEntity(dto);
         Fabricante created = service.create(fabricante);
@@ -75,7 +73,6 @@ public class FabricanteResource {
 
     @PUT
     @Path("/{id}")
-    @Transactional
     public Response update(@PathParam("id") Long id, @Valid FabricanteRequestDTO dto) {
         Fabricante fabricante = FabricanteMapper.toEntity(dto);
         service.update(id, fabricante);
@@ -84,7 +81,6 @@ public class FabricanteResource {
 
     @DELETE
     @Path("/{id}")
-    @Transactional
     public Response delete(@PathParam("id") Long id) {
         service.delete(id);
         return Response.noContent().build();

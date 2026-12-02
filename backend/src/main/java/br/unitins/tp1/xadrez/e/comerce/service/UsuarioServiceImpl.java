@@ -7,9 +7,12 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.EnderecoResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.EnderecoMapper;
 import br.unitins.tp1.xadrez.e.comerce.DTO.MeResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.UsuarioPerfilUpdateDTO;
+import br.unitins.tp1.xadrez.e.comerce.exception.db.DatabaseErrorCategory;
+import br.unitins.tp1.xadrez.e.comerce.exception.db.DatabaseExceptionClassifier;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import br.unitins.tp1.xadrez.e.comerce.repository.EnderecoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.UsuarioRepository;
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -18,10 +21,13 @@ import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.jwt.JsonWebToken;
+import org.jboss.logging.Logger;
 import org.keycloak.representations.idm.UserRepresentation;
 
 @ApplicationScoped
 public class UsuarioServiceImpl implements UsuarioService {
+
+    private static final Logger LOG = Logger.getLogger(UsuarioServiceImpl.class);
 
     @Inject
     UsuarioRepository repository;
@@ -34,6 +40,9 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Inject
     KeycloakAdminService keycloakAdminService;
+
+    @Inject
+    DatabaseExceptionClassifier databaseExceptionClassifier;
 
     @Override
     public List<Usuario> findAll() {
@@ -142,37 +151,107 @@ public class UsuarioServiceImpl implements UsuarioService {
     @Transactional
     public Usuario obterOuCriarUsuarioLocal() {
         String keycloakId = jwt.getSubject();
-        Usuario usuario = repository.findByKeycloakId(keycloakId);
+        String email = (String) jwt.getClaim("email");
+        String nomeJwt = extrairNomeDoJwt();
 
+        Usuario usuario = localizarLocalPorKeycloakOuEmail(keycloakId, email);
         if (usuario != null) {
-            // recalcula cadastroCompleto: se já não estiver marcado e
-            // o usuário tiver pelo menos um endereço e os dados pessoais preenchidos,
-            // marca como completo
-            if (!usuario.isCadastroCompleto()) {
-                boolean temNome = usuario.getNome() != null && !usuario.getNome().isBlank();
-                boolean temTelefone = usuario.getTelefone() != null && !usuario.getTelefone().isBlank();
-                boolean temCpf = usuario.getCpf() != null && !usuario.getCpf().isBlank();
-                boolean temEndereco = enderecoRepository.findByUsuarioId(usuario.getId()).firstResult() != null;
-
-                if (temEndereco && temNome && temTelefone && temCpf) {
-                    usuario.setCadastroCompleto(true);
-                    repository.flush();
-                }
-            }
-
+            atualizarVinculoECadastroCompleto(usuario, keycloakId, email, nomeJwt);
             return usuario;
         }
 
-        Usuario novoUsuario = new Usuario();
-        novoUsuario.setKeycloakId(keycloakId);
-        novoUsuario.setEmail((String) jwt.getClaim("email"));
-        novoUsuario.setNome(extrairNomeDoJwt());
-        novoUsuario.setCadastroCompleto(false);
+        // Cria o usuário em uma subtransação isolada (REQUIRES_NEW) para que,
+        // em caso de requisições concorrentes (ex.: primeiro acesso disparando múltiplos GET /me/*),
+        // uma violação de unique constraint (email/keycloak_id) não aborte a transação chamadora.
+        Usuario criado = new Usuario();
+        criado.setKeycloakId(keycloakId);
+        criado.setEmail(email);
+        criado.setNome(nomeJwt != null && !nomeJwt.isBlank() ? nomeJwt : "Usuário");
+        criado.setCadastroCompleto(false);
 
-        repository.persist(novoUsuario);
-        repository.flush();
+        try {
+            QuarkusTransaction.requiringNew().run(() -> {
+                Usuario existenteNaNovaTx = localizarLocalPorKeycloakOuEmail(keycloakId, email);
+                if (existenteNaNovaTx != null) {
+                    atualizarVinculoECadastroCompleto(existenteNaNovaTx, keycloakId, email, nomeJwt);
+                    return;
+                }
+                repository.persist(criado);
+                repository.flush();
+            });
+        } catch (RuntimeException ex) {
+            if (!isUniqueConstraintViolation(ex)) {
+                throw ex;
+            }
+            LOG.debugf(ex, "Conflito de unicidade concorrente ao criar usuário (%s / %s); recarregando registro existente.",
+                    keycloakId, email);
+        }
 
-        return novoUsuario;
+        // Recarrega na transação atual (retornando entidade gerenciada pelo Hibernate)
+        Usuario recarregado = localizarLocalPorKeycloakOuEmail(keycloakId, email);
+        if (recarregado != null) {
+            atualizarVinculoECadastroCompleto(recarregado, keycloakId, email, nomeJwt);
+            return recarregado;
+        }
+
+        return criado;
+    }
+
+    private Usuario localizarLocalPorKeycloakOuEmail(String keycloakId, String email) {
+        if (keycloakId != null && !keycloakId.isBlank()) {
+            Usuario usuario = repository.findByKeycloakId(keycloakId);
+            if (usuario != null) {
+                return usuario;
+            }
+        }
+        if (email != null && !email.isBlank()) {
+            return repository.findByEmail(email);
+        }
+        return null;
+    }
+
+    private void atualizarVinculoECadastroCompleto(Usuario usuario, String keycloakId, String email, String nomeJwt) {
+        boolean alterado = false;
+
+        if ((usuario.getKeycloakId() == null || usuario.getKeycloakId().isBlank())
+                && keycloakId != null && !keycloakId.isBlank()) {
+            usuario.setKeycloakId(keycloakId);
+            alterado = true;
+        }
+
+        if ((usuario.getEmail() == null || usuario.getEmail().isBlank())
+                && email != null && !email.isBlank()) {
+            usuario.setEmail(email);
+            alterado = true;
+        }
+
+        if ((usuario.getNome() == null || usuario.getNome().isBlank())
+                && nomeJwt != null && !nomeJwt.isBlank()) {
+            usuario.setNome(nomeJwt);
+            alterado = true;
+        }
+
+        if (!usuario.isCadastroCompleto() && usuario.getId() != null) {
+            boolean temNome = usuario.getNome() != null && !usuario.getNome().isBlank();
+            boolean temTelefone = usuario.getTelefone() != null && !usuario.getTelefone().isBlank();
+            boolean temCpf = usuario.getCpf() != null && !usuario.getCpf().isBlank();
+            boolean temEndereco = enderecoRepository.findByUsuarioId(usuario.getId()).firstResult() != null;
+
+            if (temEndereco && temNome && temTelefone && temCpf) {
+                usuario.setCadastroCompleto(true);
+                alterado = true;
+            }
+        }
+
+        if (alterado) {
+            repository.flush();
+        }
+    }
+
+    private boolean isUniqueConstraintViolation(Throwable throwable) {
+        return databaseExceptionClassifier.classify(throwable)
+                .map(info -> info.category() == DatabaseErrorCategory.UNIQUE_VIOLATION)
+                .orElse(false);
     }
 
     @Override
@@ -211,16 +290,19 @@ public class UsuarioServiceImpl implements UsuarioService {
         usuario.setCpf(dto.cpf());
         usuario.setTelefone(dto.telefone());
 
-        if (usuario.getKeycloakId() != null && !usuario.getKeycloakId().isBlank()) {
-            keycloakAdminService.atualizarNomeUsuario(usuario.getKeycloakId(), dto.nome());
-        }
-
         boolean temNome = usuario.getNome() != null && !usuario.getNome().isBlank();
         boolean temTelefone = usuario.getTelefone() != null && !usuario.getTelefone().isBlank();
         boolean temCpf = usuario.getCpf() != null && !usuario.getCpf().isBlank();
         boolean temEndereco = enderecoRepository.findByUsuarioId(usuario.getId()).firstResult() != null;
 
         usuario.setCadastroCompleto(temNome && temTelefone && temCpf && temEndereco);
+
+        // Força validação de constraints locais (ex.: uk_usuario_cpf) antes de mutar o Keycloak
+        repository.flush();
+
+        if (usuario.getKeycloakId() != null && !usuario.getKeycloakId().isBlank()) {
+            keycloakAdminService.atualizarNomeUsuario(usuario.getKeycloakId(), dto.nome());
+        }
 
         return usuario;
     }
@@ -240,11 +322,15 @@ public class UsuarioServiceImpl implements UsuarioService {
             throw new NotFoundException("Usuário não encontrado");
         }
 
-        if (usuario.getKeycloakId() != null) {
-            keycloakAdminService.deletarUsuario(usuario.getKeycloakId());
-        }
+        String keycloakId = usuario.getKeycloakId();
 
+        // Força validação de FKs (ex.: pedidos/endereços vinculados) antes de excluir no Keycloak
         repository.delete(usuario);
+        repository.flush();
+
+        if (keycloakId != null) {
+            keycloakAdminService.deletarUsuario(keycloakId);
+        }
     }
 
     @Override

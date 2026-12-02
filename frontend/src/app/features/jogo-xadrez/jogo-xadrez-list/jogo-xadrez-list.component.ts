@@ -200,17 +200,6 @@ export class JogoXadrezListComponent implements OnInit {
           },
           error: (err) => {
             console.error('Erro ao excluir jogo', err);
-            const mensagem =
-              err.error?.detail ||
-              err.error?.message ||
-              (typeof err.error === 'string' ? err.error : null) ||
-              'Erro ao tentar excluir o jogo de xadrez.';
-
-            this.snackBar.open(mensagem, 'Fechar', {
-              duration: 5000,
-              horizontalPosition: 'end',
-              verticalPosition: 'top'
-            });
           }
         });
       }

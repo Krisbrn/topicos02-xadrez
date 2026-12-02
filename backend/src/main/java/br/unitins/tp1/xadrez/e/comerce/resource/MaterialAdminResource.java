@@ -7,7 +7,6 @@ import br.unitins.tp1.xadrez.e.comerce.model.Material;
 import br.unitins.tp1.xadrez.e.comerce.service.MaterialService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -59,7 +58,6 @@ public class MaterialAdminResource {
     }
 
     @POST
-    @Transactional
     public Response create(@Valid MaterialRequestDTO dto) {
         Material material = MaterialMapper.toEntity(dto);
         Material created = service.create(material);
@@ -70,7 +68,6 @@ public class MaterialAdminResource {
 
     @PUT
     @Path("/{id}")
-    @Transactional
     public Response update(@PathParam("id") Long id, @Valid MaterialRequestDTO dto) {
         Material material = MaterialMapper.toEntity(dto);
         service.update(id, material);
@@ -79,7 +76,6 @@ public class MaterialAdminResource {
 
     @DELETE
     @Path("/{id}")
-    @Transactional
     public Response delete(@PathParam("id") Long id) {
         service.delete(id);
         return Response.noContent().build();

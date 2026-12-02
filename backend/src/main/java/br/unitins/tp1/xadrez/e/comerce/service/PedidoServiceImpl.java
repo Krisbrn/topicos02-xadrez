@@ -127,13 +127,9 @@ public class PedidoServiceImpl implements PedidoService {
             pedido.setEnderecoPedido(enderecoPedido);
         }
 
-        CupomDesconto cupom = null;
-        if (dto.cupomCodigo() != null && !dto.cupomCodigo().isBlank()) {
-            cupom = cupomRepository.find("codigo", dto.cupomCodigo()).firstResult();
-            if (cupom != null) {
-                validarCupom(cupom, usuario);
-                pedido.setCupom(cupom);
-            }
+        CupomDesconto cupom = resolverEValidarCupom(dto.cupomCodigo(), usuario);
+        if (cupom != null) {
+            pedido.setCupom(cupom);
         }
 
         repository.persist(pedido);
@@ -148,9 +144,21 @@ public class PedidoServiceImpl implements PedidoService {
                 throw new NotFoundException("Jogo não encontrado");
             }
 
+            if (!jogo.isAcessivelFrontend()) {
+                throw new BadRequestException("O jogo '" + jogo.getNome() + "' não está mais disponível");
+            }
+
             if (itemDto.quantidade() <= 0) {
                 throw new WebApplicationException("Quantidade deve ser maior que zero", Response.Status.BAD_REQUEST);
             }
+
+            if (jogo.getEstoqueDisponivel() < itemDto.quantidade()) {
+                throw new BadRequestException(
+                        "Estoque insuficiente para '" + jogo.getNome()
+                                + "' (disponível: " + jogo.getEstoqueDisponivel() + ")");
+            }
+
+            jogo.setEstoqueDisponivel(jogo.getEstoqueDisponivel() - itemDto.quantidade());
 
             BigDecimal precoUnitario = MoneyUtil.scale(BigDecimal.valueOf(jogo.getPreco()));
 
@@ -197,6 +205,7 @@ public class PedidoServiceImpl implements PedidoService {
 
         if (PedidoStatus.AGUARDANDO_PAGAMENTO.equals(pedido.getStatus())) {
             pedido.setStatus(PedidoStatus.CANCELADO);
+            devolverEstoque(pedido);
             return pedido;
         }
 
@@ -206,10 +215,39 @@ public class PedidoServiceImpl implements PedidoService {
                 throw new WebApplicationException("Não é possível cancelar este pedido porque o pagamento ainda não foi autorizado", Response.Status.BAD_REQUEST);
             }
             pagamentoService.simularEstorno(pedidoId);
+            devolverEstoque(pedido);
             return pedido;
         }
 
         throw new WebApplicationException("Não é possível cancelar o pedido no status atual", Response.Status.BAD_REQUEST);
+    }
+
+    @Override
+    public CupomDesconto resolverEValidarCupom(String cupomCodigo, Usuario usuario) {
+        if (cupomCodigo == null || cupomCodigo.isBlank()) {
+            return null;
+        }
+
+        String codigoLimpo = cupomCodigo.trim();
+        CupomDesconto cupom = cupomRepository.find("lower(codigo) = lower(?1)", codigoLimpo).firstResult();
+        if (cupom == null) {
+            throw new BadRequestException("Cupom de desconto não encontrado");
+        }
+
+        validarCupom(cupom, usuario);
+        return cupom;
+    }
+
+    private void devolverEstoque(Pedido pedido) {
+        if (pedido.getItems() == null) {
+            return;
+        }
+        for (PedidoItem item : pedido.getItems()) {
+            if (item != null && item.getJogo() != null && item.getQuantidade() > 0) {
+                JogoXadrez jogo = item.getJogo();
+                jogo.setEstoqueDisponivel(jogo.getEstoqueDisponivel() + item.getQuantidade());
+            }
+        }
     }
 
     @Override

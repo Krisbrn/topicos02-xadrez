@@ -44,10 +44,11 @@ table {
   gap: 8px;
 }
 
-.mat-icon {
+.mat-name-cell mat-icon {
   font-size: 20px;
   width: 20px;
   height: 20px;
+  line-height: 20px;
   color: #0d9488;
 }
 

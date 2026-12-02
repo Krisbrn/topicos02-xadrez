@@ -9,10 +9,15 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(name = "jogo_xadrez")
 public class JogoXadrez extends DefaultEntity {
+    @Version
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private Long version = 0L;
+
     private String nome;
     private double preco;
     @Column(name = "custo_producao")
@@ -99,5 +104,11 @@ public class JogoXadrez extends DefaultEntity {
     }
     public void setImageKey(String imageKey) {
         this.imageKey = imageKey;
+    }
+    public Long getVersion() {
+        return version;
+    }
+    public void setVersion(Long version) {
+        this.version = version;
     }
 }

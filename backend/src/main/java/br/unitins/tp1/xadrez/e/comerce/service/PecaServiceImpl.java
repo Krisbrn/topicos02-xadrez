@@ -68,6 +68,7 @@ public class PecaServiceImpl implements PecaService {
     }
 
     @Override
+    @Transactional
     public Peca create(PecaRequestDTO dto) {
         var material = materialRepository.findAcessivelById(dto.materialId());
         if (material == null) {
@@ -89,6 +90,7 @@ public class PecaServiceImpl implements PecaService {
     }
 
     @Override
+    @Transactional
     public void update(Long id, PecaRequestDTO dto) {
         Peca entidade = repository.findAcessivelById(id);
 

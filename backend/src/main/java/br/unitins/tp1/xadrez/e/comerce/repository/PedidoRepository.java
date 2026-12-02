@@ -27,13 +27,18 @@ public class PedidoRepository implements PanacheRepository<Pedido> {
 	}
 
 	public List<Pedido> findPageByUsuarioIdWithItems(Long usuarioId, int page, int size) {
-		List<Long> ids = entityManager.createQuery("SELECT p.id FROM Pedido p WHERE p.usuario.id = :usuarioId ORDER BY p.id", Long.class)
+		List<Long> ids = entityManager.createQuery("SELECT p.id FROM Pedido p WHERE p.usuario.id = :usuarioId ORDER BY p.id DESC", Long.class)
 				.setParameter("usuarioId", usuarioId)
 				.setFirstResult(page * size)
 				.setMaxResults(size)
 				.getResultList();
 
-		return fetchByIdsWithItems(ids);
+		if (ids == null || ids.isEmpty()) {
+			return List.of();
+		}
+
+		return find("SELECT DISTINCT p FROM Pedido p LEFT JOIN FETCH p.items i LEFT JOIN FETCH i.jogo WHERE p.id IN ?1 ORDER BY p.id DESC", ids)
+				.list();
 	}
 
 	public Pedido findByIdWithItems(Long id) {
@@ -51,7 +56,8 @@ public class PedidoRepository implements PanacheRepository<Pedido> {
 	}
 
 	public Pedido findByUsuarioAndId(Long usuarioId, Long id) {
-		return find("usuario.id = ?1 and id = ?2", usuarioId, id).firstResult();
+		return find("SELECT DISTINCT p FROM Pedido p LEFT JOIN FETCH p.items i LEFT JOIN FETCH i.jogo WHERE p.usuario.id = ?1 AND p.id = ?2", usuarioId, id)
+				.firstResult();
 	}
 
 	public long countByUsuarioAndCupom(Usuario usuario, CupomDesconto cupom) {

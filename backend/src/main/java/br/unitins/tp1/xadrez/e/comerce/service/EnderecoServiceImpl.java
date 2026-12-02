@@ -50,6 +50,16 @@ public class EnderecoServiceImpl implements EnderecoService {
         Usuario usuario = usuarioService.obterOuCriarUsuarioLocal();
         Endereco endereco = EnderecoMapper.toEntity(dto, usuario);
         repository.persist(endereco);
+
+        if (!usuario.isCadastroCompleto()) {
+            boolean temNome = usuario.getNome() != null && !usuario.getNome().isBlank();
+            boolean temTelefone = usuario.getTelefone() != null && !usuario.getTelefone().isBlank();
+            boolean temCpf = usuario.getCpf() != null && !usuario.getCpf().isBlank();
+            if (temNome && temTelefone && temCpf) {
+                usuario.setCadastroCompleto(true);
+            }
+        }
+
         return endereco;
     }
 

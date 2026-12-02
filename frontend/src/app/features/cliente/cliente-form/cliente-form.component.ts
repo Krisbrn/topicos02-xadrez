@@ -196,12 +196,6 @@ export class ClienteFormComponent implements OnInit {
         },
         error: (err) => {
           console.error('Erro ao atualizar cliente', err);
-          const msg = err.error?.detail || err.error?.message || 'Erro ao atualizar cliente. Verifique os dados.';
-          this.snackBar.open(msg, 'Fechar', {
-            duration: 4000,
-            horizontalPosition: 'end',
-            verticalPosition: 'top'
-          });
           this.isSubmitting = false;
         }
       });
@@ -217,12 +211,6 @@ export class ClienteFormComponent implements OnInit {
         },
         error: (err) => {
           console.error('Erro ao cadastrar cliente', err);
-          const msg = err.error?.detail || err.error?.message || 'Erro ao cadastrar cliente. Verifique se o CPF já está em uso.';
-          this.snackBar.open(msg, 'Fechar', {
-            duration: 4000,
-            horizontalPosition: 'end',
-            verticalPosition: 'top'
-          });
           this.isSubmitting = false;
         }
       });

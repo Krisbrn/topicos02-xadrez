@@ -6,7 +6,7 @@
   <mat-toolbar class="vitrine-header">
     <div class="header-inner">
       <a mat-button routerLink="/">
-        <mat-icon>arrow_back</mat-icon>
+        <mat-icon matButtonIcon>arrow_back</mat-icon>
         <span>Voltar para a Loja</span>
       </a>
 
@@ -25,9 +25,16 @@
       <div class="header-actions">
         <app-cart-button></app-cart-button>
 
+        @if (authService.isAuthenticated()) {
+          <a mat-button routerLink="/meus-pedidos">
+            <mat-icon matButtonIcon>receipt_long</mat-icon>
+            <span>Meus Pedidos</span>
+          </a>
+        }
+
         @if (authService.hasRole('ADMIN')) {
           <a mat-stroked-button routerLink="/admin/tema">
-            <mat-icon>tune</mat-icon>
+            <mat-icon matButtonIcon>tune</mat-icon>
             <span>Gerenciar Temas</span>
           </a>
         } @else if (!authService.isAuthenticated()) {
@@ -148,7 +155,7 @@
                     [disabled]="estaEsgotado(jogo) || carrinhoService.processandoJogoId() === jogo.id"
                     (click)="adicionarAoCarrinho(jogo)"
                   >
-                    <mat-icon>add_shopping_cart</mat-icon>
+                    <mat-icon matButtonIcon>add_shopping_cart</mat-icon>
                     <span>{{ estaEsgotado(jogo) ? 'Esgotado' : 'Adicionar' }}</span>
                   </button>
                 </div>

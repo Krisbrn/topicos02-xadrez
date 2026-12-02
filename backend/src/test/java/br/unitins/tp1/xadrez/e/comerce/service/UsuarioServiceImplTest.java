@@ -62,6 +62,120 @@ class UsuarioServiceImplTest {
     }
 
     @Test
+    void shouldLinkKeycloakIdWhenLocalUserAlreadyExistsByEmail() {
+        Usuario existente = new Usuario();
+        existente.setId(5L);
+        existente.setEmail("cliente@xadrez.com");
+        existente.setKeycloakId(null);
+        existente.setNome("Cliente Seed");
+        existente.setCadastroCompleto(true);
+
+        when(jwt.getSubject()).thenReturn("kc-cliente-99");
+        when(jwt.getClaim("email")).thenReturn("cliente@xadrez.com");
+        when(usuarioRepository.findByKeycloakId("kc-cliente-99")).thenReturn(null);
+        when(usuarioRepository.findByEmail("cliente@xadrez.com")).thenReturn(existente);
+
+        Usuario usuario = usuarioService.obterOuCriarUsuarioLocal();
+
+        assertEquals(5L, usuario.getId());
+        assertEquals("kc-cliente-99", usuario.getKeycloakId());
+        verify(usuarioRepository, org.mockito.Mockito.never()).persist(org.mockito.ArgumentMatchers.any(Usuario.class));
+    }
+
+    @Test
+    void shouldRecoverFromConcurrentDuplicateEmailInsert() {
+        Usuario criadoPorOutraThread = new Usuario();
+        criadoPorOutraThread.setId(10L);
+        criadoPorOutraThread.setEmail("cliente@gmail");
+        criadoPorOutraThread.setKeycloakId("kc-race-1");
+        criadoPorOutraThread.setNome("Cliente Race");
+        criadoPorOutraThread.setCadastroCompleto(false);
+
+        when(jwt.getSubject()).thenReturn("kc-race-1");
+        when(jwt.getClaim("email")).thenReturn("cliente@gmail");
+        when(jwt.getClaim("nome")).thenReturn("Cliente Race");
+
+        // 1ª busca (tx atual) = null, 2ª busca (dentro da REQUIRES_NEW) = null, 3ª busca (pós-conflito) = criadoPorOutraThread
+        when(usuarioRepository.findByKeycloakId("kc-race-1"))
+                .thenReturn(null, null, criadoPorOutraThread);
+        when(usuarioRepository.findByEmail("cliente@gmail")).thenReturn(null);
+        var uniqueEx = new org.hibernate.exception.ConstraintViolationException(
+                "duplicate key value violates unique constraint",
+                new java.sql.SQLException("duplicate key", "23505"),
+                "uk_usuario_email");
+        org.mockito.Mockito.doThrow(new jakarta.persistence.PersistenceException(uniqueEx))
+                .when(usuarioRepository).persist(org.mockito.ArgumentMatchers.any(Usuario.class));
+
+        @SuppressWarnings("unchecked")
+        PanacheQuery<Endereco> query = (PanacheQuery<Endereco>) org.mockito.Mockito.mock(PanacheQuery.class);
+        when(enderecoRepository.findByUsuarioId(10L)).thenReturn(query);
+        when(query.firstResult()).thenReturn(null);
+
+        Usuario usuario = usuarioService.obterOuCriarUsuarioLocal();
+
+        assertEquals(10L, usuario.getId());
+        assertEquals("kc-race-1", usuario.getKeycloakId());
+        assertEquals("cliente@gmail", usuario.getEmail());
+    }
+
+    @Test
+    void shouldNotSwallowDatabaseConnectionFailureWhenCreatingLocalUser() {
+        when(jwt.getSubject()).thenReturn("kc-down-1");
+        when(jwt.getClaim("email")).thenReturn("down@mail.com");
+        when(jwt.getClaim("nome")).thenReturn("Usuario Down");
+        when(usuarioRepository.findByKeycloakId("kc-down-1")).thenReturn(null);
+        when(usuarioRepository.findByEmail("down@mail.com")).thenReturn(null);
+
+        var connEx = new org.hibernate.exception.JDBCConnectionException(
+                "Connection refused", new java.sql.SQLException("refused", "08001"));
+        org.mockito.Mockito.doThrow(new jakarta.persistence.PersistenceException(connEx))
+                .when(usuarioRepository).persist(org.mockito.ArgumentMatchers.any(Usuario.class));
+
+        assertThrows(RuntimeException.class, () -> usuarioService.obterOuCriarUsuarioLocal());
+    }
+
+    @Test
+    void shouldNotDeleteKeycloakUserWhenLocalDeleteFailsWithForeignKey() {
+        Usuario usuario = new Usuario();
+        usuario.setId(99L);
+        usuario.setKeycloakId("kc-fk-99");
+        when(usuarioRepository.findById(99L)).thenReturn(usuario);
+
+        var fkEx = new org.hibernate.exception.ConstraintViolationException(
+                "fk violation", new java.sql.SQLException("fk violation", "23503"), "fk_pedido_usuario");
+        org.mockito.Mockito.doThrow(new jakarta.persistence.PersistenceException(fkEx))
+                .when(usuarioRepository).flush();
+
+        assertThrows(jakarta.persistence.PersistenceException.class, () -> usuarioService.delete("99"));
+        verify(keycloakAdminService, org.mockito.Mockito.never()).deletarUsuario("kc-fk-99");
+    }
+
+    @Test
+    void shouldNotUpdateKeycloakNameWhenProfileFlushFailsWithUniqueCpf() {
+        Usuario usuario = new Usuario();
+        usuario.setId(1L);
+        usuario.setKeycloakId("kc-user-1");
+
+        when(jwt.getSubject()).thenReturn("kc-user-1");
+        when(usuarioRepository.findByKeycloakId("kc-user-1")).thenReturn(usuario);
+
+        @SuppressWarnings("unchecked")
+        PanacheQuery<Endereco> query = (PanacheQuery<Endereco>) org.mockito.Mockito.mock(PanacheQuery.class);
+        when(enderecoRepository.findByUsuarioId(1L)).thenReturn(query);
+        when(query.firstResult()).thenReturn(null);
+
+        var uniqueEx = new org.hibernate.exception.ConstraintViolationException(
+                "unique cpf", new java.sql.SQLException("unique cpf", "23505"), "uk_usuario_cpf");
+        org.mockito.Mockito.doThrow(new jakarta.persistence.PersistenceException(uniqueEx))
+                .when(usuarioRepository).flush();
+
+        UsuarioPerfilUpdateDTO dto = new UsuarioPerfilUpdateDTO("Novo Nome", "12345678900", "62999990000");
+
+        assertThrows(jakarta.persistence.PersistenceException.class, () -> usuarioService.atualizarPerfil(dto));
+        verify(keycloakAdminService, org.mockito.Mockito.never()).atualizarNomeUsuario("kc-user-1", "Novo Nome");
+    }
+
+    @Test
     void shouldPromoteExistingKeycloakUserWhenLocalUserHasNoKeycloakId() {
         Usuario usuario = new Usuario();
         usuario.setId(1L);

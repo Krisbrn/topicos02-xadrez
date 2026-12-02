@@ -5,7 +5,11 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import br.unitins.tp1.xadrez.e.comerce.DTO.CarrinhoItemRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.CarrinhoItemUpdateDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.CarrinhoResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.CheckoutPreviewResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.CheckoutRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.CheckoutResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.service.CarrinhoService;
+import br.unitins.tp1.xadrez.e.comerce.service.CheckoutService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -17,6 +21,7 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -29,6 +34,9 @@ public class MeCarrinhoResource {
 
     @Inject
     CarrinhoService carrinhoService;
+
+    @Inject
+    CheckoutService checkoutService;
 
     @GET
     public Response obterMeuCarrinho() {
@@ -61,5 +69,19 @@ public class MeCarrinhoResource {
     public Response limparMeuCarrinho() {
         carrinhoService.limparMeuCarrinho();
         return Response.noContent().build();
+    }
+
+    @GET
+    @Path("/checkout/preview")
+    public Response previewCheckout(@QueryParam("cupomCodigo") String cupomCodigo) {
+        CheckoutPreviewResponseDTO preview = checkoutService.preview(cupomCodigo);
+        return Response.ok(preview).build();
+    }
+
+    @POST
+    @Path("/checkout")
+    public Response finalizarCheckout(@Valid CheckoutRequestDTO dto) {
+        CheckoutResponseDTO response = checkoutService.finalizarCheckout(dto);
+        return Response.status(Response.Status.CREATED).entity(response).build();
     }
 }

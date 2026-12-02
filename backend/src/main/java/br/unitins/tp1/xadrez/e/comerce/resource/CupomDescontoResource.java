@@ -9,7 +9,6 @@ import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
 import br.unitins.tp1.xadrez.e.comerce.service.CupomDescontoService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -47,7 +46,6 @@ public class CupomDescontoResource {
     }
 
     @POST
-    @Transactional
     public Response create(@Valid CupomDescontoRequestDTO dto) {
         CupomDesconto entidade = CupomDescontoMapper.toEntity(dto);
         CupomDesconto created = service.create(entidade);
@@ -56,7 +54,6 @@ public class CupomDescontoResource {
 
     @PUT
     @Path("/{id}")
-    @Transactional
     public Response update(@PathParam("id") Long id, @Valid CupomDescontoRequestDTO dto) {
         CupomDesconto entidade = CupomDescontoMapper.toEntity(dto);
         service.update(id, entidade);
@@ -65,7 +62,6 @@ public class CupomDescontoResource {
 
     @DELETE
     @Path("/{id}")
-    @Transactional
     public Response delete(@PathParam("id") Long id) {
         service.delete(id);
         return Response.noContent().build();

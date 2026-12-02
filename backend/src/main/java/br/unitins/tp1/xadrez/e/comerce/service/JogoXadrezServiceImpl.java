@@ -76,6 +76,7 @@ public class JogoXadrezServiceImpl implements JogoXadrezService {
     }
 
     @Override
+    @Transactional
     public JogoXadrez create(JogoXadrezRequestDTO dto) {
         KitPeca kitPeca = kitPecaRepository.findAcessivelById(dto.kitPecaId());
         Tabuleiro tabuleiro = tabuleiroRepository.findAcessivelById(dto.tabuleiroId());
@@ -95,6 +96,7 @@ public class JogoXadrezServiceImpl implements JogoXadrezService {
     }
 
     @Override
+    @Transactional
     public void update(Long id, JogoXadrezRequestDTO dto) {
         JogoXadrez entidade = repository.findAcessivelById(id);
 

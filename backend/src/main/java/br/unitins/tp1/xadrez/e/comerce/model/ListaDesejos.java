@@ -5,18 +5,22 @@ import java.util.Set;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "lista_desejos")
+@Table(name = "lista_desejos", uniqueConstraints = {
+    @UniqueConstraint(name = "uk_lista_desejos_usuario", columnNames = "usuario_id")
+})
 public class ListaDesejos extends DefaultEntity {
 
     @OneToOne
-    @JoinColumn(name = "usuario_id")
+    @JoinColumn(name = "usuario_id", foreignKey = @ForeignKey(name = "fk_lista_desejos_usuario"))
     private Usuario usuario;
 
     @ManyToMany(fetch = FetchType.LAZY)

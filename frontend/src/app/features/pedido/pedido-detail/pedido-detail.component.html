@@ -4,7 +4,7 @@
     <div class="header-titles">
       <div class="back-link">
         <a mat-button routerLink="/admin/pedidos">
-          <mat-icon>arrow_back</mat-icon>
+          <mat-icon matButtonIcon>arrow_back</mat-icon>
           <span>Voltar para Lista de Pedidos</span>
         </a>
       </div>
@@ -44,7 +44,7 @@
             color="primary"
             (click)="simularConfirmacao()"
             [disabled]="isSimulating || pedido.status !== 'AGUARDANDO_PAGAMENTO'">
-            <mat-icon>check_circle</mat-icon>
+            <mat-icon matButtonIcon>check_circle</mat-icon>
             <span>Simular Confirmação</span>
           </button>
 
@@ -54,7 +54,7 @@
             color="warn"
             (click)="simularRecusa()"
             [disabled]="isSimulating || pedido.status !== 'AGUARDANDO_PAGAMENTO'">
-            <mat-icon>cancel</mat-icon>
+            <mat-icon matButtonIcon>cancel</mat-icon>
             <span>Simular Recusa</span>
           </button>
 
@@ -64,7 +64,7 @@
             color="warn"
             (click)="simularEstorno()"
             [disabled]="isSimulating || pedido.status !== 'PAGO'">
-            <mat-icon>replay</mat-icon>
+            <mat-icon matButtonIcon>replay</mat-icon>
             <span>Simular Estorno</span>
           </button>
 

@@ -11,16 +11,24 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.Version;
 
 @Entity
-@Table(name = "cupom_desconto")
+@Table(name = "cupom_desconto", uniqueConstraints = {
+    @UniqueConstraint(name = "uk_cupom_codigo", columnNames = "codigo")
+})
 public class CupomDesconto extends DefaultEntity {
+
+    @Version
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private Long version = 0L;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo", length = 40, nullable = false)
     private TipoCupomDesconto tipo;
 
-    @Column(name = "codigo", length = 100, unique = true)
+    @Column(name = "codigo", length = 100)
     private String codigo;
 
     @Column(name = "data_validade")
@@ -103,6 +111,14 @@ public class CupomDesconto extends DefaultEntity {
 
     public void setValor(BigDecimal valor) {
         this.valor = MoneyUtil.scale(valor);
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
     }
 
     public BigDecimal calcularDesconto(BigDecimal subtotal) {

@@ -3,7 +3,7 @@
     <div class="header-titles">
       <div class="back-link">
         <a mat-button routerLink="/admin/peca">
-          <mat-icon>arrow_back</mat-icon>
+          <mat-icon matButtonIcon>arrow_back</mat-icon>
           <span>Voltar para Lista de Peças</span>
         </a>
       </div>
@@ -133,7 +133,7 @@
         <div class="form-actions">
           <button mat-button type="button" routerLink="/admin/peca">Cancelar</button>
           <button mat-flat-button color="primary" type="submit" [disabled]="isSubmitting">
-            <mat-icon>save</mat-icon>
+            <mat-icon matButtonIcon>save</mat-icon>
             <span>{{ isEditMode ? 'Atualizar Peça' : 'Salvar Peça' }}</span>
           </button>
         </div>

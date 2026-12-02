@@ -6,11 +6,11 @@
     </div>
     <div class="header-actions">
       <button mat-stroked-button (click)="carregarCupons()" [disabled]="isLoading">
-        <mat-icon>refresh</mat-icon>
+        <mat-icon matButtonIcon>refresh</mat-icon>
         <span>Atualizar</span>
       </button>
       <a mat-flat-button color="primary" routerLink="/admin/cupom/novo">
-        <mat-icon>add</mat-icon>
+        <mat-icon matButtonIcon>add</mat-icon>
         <span>Novo Cupom</span>
       </a>
     </div>

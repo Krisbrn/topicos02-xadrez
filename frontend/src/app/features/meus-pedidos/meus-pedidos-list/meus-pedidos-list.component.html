@@ -1,0 +1,123 @@
+<div class="orders-shell">
+  @if (loadingService.isLoading()) {
+    <mat-progress-bar mode="indeterminate" class="top-progress"></mat-progress-bar>
+  }
+
+  <mat-toolbar class="orders-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/">
+        <mat-icon class="brand-icon">arrow_back</mat-icon>
+        <div class="brand-copy">
+          <span class="brand-name">Gambito Store</span>
+          <span class="brand-tagline">Voltar para o catálogo</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <app-cart-button></app-cart-button>
+
+        @if (authService.hasRole('ADMIN')) {
+          <a mat-stroked-button routerLink="/admin/pedidos">
+            <mat-icon matButtonIcon>admin_panel_settings</mat-icon>
+            <span>Admin</span>
+          </a>
+        }
+
+        <button mat-button [matMenuTriggerFor]="userMenu">
+          <mat-icon matButtonIcon>account_circle</mat-icon>
+          <span class="user-name">{{ authService.user?.nome || authService.user?.username }}</span>
+          <mat-icon matButtonIcon iconPositionEnd>arrow_drop_down</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu">
+          <a mat-menu-item routerLink="/carrinho">
+            <mat-icon>shopping_cart</mat-icon>
+            <span>Meu Carrinho</span>
+          </a>
+          <button mat-menu-item type="button" (click)="logout()">
+            <mat-icon color="warn">logout</mat-icon>
+            <span>Sair</span>
+          </button>
+        </mat-menu>
+      </div>
+    </div>
+  </mat-toolbar>
+
+  <main class="orders-main">
+    <div class="page-heading">
+      <h1 class="page-title">
+        <mat-icon>receipt_long</mat-icon>
+        <span>Meus Pedidos</span>
+      </h1>
+      <p class="page-subtitle">Acompanhe o status, pagamento e detalhes das suas compras.</p>
+    </div>
+
+    @if (carregando()) {
+      <div class="state-box">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Carregando histórico de pedidos...</p>
+      </div>
+    } @else if (erro()) {
+      <mat-card class="state-box" appearance="outlined">
+        <mat-icon class="state-icon">cloud_off</mat-icon>
+        <h3>Erro ao carregar pedidos</h3>
+        <p>{{ erro() }}</p>
+        <button mat-flat-button color="primary" type="button" (click)="carregarPedidos()">
+          Tentar novamente
+        </button>
+      </mat-card>
+    } @else if (pedidos().length === 0) {
+      <mat-card class="state-box" appearance="outlined">
+        <mat-icon class="state-icon">inventory_2</mat-icon>
+        <h2>Você ainda não realizou pedidos</h2>
+        <p>Explore nossos jogos de xadrez e finalize sua primeira compra.</p>
+        <a mat-flat-button color="primary" routerLink="/">Explorar Catálogo</a>
+      </mat-card>
+    } @else {
+      <div class="orders-list">
+        @for (pedido of pedidos(); track pedido.id) {
+          <mat-card class="order-card" appearance="outlined">
+            <div class="order-top">
+              <div>
+                <h2 class="order-id">Pedido #{{ pedido.id }}</h2>
+                <span class="order-date">
+                  Realizado em {{ pedido.dataCadastro | date: 'dd/MM/yyyy HH:mm' }}
+                </span>
+              </div>
+              <span class="status-badge" [ngClass]="statusClass(pedido.status)">
+                {{ statusLabel(pedido.status) }}
+              </span>
+            </div>
+
+            <div class="order-meta">
+              <span>{{ totalUnidades(pedido) }} unidade(s)</span>
+              @if (pedido.endereco) {
+                <span>• Entrega em {{ pedido.endereco.cidade }}/{{ pedido.endereco.estado }}</span>
+              }
+            </div>
+
+            <div class="order-items-preview">
+              @for (item of pedido.items.slice(0, 3); track item.id) {
+                <span class="item-chip">{{ item.quantidade }}x {{ item.jogoNome }}</span>
+              }
+              @if (pedido.items.length > 3) {
+                <span class="item-chip">+{{ pedido.items.length - 3 }} item(ns)</span>
+              }
+            </div>
+
+            <div class="order-footer">
+              <div class="order-total">
+                <span>Total</span>
+                <strong>{{ formatPrice(pedido.valorTotal) }}</strong>
+              </div>
+              <a mat-stroked-button color="primary" [routerLink]="['/meus-pedidos', pedido.id]">
+                <span>Ver detalhes</span>
+                <mat-icon matButtonIcon iconPositionEnd>arrow_forward</mat-icon>
+              </a>
+            </div>
+          </mat-card>
+        }
+      </div>
+    }
+  </main>
+</div>

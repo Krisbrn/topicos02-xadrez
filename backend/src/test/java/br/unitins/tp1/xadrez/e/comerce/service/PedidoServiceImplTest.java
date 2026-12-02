@@ -84,13 +84,12 @@ class PedidoServiceImplTest {
         usuario.setCadastroCompleto(true);
 
         when(usuarioRepository.findById(1L)).thenReturn(usuario);
-        when(jogoXadrezRepository.findById(1L)).thenAnswer(invocation -> {
-            br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez jogo = new br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez();
-            jogo.setId(1L);
-            jogo.setNome("Jogo Teste");
-            jogo.setPreco(10.0);
-            return jogo;
-        });
+        JogoXadrez jogoMock = new JogoXadrez();
+        jogoMock.setId(1L);
+        jogoMock.setNome("Jogo Teste");
+        jogoMock.setPreco(10.0);
+        jogoMock.setEstoqueDisponivel(10);
+        when(jogoXadrezRepository.findById(1L)).thenReturn(jogoMock);
 
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
@@ -105,6 +104,7 @@ class PedidoServiceImplTest {
         assertEquals(new BigDecimal("20.00"), pedido.getSubtotal());
         assertEquals(new BigDecimal("20.00"), pedido.getFrete());
         assertEquals(new BigDecimal("41.00"), pedido.getValorTotal());
+        assertEquals(8, jogoMock.getEstoqueDisponivel());
     }
 
     @Test
@@ -260,6 +260,68 @@ class PedidoServiceImplTest {
         assertEquals(new BigDecimal("105.00"), pedido.getValorTotal());
     }
 
+    @Test
+    void shouldRejectPedidoWhenStockIsInsufficient() {
+        Usuario usuario = buildUsuarioCompleto();
+        JogoXadrez jogo = buildJogo(100.0);
+        jogo.setEstoqueDisponivel(1);
+
+        when(usuarioRepository.findById(1L)).thenReturn(usuario);
+        when(jogoXadrezRepository.findById(1L)).thenReturn(jogo);
+
+        PedidoRequestDTO dto = new PedidoRequestDTO(
+                1L,
+                List.of(new PedidoItemRequestDTO(1L, 2)),
+                null,
+                null);
+
+        BadRequestException ex = assertThrows(BadRequestException.class, () -> pedidoService.create(dto));
+        assertEquals("Estoque insuficiente para 'Jogo Teste' (disponível: 1)", ex.getMessage());
+        assertEquals(1, jogo.getEstoqueDisponivel());
+    }
+
+    @Test
+    void shouldRejectNonExistentCouponCode() {
+        Usuario usuario = buildUsuarioCompleto();
+        when(usuarioRepository.findById(1L)).thenReturn(usuario);
+
+        @SuppressWarnings("unchecked")
+        PanacheQuery<CupomDesconto> query = mock(PanacheQuery.class);
+        when(cupomRepository.find(anyString(), any(Object[].class))).thenReturn(query);
+        when(query.firstResult()).thenReturn(null);
+
+        PedidoRequestDTO dto = new PedidoRequestDTO(
+                1L,
+                List.of(new PedidoItemRequestDTO(1L, 1)),
+                null,
+                "CUPOM_INVALIDO");
+
+        BadRequestException ex = assertThrows(BadRequestException.class, () -> pedidoService.create(dto));
+        assertEquals("Cupom de desconto não encontrado", ex.getMessage());
+    }
+
+    @Test
+    void shouldRestoreStockWhenCancellingPendingPedido() {
+        JogoXadrez jogo = buildJogo(100.0);
+        jogo.setEstoqueDisponivel(5);
+
+        br.unitins.tp1.xadrez.e.comerce.model.PedidoItem item = new br.unitins.tp1.xadrez.e.comerce.model.PedidoItem();
+        item.setJogo(jogo);
+        item.setQuantidade(3);
+
+        Pedido pedido = new Pedido();
+        pedido.setId(50L);
+        pedido.setStatus(PedidoStatus.AGUARDANDO_PAGAMENTO);
+        pedido.setItems(List.of(item));
+
+        when(pedidoRepository.findByUsuarioAndId(1L, 50L)).thenReturn(pedido);
+
+        Pedido cancelled = pedidoService.cancel(1L, 50L);
+
+        assertEquals(PedidoStatus.CANCELADO, cancelled.getStatus());
+        assertEquals(8, jogo.getEstoqueDisponivel());
+    }
+
     private Usuario buildUsuarioCompleto() {
         Usuario usuario = new Usuario();
         usuario.setId(1L);
@@ -274,6 +336,7 @@ class PedidoServiceImplTest {
         jogo.setId(1L);
         jogo.setNome("Jogo Teste");
         jogo.setPreco(preco);
+        jogo.setEstoqueDisponivel(10);
         jogo.setCustoProducao(BigDecimal.valueOf(preco / 2));
         return jogo;
     }

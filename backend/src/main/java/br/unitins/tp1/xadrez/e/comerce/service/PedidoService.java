@@ -3,7 +3,9 @@ package br.unitins.tp1.xadrez.e.comerce.service;
 import java.util.List;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
+import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 
 
 public interface PedidoService {
@@ -19,4 +21,6 @@ public interface PedidoService {
     Pedido cancel(Long usuarioId, Long pedidoId);
 
     void delete(Long id);
+
+    CupomDesconto resolverEValidarCupom(String cupomCodigo, Usuario usuario);
 }

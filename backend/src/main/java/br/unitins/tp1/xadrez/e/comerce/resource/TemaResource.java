@@ -13,7 +13,6 @@ import br.unitins.tp1.xadrez.e.comerce.model.Tema;
 import br.unitins.tp1.xadrez.e.comerce.service.TemaService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -56,7 +55,6 @@ public class TemaResource {
     }
 
     @POST
-    @Transactional
     public Response create(@Valid TemaRequestDTO dto) {
         Tema criado = service.create(dto);
         return Response.status(Response.Status.CREATED)
@@ -66,7 +64,6 @@ public class TemaResource {
 
     @PUT
     @Path("/{id}")
-    @Transactional
     public Response update(@PathParam("id") Long id, @Valid TemaRequestDTO dto) {
         service.update(id, dto);
         return Response.noContent().build();
@@ -74,7 +71,6 @@ public class TemaResource {
 
     @DELETE
     @Path("/{id}")
-    @Transactional
     public Response delete(@PathParam("id") Long id) {
         service.delete(id);
         return Response.noContent().build();
@@ -82,7 +78,6 @@ public class TemaResource {
 
     @PATCH
     @Path("/{id}/restaurar")
-    @Transactional
     public Response restaurar(@PathParam("id") Long id) {
         Tema restaurado = service.restaurar(id);
         return Response.ok(TemaMapper.toResponseDTO(restaurado)).build();

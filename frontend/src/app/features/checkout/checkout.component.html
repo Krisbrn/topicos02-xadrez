@@ -1,0 +1,541 @@
+<div class="checkout-shell">
+  @if (loadingService.isLoading()) {
+    <mat-progress-bar mode="indeterminate" class="top-progress"></mat-progress-bar>
+  }
+
+  <mat-toolbar class="checkout-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/carrinho">
+        <mat-icon class="brand-icon">arrow_back</mat-icon>
+        <div class="brand-copy">
+          <span class="brand-name">Gambito Store</span>
+          <span class="brand-tagline">Voltar para o carrinho</span>
+        </div>
+      </a>
+
+      <div class="secure-badge">
+        <mat-icon>lock</mat-icon>
+        <span>Checkout Seguro</span>
+      </div>
+    </div>
+  </mat-toolbar>
+
+  <main class="checkout-main">
+    <div class="page-heading">
+      <h1 class="page-title">
+        <mat-icon>shopping_bag</mat-icon>
+        <span>Finalizar Compra</span>
+      </h1>
+      <p class="page-subtitle">Confira seus dados, endereço de entrega e forma de pagamento.</p>
+    </div>
+
+    @if (carregando()) {
+      <div class="state-box">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Preparando seu checkout...</p>
+      </div>
+    } @else if (erroCarregamento()) {
+      <mat-card class="state-box" appearance="outlined">
+        <mat-icon class="state-icon">cloud_off</mat-icon>
+        <h3>Erro ao carregar o checkout</h3>
+        <p>{{ erroCarregamento() }}</p>
+        <button mat-flat-button color="primary" type="button" (click)="carregarDados()">
+          Tentar novamente
+        </button>
+      </mat-card>
+    } @else if (carrinhoVazio()) {
+      <mat-card class="state-box" appearance="outlined">
+        <mat-icon class="state-icon">remove_shopping_cart</mat-icon>
+        <h2>Seu carrinho está vazio</h2>
+        <p>Adicione jogos de xadrez ao carrinho antes de finalizar uma compra.</p>
+        <a mat-flat-button color="primary" routerLink="/">Explorar Catálogo</a>
+      </mat-card>
+    } @else {
+      @if (temIndisponiveis()) {
+        <mat-card class="warning-banner" appearance="outlined">
+          <mat-icon>warning_amber</mat-icon>
+          <div class="warning-copy">
+            <strong>Ajuste necessário no carrinho:</strong>
+            Existem produtos indisponíveis ou acima do estoque.
+          </div>
+          <a mat-stroked-button color="warn" routerLink="/carrinho">Revisar Carrinho</a>
+        </mat-card>
+      }
+
+      <div class="checkout-grid">
+        <section class="steps-column">
+          <!-- 1. Dados Pessoais -->
+          <mat-card class="step-card" appearance="outlined">
+            <div class="step-header">
+              <div class="step-title-group">
+                <span class="step-number" [class.step-done]="dadosPessoaisPreenchidos()">1</span>
+                <div>
+                  <h2>Dados Pessoais</h2>
+                  <p>Necessários para emissão do pedido</p>
+                </div>
+              </div>
+              @if (dadosPessoaisPreenchidos() && !editandoPerfil()) {
+                <button mat-button color="primary" type="button" (click)="editandoPerfil.set(true)">
+                  <mat-icon matButtonIcon>edit</mat-icon>
+                  <span>Editar</span>
+                </button>
+              }
+            </div>
+
+            @if (!editandoPerfil() && dadosPessoaisPreenchidos()) {
+              <div class="saved-summary">
+                <div><strong>Nome:</strong> {{ perfil()?.nome }}</div>
+                <div><strong>CPF:</strong> {{ perfil()?.cpf }}</div>
+                <div><strong>Telefone:</strong> {{ perfil()?.telefone }}</div>
+                <div><strong>E-mail:</strong> {{ perfil()?.email }}</div>
+              </div>
+            } @else {
+              <form [formGroup]="perfilForm" (ngSubmit)="salvarPerfil()" class="form-grid">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Nome completo</mat-label>
+                  <input matInput formControlName="nome" placeholder="Seu nome completo" />
+                  @if (perfilForm.controls.nome.hasError('required')) {
+                    <mat-error>Informe seu nome completo</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>CPF</mat-label>
+                  <input matInput formControlName="cpf" appMask="cpf" placeholder="000.000.000-00" />
+                  @if (perfilForm.controls.cpf.hasError('required')) {
+                    <mat-error>CPF é obrigatório</mat-error>
+                  } @else if (perfilForm.controls.cpf.hasError('cpfInvalido')) {
+                    <mat-error>CPF inválido</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Telefone</mat-label>
+                  <input
+                    matInput
+                    formControlName="telefone"
+                    appMask="telefone"
+                    placeholder="(63) 99999-9999"
+                  />
+                  @if (perfilForm.controls.telefone.invalid) {
+                    <mat-error>Informe DDD + 8 ou 9 dígitos</mat-error>
+                  }
+                </mat-form-field>
+
+                <div class="form-actions full-width">
+                  @if (dadosPessoaisPreenchidos()) {
+                    <button mat-button type="button" (click)="editandoPerfil.set(false)">
+                      Cancelar
+                    </button>
+                  }
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="submit"
+                    [disabled]="salvandoPerfil()"
+                  >
+                    {{ salvandoPerfil() ? 'Salvando...' : 'Salvar dados pessoais' }}
+                  </button>
+                </div>
+              </form>
+            }
+          </mat-card>
+
+          <!-- 2. Endereço de Entrega -->
+          <mat-card class="step-card" appearance="outlined">
+            <div class="step-header">
+              <div class="step-title-group">
+                <span class="step-number" [class.step-done]="!!enderecoSelecionadoId()">2</span>
+                <div>
+                  <h2>Endereço de Entrega</h2>
+                  <p>Selecione ou cadastre o endereço para envio</p>
+                </div>
+              </div>
+              @if (enderecos().length > 0 && !exibindoFormEndereco()) {
+                <button
+                  mat-stroked-button
+                  color="primary"
+                  type="button"
+                  (click)="exibindoFormEndereco.set(true)"
+                >
+                  <mat-icon matButtonIcon>add_location_alt</mat-icon>
+                  <span>Novo endereço</span>
+                </button>
+              }
+            </div>
+
+            @if (enderecos().length > 0) {
+              <mat-radio-group
+                class="address-list"
+                [value]="enderecoSelecionadoId()"
+                (change)="enderecoSelecionadoId.set($event.value)"
+                aria-label="Selecionar endereço de entrega"
+              >
+                @for (end of enderecos(); track end.id) {
+                  <label
+                    class="address-option"
+                    [class.selected]="enderecoSelecionadoId() === end.id"
+                  >
+                    <mat-radio-button [value]="end.id"></mat-radio-button>
+                    <div class="address-copy">
+                      <strong>{{ end.rua }}, {{ end.numero }}</strong>
+                      @if (end.complemento) {
+                        <span> — {{ end.complemento }}</span>
+                      }
+                      <div class="address-sub">
+                        {{ end.bairro }} • {{ end.cidade }}/{{ end.estado }} • CEP {{ end.cep }}
+                      </div>
+                    </div>
+                  </label>
+                }
+              </mat-radio-group>
+            }
+
+            @if (exibindoFormEndereco()) {
+              <form [formGroup]="enderecoForm" (ngSubmit)="salvarEndereco()" class="form-grid mt-12">
+                <mat-form-field appearance="outline">
+                  <mat-label>CEP</mat-label>
+                  <input
+                    matInput
+                    formControlName="cep"
+                    appMask="cep"
+                    placeholder="77000-000"
+                    (blur)="buscarCep()"
+                  />
+                  <button
+                    mat-icon-button
+                    matSuffix
+                    type="button"
+                    (click)="buscarCep()"
+                    [disabled]="buscandoCep()"
+                    aria-label="Buscar CEP"
+                  >
+                    <mat-icon>search</mat-icon>
+                  </button>
+                  @if (enderecoForm.controls.cep.invalid) {
+                    <mat-error>CEP inválido (8 dígitos)</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Número</mat-label>
+                  <input matInput formControlName="numero" placeholder="Ex.: 120 ou S/N" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Rua / Logradouro</mat-label>
+                  <input matInput formControlName="rua" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Bairro</mat-label>
+                  <input matInput formControlName="bairro" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Complemento (opcional)</mat-label>
+                  <input matInput formControlName="complemento" placeholder="Apto, Bloco, Quadra" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Cidade</mat-label>
+                  <input matInput formControlName="cidade" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Estado (UF)</mat-label>
+                  <input matInput formControlName="estado" placeholder="TO" />
+                </mat-form-field>
+
+                <div class="form-actions full-width">
+                  @if (enderecos().length > 0) {
+                    <button mat-button type="button" (click)="exibindoFormEndereco.set(false)">
+                      Cancelar
+                    </button>
+                  }
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="submit"
+                    [disabled]="salvandoEndereco()"
+                  >
+                    {{ salvandoEndereco() ? 'Salvando...' : 'Salvar endereço' }}
+                  </button>
+                </div>
+              </form>
+            }
+          </mat-card>
+
+          <!-- 3. Forma de Pagamento -->
+          <mat-card class="step-card" appearance="outlined">
+            <div class="step-header">
+              <div class="step-title-group">
+                <span class="step-number">3</span>
+                <div>
+                  <h2>Forma de Pagamento</h2>
+                  <p>Escolha como deseja pagar o seu pedido</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="payment-methods" role="radiogroup" aria-label="Forma de pagamento">
+              <button
+                type="button"
+                class="payment-tab"
+                [class.active]="metodoPagamento() === 'PIX'"
+                (click)="selecionarMetodo('PIX')"
+              >
+                <mat-icon>qr_code_2</mat-icon>
+                <span>PIX</span>
+              </button>
+              <button
+                type="button"
+                class="payment-tab"
+                [class.active]="metodoPagamento() === 'BOLETO'"
+                (click)="selecionarMetodo('BOLETO')"
+              >
+                <mat-icon>receipt_long</mat-icon>
+                <span>Boleto</span>
+              </button>
+              <button
+                type="button"
+                class="payment-tab"
+                [class.active]="metodoPagamento() === 'CARTAO_CREDITO'"
+                (click)="selecionarMetodo('CARTAO_CREDITO')"
+              >
+                <mat-icon>credit_card</mat-icon>
+                <span>Crédito</span>
+              </button>
+              <button
+                type="button"
+                class="payment-tab"
+                [class.active]="metodoPagamento() === 'CARTAO_DEBITO'"
+                (click)="selecionarMetodo('CARTAO_DEBITO')"
+              >
+                <mat-icon>account_balance</mat-icon>
+                <span>Débito</span>
+              </button>
+            </div>
+
+            @if (metodoPagamento() === 'PIX') {
+              <div class="payment-info-box">
+                <mat-icon>bolt</mat-icon>
+                <div>
+                  <strong>Pagamento via PIX</strong>
+                  <p>
+                    Ao confirmar o pedido, geraremos uma chave PIX exclusiva para você copiar e
+                    realizar o pagamento.
+                  </p>
+                </div>
+              </div>
+            } @else if (metodoPagamento() === 'BOLETO') {
+              <div class="payment-info-box">
+                <mat-icon>event_available</mat-icon>
+                <div>
+                  <strong>Boleto Bancário</strong>
+                  <p>
+                    A linha digitável será gerada imediatamente com vencimento em 3 dias úteis.
+                  </p>
+                </div>
+              </div>
+            } @else if (metodoPagamento() === 'CARTAO_CREDITO') {
+              <form [formGroup]="cartaoCreditoForm" class="form-grid mt-12">
+                <mat-form-field appearance="outline">
+                  <mat-label>Bandeira</mat-label>
+                  <mat-select formControlName="bandeira">
+                    @for (b of bandeiras; track b) {
+                      <mat-option [value]="b">{{ b }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Parcelas</mat-label>
+                  <mat-select formControlName="parcelas">
+                    @for (p of parcelasOpcoes; track p) {
+                      <mat-option [value]="p">{{ p }}x de {{ valorParcela(p) }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Nome impresso no cartão</mat-label>
+                  <input matInput formControlName="nomeTitular" placeholder="COMO ESTÁ NO CARTÃO" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Número do cartão</mat-label>
+                  <input
+                    matInput
+                    formControlName="numeroCartao"
+                    placeholder="4111111111111111"
+                    maxlength="23"
+                  />
+                  @if (cartaoCreditoForm.controls.numeroCartao.invalid) {
+                    <mat-error>Informe entre 13 e 19 dígitos</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>CVV</mat-label>
+                  <input matInput formControlName="cvv" placeholder="123" maxlength="4" />
+                  @if (cartaoCreditoForm.controls.cvv.invalid) {
+                    <mat-error>3 ou 4 dígitos</mat-error>
+                  }
+                </mat-form-field>
+
+                <p class="security-note full-width">
+                  <mat-icon>verified_user</mat-icon>
+                  <span>Apenas os últimos 4 dígitos são armazenados; o CVV nunca é salvo.</span>
+                </p>
+              </form>
+            } @else {
+              <form [formGroup]="cartaoDebitoForm" class="form-grid mt-12">
+                <mat-form-field appearance="outline">
+                  <mat-label>Banco emissor</mat-label>
+                  <input matInput formControlName="banco" placeholder="Ex.: Banco do Brasil, Nubank" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Nome do titular</mat-label>
+                  <input matInput formControlName="nomeTitular" placeholder="Nome completo" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Número do cartão</mat-label>
+                  <input
+                    matInput
+                    formControlName="numeroCartao"
+                    placeholder="4111111111111111"
+                    maxlength="23"
+                  />
+                  @if (cartaoDebitoForm.controls.numeroCartao.invalid) {
+                    <mat-error>Informe entre 13 e 19 dígitos</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>CVV</mat-label>
+                  <input matInput formControlName="cvv" placeholder="123" maxlength="4" />
+                  @if (cartaoDebitoForm.controls.cvv.invalid) {
+                    <mat-error>3 ou 4 dígitos</mat-error>
+                  }
+                </mat-form-field>
+              </form>
+            }
+          </mat-card>
+        </section>
+
+        <!-- Resumo Financeiro + Cupom -->
+        <aside class="summary-column">
+          <mat-card class="summary-card" appearance="outlined">
+            <h2 class="summary-title">Resumo do Pedido</h2>
+            <mat-divider></mat-divider>
+
+            <div class="mini-items">
+              @for (item of preview()!.carrinho.itens; track item.jogoId) {
+                <div class="mini-item-row">
+                  <span class="mini-item-name">{{ item.quantidade }}x {{ item.nome }}</span>
+                  <strong>{{ formatPrice(item.subtotal) }}</strong>
+                </div>
+              }
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <!-- Cupom -->
+            <div class="coupon-box">
+              @if (cupomAplicadoCodigo(); as cupomCode) {
+                <div class="coupon-applied">
+                  <div>
+                    <mat-icon>local_offer</mat-icon>
+                    <strong>{{ cupomCode }}</strong>
+                  </div>
+                  <button
+                    mat-button
+                    color="warn"
+                    type="button"
+                    (click)="removerCupom()"
+                    [disabled]="aplicandoCupom()"
+                  >
+                    Remover
+                  </button>
+                </div>
+              } @else {
+                <div class="coupon-row">
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="coupon-field">
+                    <mat-label>Cupom de desconto</mat-label>
+                    <input
+                      matInput
+                      [value]="cupomInput()"
+                      (input)="cupomInput.set($any($event.target).value)"
+                      placeholder="Ex.: CUPOM_PERCENT_15"
+                    />
+                  </mat-form-field>
+                  <button
+                    mat-stroked-button
+                    color="primary"
+                    type="button"
+                    (click)="aplicarCupom()"
+                    [disabled]="aplicandoCupom() || !cupomInput().trim()"
+                  >
+                    Aplicar
+                  </button>
+                </div>
+                @if (cupomErro()) {
+                  <p class="coupon-error">{{ cupomErro() }}</p>
+                }
+              }
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="totals-box">
+              <div class="total-row">
+                <span>Subtotal</span>
+                <span>{{ formatPrice(preview()!.subtotal) }}</span>
+              </div>
+              @if (preview()!.desconto > 0) {
+                <div class="total-row discount-row">
+                  <span>Desconto</span>
+                  <span>- {{ formatPrice(preview()!.desconto) }}</span>
+                </div>
+              }
+              <div class="total-row">
+                <span>Frete</span>
+                <span>{{ preview()!.frete === 0 ? 'Grátis' : formatPrice(preview()!.frete) }}</span>
+              </div>
+              <div class="total-row">
+                <span>Taxas (5%)</span>
+                <span>{{ formatPrice(preview()!.taxas) }}</span>
+              </div>
+              <mat-divider></mat-divider>
+              <div class="total-row grand-total">
+                <span>Total</span>
+                <strong>{{ formatPrice(preview()!.valorTotal) }}</strong>
+              </div>
+            </div>
+
+            @if (!dadosPessoaisPreenchidos() || !enderecoSelecionadoId()) {
+              <p class="pending-hint">
+                Complete seus dados pessoais e selecione um endereço para liberar a confirmação.
+              </p>
+            }
+
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              class="confirm-btn"
+              [disabled]="!podeFinalizar()"
+              (click)="confirmarPedido()"
+            >
+              <mat-icon matButtonIcon>check_circle</mat-icon>
+              <span>{{ finalizando() ? 'Processando...' : 'Confirmar e Finalizar Pedido' }}</span>
+            </button>
+          </mat-card>
+        </aside>
+      </div>
+    }
+  </main>
+</div>

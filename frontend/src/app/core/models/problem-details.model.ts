@@ -10,6 +10,8 @@ export interface ProblemDetails {
   detail: string;
   instance?: string;
   timestamp?: string;
+  code?: string;
+  errorId?: string;
   errors?: FieldError[];
 }
 

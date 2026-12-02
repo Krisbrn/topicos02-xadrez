@@ -253,7 +253,7 @@
 <mat-dialog-actions align="end" class="dialog-actions-bar">
   @if (jogo.tema) {
     <button mat-stroked-button color="primary" type="button" (click)="abrirVitrineTema()">
-      <mat-icon>storefront</mat-icon>
+      <mat-icon matButtonIcon>storefront</mat-icon>
       <span>Ver vitrine {{ jogo.tema.nome }}</span>
     </button>
   }
@@ -290,7 +290,7 @@
       [disabled]="estaEsgotado || carrinhoService.processandoJogoId() === jogo.id"
       (click)="adicionarAoCarrinho()"
     >
-      <mat-icon>add_shopping_cart</mat-icon>
+      <mat-icon matButtonIcon>add_shopping_cart</mat-icon>
       <span>{{ estaEsgotado ? 'Esgotado' : 'Adicionar ao carrinho' }}</span>
     </button>
   </div>

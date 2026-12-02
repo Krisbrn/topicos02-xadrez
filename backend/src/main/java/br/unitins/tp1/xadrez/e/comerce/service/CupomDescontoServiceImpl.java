@@ -35,12 +35,14 @@ public class CupomDescontoServiceImpl implements CupomDescontoService {
     }
 
     @Override
+    @Transactional
     public CupomDesconto create(CupomDesconto cupom) {
         repository.persist(cupom);
         return cupom;
     }
 
     @Override
+    @Transactional
     public void update(Long id, CupomDesconto cupom) {
         CupomDesconto entidade = repository.findAcessivelById(id);
         if (entidade == null) throw new NotFoundException("Cupom não encontrado");

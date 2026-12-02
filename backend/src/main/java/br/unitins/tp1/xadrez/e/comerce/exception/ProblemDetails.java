@@ -1,93 +1,47 @@
 package br.unitins.tp1.xadrez.e.comerce.exception;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 
-public class ProblemDetails {
-    private String type;
-    private String title;
-    private int status;
-    private String detail;
-    private String instance;
-    private LocalDateTime timestamp;
-    private List<FieldError> errors;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
-    public ProblemDetails() {
-        this.timestamp = LocalDateTime.now();
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record ProblemDetails(
+        String type,
+        String title,
+        int status,
+        String detail,
+        String instance,
+        OffsetDateTime timestamp,
+        String code,
+        String errorId,
+        List<FieldError> errors
+) {
+    public static final String MEDIA_TYPE = "application/problem+json";
+
+    public static ProblemDetails of(
+            ProblemType problemType,
+            int status,
+            String detail,
+            String instance,
+            String errorId,
+            List<FieldError> errors) {
+        return new ProblemDetails(
+                problemType.getUri(),
+                problemType.getTitle(),
+                status,
+                detail,
+                normalizeInstance(instance),
+                OffsetDateTime.now(),
+                problemType.getCode(),
+                errorId,
+                (errors == null || errors.isEmpty()) ? null : List.copyOf(errors));
     }
 
-    public ProblemDetails(String type, String title, int status, String detail, String instance) {
-        this.type = type;
-        this.title = title;
-        this.status = status;
-        this.detail = detail;
-        this.instance = instance;
-        this.timestamp = LocalDateTime.now();
-    }
-
-    public ProblemDetails(String type, String title, int status, String detail, String instance, List<FieldError> errors) {
-        this.type = type;
-        this.title = title;
-        this.status = status;
-        this.detail = detail;
-        this.instance = instance;
-        this.timestamp = LocalDateTime.now();
-        this.errors = errors;
-    }
-
-    public String getType() {
-        return type;
-    }
-
-    public void setType(String type) {
-        this.type = type;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public int getStatus() {
-        return status;
-    }
-
-    public void setStatus(int status) {
-        this.status = status;
-    }
-
-    public String getDetail() {
-        return detail;
-    }
-
-    public void setDetail(String detail) {
-        this.detail = detail;
-    }
-
-    public String getInstance() {
-        return instance;
-    }
-
-    public void setInstance(String instance) {
-        this.instance = instance;
-    }
-
-    public LocalDateTime getTimestamp() {
-        return timestamp;
-    }
-
-    public void setTimestamp(LocalDateTime timestamp) {
-        this.timestamp = timestamp;
-    }
-
-    public List<FieldError> getErrors() {
-        return errors;
-    }
-
-    public void setErrors(List<FieldError> errors) {
-        this.errors = errors;
+    private static String normalizeInstance(String path) {
+        if (path == null || path.isBlank()) {
+            return "/";
+        }
+        return path.startsWith("/") ? path : "/" + path;
     }
 }

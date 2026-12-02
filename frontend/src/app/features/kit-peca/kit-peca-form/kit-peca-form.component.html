@@ -85,7 +85,7 @@
               <p class="section-subtitle">Adicione as peças e as respectivas quantidades que compõem este kit.</p>
             </div>
             <button mat-stroked-button color="primary" type="button" (click)="adicionarItem()">
-              <mat-icon>add</mat-icon>
+              <mat-icon matButtonIcon>add</mat-icon>
               Adicionar Peça
             </button>
           </div>
@@ -161,7 +161,7 @@
             Cancelar
           </button>
           <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || isSubmitting">
-            <mat-icon>save</mat-icon>
+            <mat-icon matButtonIcon>save</mat-icon>
             {{ isEditMode ? 'Salvar Alterações' : 'Cadastrar Kit' }}
           </button>
         </div>

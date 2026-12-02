@@ -4,7 +4,6 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.UsuarioPerfilUpdateDTO;
 import br.unitins.tp1.xadrez.e.comerce.service.UsuarioService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.PUT;
@@ -26,7 +25,6 @@ public class UsuarioCadastroResource {
 
     @PUT
     @Path("/perfil")
-    @Transactional
     public Response atualizarPerfil(@Valid UsuarioPerfilUpdateDTO dto) {
         usuarioService.atualizarPerfil(dto);
         return Response.ok().build();

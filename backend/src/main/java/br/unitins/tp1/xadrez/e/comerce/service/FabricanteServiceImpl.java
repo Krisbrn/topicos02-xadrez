@@ -48,12 +48,14 @@ public class FabricanteServiceImpl implements FabricanteService {
     }
 
     @Override
+    @Transactional
     public Fabricante create(Fabricante fabricante) {
         repository.persist(fabricante);
         return fabricante;
     }
 
     @Override
+    @Transactional
     public void update(Long id, Fabricante fabricante) {
         Fabricante entidade = repository.findAcessivelById(id);
 

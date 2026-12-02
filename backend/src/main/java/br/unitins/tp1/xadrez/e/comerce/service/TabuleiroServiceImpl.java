@@ -63,6 +63,7 @@ public class TabuleiroServiceImpl implements TabuleiroService {
     }
 
     @Override
+    @Transactional
     public Tabuleiro create(TabuleiroRequestDTO dto) {
         var material = materialRepository.findAcessivelById(dto.materialId());
         if (material == null) {
@@ -88,6 +89,7 @@ public class TabuleiroServiceImpl implements TabuleiroService {
     }
 
     @Override
+    @Transactional
     public void update(Long id, TabuleiroRequestDTO dto) {
         Tabuleiro entidade = repository.findAcessivelById(id);
 

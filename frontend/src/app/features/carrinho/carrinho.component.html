@@ -15,24 +15,28 @@
 
       <div class="header-actions">
         <a mat-button routerLink="/pesquisa">
-          <mat-icon>search</mat-icon>
+          <mat-icon matButtonIcon>search</mat-icon>
           <span>Pesquisar</span>
         </a>
 
         @if (authService.hasRole('ADMIN')) {
           <a mat-stroked-button routerLink="/admin/pedidos">
-            <mat-icon>admin_panel_settings</mat-icon>
+            <mat-icon matButtonIcon>admin_panel_settings</mat-icon>
             <span>Admin</span>
           </a>
         }
 
         <button mat-button [matMenuTriggerFor]="userMenu">
-          <mat-icon>account_circle</mat-icon>
+          <mat-icon matButtonIcon>account_circle</mat-icon>
           <span class="user-name">{{ authService.user?.nome || authService.user?.username }}</span>
-          <mat-icon>arrow_drop_down</mat-icon>
+          <mat-icon matButtonIcon iconPositionEnd>arrow_drop_down</mat-icon>
         </button>
 
         <mat-menu #userMenu="matMenu">
+          <a mat-menu-item routerLink="/meus-pedidos">
+            <mat-icon>receipt_long</mat-icon>
+            <span>Meus Pedidos</span>
+          </a>
           @if (authService.hasRole('ADMIN')) {
             <a mat-menu-item routerLink="/admin/pedidos">
               <mat-icon>dashboard</mat-icon>
@@ -68,7 +72,7 @@
           (click)="confirmarLimparCarrinho()"
           [disabled]="carrinhoService.carregando()"
         >
-          <mat-icon>delete_sweep</mat-icon>
+          <mat-icon matButtonIcon>delete_sweep</mat-icon>
           <span>Limpar carrinho</span>
         </button>
       }
@@ -85,7 +89,7 @@
         <h3>Não foi possível carregar o carrinho</h3>
         <p>{{ carrinhoService.erro() }}</p>
         <button mat-flat-button color="primary" type="button" (click)="recarregar()">
-          <mat-icon>refresh</mat-icon>
+          <mat-icon matButtonIcon>refresh</mat-icon>
           <span>Tentar novamente</span>
         </button>
       </mat-card>
@@ -99,11 +103,11 @@
         </p>
         <div class="empty-actions">
           <a mat-flat-button color="primary" routerLink="/">
-            <mat-icon>storefront</mat-icon>
+            <mat-icon matButtonIcon>storefront</mat-icon>
             <span>Explorar Catálogo</span>
           </a>
           <a mat-stroked-button routerLink="/pesquisa">
-            <mat-icon>search</mat-icon>
+            <mat-icon matButtonIcon>search</mat-icon>
             <span>Pesquisar Jogos</span>
           </a>
         </div>
@@ -279,14 +283,14 @@
                 type="button"
                 class="checkout-btn"
                 [disabled]="carrinhoService.temIndisponiveis()"
-                (click)="finalizarCompraEmBreve()"
+                (click)="irParaCheckout()"
               >
-                <mat-icon>shopping_bag</mat-icon>
+                <mat-icon matButtonIcon>shopping_bag</mat-icon>
                 <span>Finalizar compra</span>
               </button>
 
               <a mat-stroked-button routerLink="/" class="continue-btn">
-                <mat-icon>storefront</mat-icon>
+                <mat-icon matButtonIcon>storefront</mat-icon>
                 <span>Continuar comprando</span>
               </a>
             </div>

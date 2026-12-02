@@ -143,7 +143,7 @@ export class CupomFormComponent implements OnInit {
       },
       error: (err: any) => {
         this.isSubmitting = false;
-        if (err.status === 422) {
+        if (err.status === 422 || err.status === 409) {
           applyServerValidationErrors(this.form, err.error);
         }
       }

@@ -3,7 +3,7 @@
     <div class="header-titles">
       <div class="back-link">
         <a mat-button routerLink="/admin/tabuleiro">
-          <mat-icon>arrow_back</mat-icon>
+          <mat-icon matButtonIcon>arrow_back</mat-icon>
           <span>Voltar para Lista de Tabuleiros</span>
         </a>
       </div>
@@ -110,7 +110,7 @@
         <div class="form-actions">
           <button mat-button type="button" routerLink="/admin/tabuleiro">Cancelar</button>
           <button mat-flat-button color="primary" type="submit" [disabled]="isSubmitting">
-            <mat-icon>save</mat-icon>
+            <mat-icon matButtonIcon>save</mat-icon>
             <span>{{ isEditMode ? 'Atualizar Tabuleiro' : 'Salvar Tabuleiro' }}</span>
           </button>
         </div>

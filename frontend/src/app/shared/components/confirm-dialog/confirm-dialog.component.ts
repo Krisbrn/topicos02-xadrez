@@ -27,7 +27,7 @@ export interface ConfirmDialogData {
         {{ data.botaoCancelar || 'Cancelar' }}
       </button>
       <button mat-flat-button color="warn" [mat-dialog-close]="true" type="button">
-        <mat-icon>delete</mat-icon>
+        <mat-icon matButtonIcon>delete</mat-icon>
         {{ data.botaoConfirmar || 'Excluir' }}
       </button>
     </mat-dialog-actions>
