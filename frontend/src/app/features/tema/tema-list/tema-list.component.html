@@ -1,42 +1,41 @@
 <div class="page-container">
-  <mat-card class="content-card">
-    <mat-card-header class="card-header">
-      <div class="header-title">
-        <mat-card-title>Temas & Vitrines</mat-card-title>
-        <mat-card-subtitle>
-          Gerencie as coleções temáticas (ex.: Marvel vs DC, DC Batfamília) com soft delete reversível
-        </mat-card-subtitle>
-      </div>
-      <div class="header-actions">
-        <a mat-flat-button color="primary" routerLink="/admin/tema/novo">
-          <mat-icon matButtonIcon>add</mat-icon>
-          <span>Novo Tema</span>
-        </a>
-      </div>
-    </mat-card-header>
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Temas &amp; Vitrines</h1>
+      <p class="subtitle">
+        Gerencie as coleções temáticas (ex.: Marvel vs DC, DC Batfamília) com soft delete reversível.
+      </p>
+    </div>
+    <div class="header-actions">
+      <a mat-flat-button color="primary" routerLink="/admin/tema/novo">
+        <mat-icon matButtonIcon>add</mat-icon>
+        <span>Novo Tema</span>
+      </a>
+    </div>
+  </div>
 
-    <mat-card-content>
-      <div class="toolbar-row">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
-          <mat-label>Buscar tema</mat-label>
-          <input matInput (input)="aplicarFiltro($event)" placeholder="Ex: Marvel, Batfamília..." />
-          <mat-icon matSuffix>search</mat-icon>
-        </mat-form-field>
+  <mat-card class="table-card">
+    <div class="filter-header toolbar-row">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+        <mat-label>Buscar tema</mat-label>
+        <input matInput (input)="aplicarFiltro($event)" placeholder="Ex: Marvel, Batfamília..." />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
 
-        <mat-slide-toggle
-          [checked]="incluirExcluidos"
-          (change)="alternarExcluidos($event.checked)"
-        >
-          Mostrar excluídos (soft delete)
-        </mat-slide-toggle>
-      </div>
+      <mat-slide-toggle
+        [checked]="incluirExcluidos"
+        (change)="alternarExcluidos($event.checked)"
+      >
+        Mostrar excluídos (soft delete)
+      </mat-slide-toggle>
+    </div>
 
-      @if (isLoading) {
-        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-      }
+    @if (isLoading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
 
-      <div class="table-responsive">
-        <table mat-table [dataSource]="dataSource" matSort class="full-width-table">
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1 full-width-table">
           <ng-container matColumnDef="id">
             <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
             <td mat-cell *matCellDef="let row">#{{ row.id }}</td>
@@ -129,10 +128,9 @@
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
           <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-        </table>
-      </div>
+      </table>
+    </div>
 
-      <mat-paginator [pageSizeOptions]="[5, 10, 25]" pageSize="10" showFirstLastButtons></mat-paginator>
-    </mat-card-content>
+    <mat-paginator [pageSizeOptions]="[5, 10, 25]" pageSize="10" showFirstLastButtons></mat-paginator>
   </mat-card>
 </div>

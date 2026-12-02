@@ -1,54 +1,50 @@
 <div class="page-container">
-  <mat-card class="content-card">
-    <mat-card-header class="card-header">
-      <div class="header-title">
-        <mat-card-title>Jogos de Xadrez</mat-card-title>
-        <mat-card-subtitle>Gerenciamento do catálogo de jogos de xadrez</mat-card-subtitle>
-      </div>
-      <div class="header-actions">
-        <a mat-flat-button color="primary" routerLink="/admin/jogo-xadrez/novo">
-          <mat-icon matButtonIcon>add</mat-icon>
-          <span>Novo Jogo</span>
-        </a>
-      </div>
-    </mat-card-header>
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Jogos de Xadrez</h1>
+      <p class="subtitle">Gerenciamento do catálogo de jogos de xadrez.</p>
+    </div>
+    <div class="header-actions">
+      <a mat-flat-button color="primary" routerLink="/admin/jogo-xadrez/novo">
+        <mat-icon matButtonIcon>add</mat-icon>
+        <span>Novo Jogo</span>
+      </a>
+    </div>
+  </div>
 
-    <mat-card-content>
-      <!-- Barra de Filtro -->
-      <div class="filter-container">
-        <mat-form-field appearance="outline" class="filter-field">
-          <mat-label>Buscar jogo</mat-label>
-          <input
-            matInput
-            (input)="aplicarFiltro($event)"
-            placeholder="Ex: Xadrez Clássico Staunton"
-            #input
+  <mat-card class="table-card">
+    <div class="filter-header">
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Buscar jogo</mat-label>
+        <input
+          matInput
+          (input)="aplicarFiltro($event)"
+          placeholder="Ex: Xadrez Clássico Staunton"
+          #input
+        >
+        @if (input.value) {
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="limparFiltro(input)"
+            matTooltip="Limpar filtro"
+            aria-label="Limpar filtro"
           >
-          @if (input.value) {
-            <button
-              mat-icon-button
-              matSuffix
-              type="button"
-              (click)="limparFiltro(input)"
-              matTooltip="Limpar filtro"
-              aria-label="Limpar filtro"
-            >
-              <mat-icon>close</mat-icon>
-            </button>
-          } @else {
-            <mat-icon matSuffix>search</mat-icon>
-          }
-        </mat-form-field>
-      </div>
+            <mat-icon>close</mat-icon>
+          </button>
+        } @else {
+          <mat-icon matSuffix>search</mat-icon>
+        }
+      </mat-form-field>
+    </div>
 
-      <!-- Barra de Progresso -->
-      @if (isLoading) {
-        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-      }
+    @if (isLoading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
 
-      <!-- Tabela Material -->
-      <div class="table-responsive">
-        <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1 full-width-table">
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1 full-width-table">
 
           <!-- Coluna ID -->
           <ng-container matColumnDef="id">
@@ -161,11 +157,9 @@
               }
             </td>
           </tr>
-        </table>
-      </div>
+      </table>
+    </div>
 
-      <!-- Paginação -->
-      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50]" pageSize="10" showFirstLastButtons aria-label="Selecione a página de jogos"></mat-paginator>
-    </mat-card-content>
+    <mat-paginator [pageSizeOptions]="[5, 10, 25, 50]" pageSize="10" showFirstLastButtons aria-label="Selecione a página de jogos"></mat-paginator>
   </mat-card>
 </div>
