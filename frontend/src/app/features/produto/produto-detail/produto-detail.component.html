@@ -32,6 +32,14 @@
           </button>
           <mat-menu #userMenu="matMenu">
             @if (!authService.isAdmin()) {
+              <a mat-menu-item routerLink="/minha-conta">
+                <mat-icon>person</mat-icon>
+                <span>Minha Conta</span>
+              </a>
+              <a mat-menu-item routerLink="/lista-desejos">
+                <mat-icon>favorite</mat-icon>
+                <span>Lista de Desejos</span>
+              </a>
               <a mat-menu-item routerLink="/meus-pedidos">
                 <mat-icon>receipt_long</mat-icon>
                 <span>Meus Pedidos</span>
@@ -216,6 +224,12 @@
                   <mat-icon matButtonIcon>add_shopping_cart</mat-icon>
                   <span>{{ estaEsgotado() ? 'Esgotado' : 'Adicionar ao carrinho' }}</span>
                 </button>
+
+                <app-wishlist-button
+                  [jogoId]="j.id"
+                  [jogoNome]="j.nome"
+                  variant="button"
+                ></app-wishlist-button>
               </div>
             } @else {
               <button mat-flat-button color="primary" type="button" (click)="irParaEdicaoAdmin()">

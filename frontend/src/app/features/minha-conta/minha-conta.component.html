@@ -1,0 +1,395 @@
+<div class="account-shell">
+  @if (loadingService.isLoading()) {
+    <mat-progress-bar mode="indeterminate" class="top-progress"></mat-progress-bar>
+  }
+
+  <mat-toolbar class="account-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/">
+        <mat-icon class="brand-icon">arrow_back</mat-icon>
+        <div class="brand-copy">
+          <span class="brand-name">Gambito Store</span>
+          <span class="brand-tagline">Voltar para o catálogo</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <a mat-button routerLink="/pesquisa">
+          <mat-icon matButtonIcon>search</mat-icon>
+          <span>Pesquisar</span>
+        </a>
+
+        <app-cart-button></app-cart-button>
+
+        <button mat-button [matMenuTriggerFor]="userMenu">
+          <mat-icon matButtonIcon>account_circle</mat-icon>
+          <span class="user-name">{{ authService.user?.nome || authService.user?.username }}</span>
+          <mat-icon matButtonIcon iconPositionEnd>arrow_drop_down</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu">
+          <a mat-menu-item routerLink="/lista-desejos">
+            <mat-icon>favorite</mat-icon>
+            <span>Lista de Desejos</span>
+          </a>
+          <a mat-menu-item routerLink="/meus-pedidos">
+            <mat-icon>receipt_long</mat-icon>
+            <span>Meus Pedidos</span>
+          </a>
+          <a mat-menu-item routerLink="/carrinho">
+            <mat-icon>shopping_cart</mat-icon>
+            <span>Meu Carrinho</span>
+          </a>
+          <button mat-menu-item type="button" (click)="logout()">
+            <mat-icon color="warn">logout</mat-icon>
+            <span>Sair</span>
+          </button>
+        </mat-menu>
+      </div>
+    </div>
+  </mat-toolbar>
+
+  <main class="account-main">
+    <div class="page-heading">
+      <div>
+        <h1 class="page-title">
+          <mat-icon>manage_accounts</mat-icon>
+          <span>Minha Conta</span>
+        </h1>
+        <p class="page-subtitle">
+          Mantenha seus dados pessoais e endereços atualizados para agilizar suas compras.
+        </p>
+      </div>
+
+      <div class="quick-links">
+        <a mat-stroked-button routerLink="/meus-pedidos">
+          <mat-icon matButtonIcon>receipt_long</mat-icon>
+          <span>Meus Pedidos</span>
+        </a>
+        <a mat-stroked-button routerLink="/lista-desejos">
+          <mat-icon matButtonIcon>favorite_border</mat-icon>
+          <span>
+            Favoritos{{ listaDesejosService.totalItens() > 0 ? ' (' + listaDesejosService.totalItens() + ')' : '' }}
+          </span>
+        </a>
+      </div>
+    </div>
+
+    @if (carregando()) {
+      <div class="state-box">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Carregando dados da sua conta...</p>
+      </div>
+    } @else if (erroCarregamento()) {
+      <mat-card class="state-box" appearance="outlined">
+        <mat-icon class="state-icon">cloud_off</mat-icon>
+        <h2>Erro ao carregar conta</h2>
+        <p>{{ erroCarregamento() }}</p>
+        <button mat-flat-button color="primary" type="button" (click)="carregarDados()">
+          <mat-icon matButtonIcon>refresh</mat-icon>
+          <span>Tentar novamente</span>
+        </button>
+      </mat-card>
+    } @else {
+      <!-- Status do cadastro -->
+      <div class="status-banner" [class.status-ready]="cadastroPronto()" [class.status-pending]="!cadastroPronto()">
+        <mat-icon>{{ cadastroPronto() ? 'verified' : 'info' }}</mat-icon>
+        <div>
+          @if (cadastroPronto()) {
+            <strong>Cadastro completo</strong>
+            <span>Seus dados pessoais e endereços estão prontos para finalizar pedidos.</span>
+          } @else {
+            <strong>Complete seu cadastro para comprar</strong>
+            <span>
+              @if (!dadosPessoaisPreenchidos() && enderecos().length === 0) {
+                Informe seu CPF, telefone e cadastre ao menos um endereço de entrega.
+              } @else if (!dadosPessoaisPreenchidos()) {
+                Preencha seu nome completo, CPF e telefone abaixo.
+              } @else {
+                Cadastre ao menos um endereço de entrega para concluir compras.
+              }
+            </span>
+          }
+        </div>
+      </div>
+
+      <div class="account-grid">
+        <!-- Seção 1: Dados Pessoais -->
+        <mat-card class="section-card" appearance="outlined">
+          <div class="section-head">
+            <div class="section-title-group">
+              <mat-icon>badge</mat-icon>
+              <div>
+                <h2>Dados Pessoais</h2>
+                <p>Informações utilizadas na emissão dos pedidos e entrega.</p>
+              </div>
+            </div>
+          </div>
+
+          <mat-divider></mat-divider>
+
+          <form class="profile-form" [formGroup]="perfilForm" (ngSubmit)="salvarPerfil()">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>E-mail da conta</mat-label>
+              <input matInput [value]="perfil()?.email || authService.user?.email || ''" readonly />
+              <mat-icon matSuffix>lock</mat-icon>
+              <mat-hint>E-mail gerenciado pelo provedor de login (Keycloak / Google).</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Nome completo</mat-label>
+              <input matInput formControlName="nome" autocomplete="name" />
+              @if (perfilForm.controls.nome.hasError('required')) {
+                <mat-error>Informe seu nome completo.</mat-error>
+              } @else if (perfilForm.controls.nome.hasError('serverError')) {
+                <mat-error>{{ perfilForm.controls.nome.getError('serverError') }}</mat-error>
+              }
+            </mat-form-field>
+
+            <div class="two-cols">
+              <mat-form-field appearance="outline">
+                <mat-label>CPF</mat-label>
+                <input
+                  matInput
+                  formControlName="cpf"
+                  appMask="cpf"
+                  placeholder="000.000.000-00"
+                  inputmode="numeric"
+                />
+                @if (perfilForm.controls.cpf.hasError('required')) {
+                  <mat-error>CPF é obrigatório.</mat-error>
+                } @else if (perfilForm.controls.cpf.hasError('cpfInvalido')) {
+                  <mat-error>CPF inválido.</mat-error>
+                } @else if (perfilForm.controls.cpf.hasError('serverError')) {
+                  <mat-error>{{ perfilForm.controls.cpf.getError('serverError') }}</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Telefone / WhatsApp</mat-label>
+                <input
+                  matInput
+                  formControlName="telefone"
+                  appMask="telefone"
+                  placeholder="(00) 00000-0000"
+                  inputmode="tel"
+                  autocomplete="tel"
+                />
+                @if (perfilForm.controls.telefone.hasError('required')) {
+                  <mat-error>Telefone é obrigatório.</mat-error>
+                } @else if (perfilForm.controls.telefone.hasError('pattern')) {
+                  <mat-error>Informe DDD + número válido.</mat-error>
+                } @else if (perfilForm.controls.telefone.hasError('serverError')) {
+                  <mat-error>{{ perfilForm.controls.telefone.getError('serverError') }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <div class="form-actions">
+              <button
+                mat-flat-button
+                color="primary"
+                type="submit"
+                [disabled]="salvandoPerfil()"
+              >
+                <mat-icon matButtonIcon>save</mat-icon>
+                <span>{{ salvandoPerfil() ? 'Salvando...' : 'Salvar dados pessoais' }}</span>
+              </button>
+            </div>
+          </form>
+        </mat-card>
+
+        <!-- Seção 2: Endereços -->
+        <mat-card class="section-card" appearance="outlined">
+          <div class="section-head">
+            <div class="section-title-group">
+              <mat-icon>location_on</mat-icon>
+              <div>
+                <h2>Meus Endereços</h2>
+                <p>Gerencie os locais de entrega disponíveis no checkout.</p>
+              </div>
+            </div>
+
+            @if (!exibindoFormEndereco()) {
+              <button mat-flat-button color="primary" type="button" (click)="abrirNovoEndereco()">
+                <mat-icon matButtonIcon>add_location_alt</mat-icon>
+                <span>Novo endereço</span>
+              </button>
+            }
+          </div>
+
+          <mat-divider></mat-divider>
+
+          @if (exibindoFormEndereco()) {
+            <form class="address-form" [formGroup]="enderecoForm" (ngSubmit)="salvarEndereco()">
+              <h3 class="sub-heading">
+                {{ editandoEnderecoId() !== null ? 'Editar endereço' : 'Cadastrar novo endereço' }}
+              </h3>
+
+              <div class="cep-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>CEP</mat-label>
+                  <input
+                    matInput
+                    formControlName="cep"
+                    appMask="cep"
+                    placeholder="00000-000"
+                    inputmode="numeric"
+                    (blur)="buscarCep()"
+                  />
+                  @if (enderecoForm.controls.cep.hasError('required')) {
+                    <mat-error>CEP é obrigatório.</mat-error>
+                  } @else if (enderecoForm.controls.cep.hasError('pattern')) {
+                    <mat-error>Informe um CEP válido (8 dígitos).</mat-error>
+                  } @else if (enderecoForm.controls.cep.hasError('serverError')) {
+                    <mat-error>{{ enderecoForm.controls.cep.getError('serverError') }}</mat-error>
+                  }
+                </mat-form-field>
+
+                <button
+                  mat-stroked-button
+                  type="button"
+                  class="cep-btn"
+                  [disabled]="buscandoCep()"
+                  (click)="buscarCep()"
+                >
+                  <mat-icon matButtonIcon>search</mat-icon>
+                  <span>{{ buscandoCep() ? 'Buscando...' : 'Buscar CEP' }}</span>
+                </button>
+              </div>
+
+              <div class="street-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Rua / Logradouro</mat-label>
+                  <input matInput formControlName="rua" />
+                  @if (enderecoForm.controls.rua.hasError('required')) {
+                    <mat-error>Rua é obrigatória.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Número</mat-label>
+                  <input matInput formControlName="numero" />
+                  @if (enderecoForm.controls.numero.hasError('required')) {
+                    <mat-error>Obrigatório.</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+
+              <div class="two-cols">
+                <mat-form-field appearance="outline">
+                  <mat-label>Complemento (opcional)</mat-label>
+                  <input matInput formControlName="complemento" placeholder="Apto, bloco, referência" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Bairro</mat-label>
+                  <input matInput formControlName="bairro" />
+                  @if (enderecoForm.controls.bairro.hasError('required')) {
+                    <mat-error>Bairro é obrigatório.</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+
+              <div class="two-cols">
+                <mat-form-field appearance="outline">
+                  <mat-label>Cidade</mat-label>
+                  <input matInput formControlName="cidade" />
+                  @if (enderecoForm.controls.cidade.hasError('required')) {
+                    <mat-error>Cidade é obrigatória.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Estado (UF)</mat-label>
+                  <input matInput formControlName="estado" placeholder="Ex.: TO" />
+                  @if (enderecoForm.controls.estado.hasError('required')) {
+                    <mat-error>Estado é obrigatório.</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+
+              <div class="form-actions">
+                <button mat-stroked-button type="button" (click)="cancelarFormEndereco()">
+                  Cancelar
+                </button>
+                <button
+                  mat-flat-button
+                  color="primary"
+                  type="submit"
+                  [disabled]="salvandoEndereco()"
+                >
+                  <mat-icon matButtonIcon>check</mat-icon>
+                  <span>
+                    {{
+                      salvandoEndereco()
+                        ? 'Salvando...'
+                        : editandoEnderecoId() !== null
+                          ? 'Atualizar endereço'
+                          : 'Salvar endereço'
+                    }}
+                  </span>
+                </button>
+              </div>
+            </form>
+          }
+
+          @if (enderecos().length === 0 && !exibindoFormEndereco()) {
+            <div class="empty-addresses">
+              <mat-icon>add_location</mat-icon>
+              <h3>Nenhum endereço cadastrado</h3>
+              <p>Adicione um endereço para agilizar a entrega dos seus próximos pedidos.</p>
+              <button mat-stroked-button color="primary" type="button" (click)="abrirNovoEndereco()">
+                Cadastrar primeiro endereço
+              </button>
+            </div>
+          } @else if (enderecos().length > 0) {
+            <div class="addresses-list">
+              @for (endereco of enderecos(); track endereco.id) {
+                <div
+                  class="address-item"
+                  [class.editing-highlight]="editandoEnderecoId() === endereco.id"
+                >
+                  <div class="address-info">
+                    <div class="address-primary">
+                      {{ endereco.rua }}, {{ endereco.numero }}
+                      @if (endereco.complemento) {
+                        <span> — {{ endereco.complemento }}</span>
+                      }
+                    </div>
+                    <div class="address-secondary">
+                      {{ endereco.bairro }} • {{ endereco.cidade }}/{{ endereco.estado }}
+                    </div>
+                    <div class="address-cep">CEP {{ endereco.cep }}</div>
+                  </div>
+
+                  <div class="address-actions">
+                    <button
+                      mat-icon-button
+                      color="primary"
+                      type="button"
+                      (click)="editarEndereco(endereco)"
+                      [attr.aria-label]="'Editar endereço ' + endereco.rua + ', ' + endereco.numero"
+                    >
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button
+                      mat-icon-button
+                      color="warn"
+                      type="button"
+                      [disabled]="removendoEnderecoId() === endereco.id"
+                      (click)="confirmarExclusaoEndereco(endereco)"
+                      [attr.aria-label]="'Excluir endereço ' + endereco.rua + ', ' + endereco.numero"
+                    >
+                      <mat-icon>delete_outline</mat-icon>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </mat-card>
+      </div>
+    }
+  </main>
+</div>

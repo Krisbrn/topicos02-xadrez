@@ -1,0 +1,155 @@
+<div class="wishlist-shell">
+  @if (loadingService.isLoading()) {
+    <mat-progress-bar mode="indeterminate" class="top-progress"></mat-progress-bar>
+  }
+
+  <mat-toolbar class="wishlist-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/">
+        <mat-icon class="brand-icon">arrow_back</mat-icon>
+        <div class="brand-copy">
+          <span class="brand-name">Gambito Store</span>
+          <span class="brand-tagline">Voltar para o catálogo</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <a mat-button routerLink="/pesquisa">
+          <mat-icon matButtonIcon>search</mat-icon>
+          <span>Pesquisar</span>
+        </a>
+
+        <app-cart-button></app-cart-button>
+
+        <button mat-button [matMenuTriggerFor]="userMenu">
+          <mat-icon matButtonIcon>account_circle</mat-icon>
+          <span class="user-name">{{ authService.user?.nome || authService.user?.username }}</span>
+          <mat-icon matButtonIcon iconPositionEnd>arrow_drop_down</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu">
+          <a mat-menu-item routerLink="/minha-conta">
+            <mat-icon>person</mat-icon>
+            <span>Minha Conta</span>
+          </a>
+          <a mat-menu-item routerLink="/meus-pedidos">
+            <mat-icon>receipt_long</mat-icon>
+            <span>Meus Pedidos</span>
+          </a>
+          <a mat-menu-item routerLink="/carrinho">
+            <mat-icon>shopping_cart</mat-icon>
+            <span>Meu Carrinho</span>
+          </a>
+          <button mat-menu-item type="button" (click)="logout()">
+            <mat-icon color="warn">logout</mat-icon>
+            <span>Sair</span>
+          </button>
+        </mat-menu>
+      </div>
+    </div>
+  </mat-toolbar>
+
+  <main class="wishlist-main">
+    <div class="page-heading">
+      <div>
+        <h1 class="page-title">
+          <mat-icon>favorite</mat-icon>
+          <span>Lista de Desejos</span>
+        </h1>
+        <p class="page-subtitle">
+          @if (listaDesejosService.totalItens() > 0) {
+            {{ listaDesejosService.totalItens() }}
+            {{ listaDesejosService.totalItens() === 1 ? 'jogo salvo' : 'jogos salvos' }} na sua conta.
+          } @else {
+            Salve seus tabuleiros e conjuntos favoritos para comprar quando quiser.
+          }
+        </p>
+      </div>
+
+      <a mat-stroked-button color="primary" routerLink="/pesquisa">
+        <mat-icon matButtonIcon>storefront</mat-icon>
+        <span>Explorar Catálogo</span>
+      </a>
+    </div>
+
+    @if (listaDesejosService.carregando()) {
+      <div class="state-box">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Carregando sua lista de desejos...</p>
+      </div>
+    } @else if (listaDesejosService.erro()) {
+      <mat-card class="state-box" appearance="outlined">
+        <mat-icon class="state-icon">cloud_off</mat-icon>
+        <h2>Erro ao carregar favoritos</h2>
+        <p>{{ listaDesejosService.erro() }}</p>
+        <button mat-flat-button color="primary" type="button" (click)="recarregar()">
+          <mat-icon matButtonIcon>refresh</mat-icon>
+          <span>Tentar novamente</span>
+        </button>
+      </mat-card>
+    } @else if (listaDesejosService.vazia()) {
+      <mat-card class="state-box" appearance="outlined">
+        <mat-icon class="state-icon">favorite_border</mat-icon>
+        <h2>Sua lista de desejos está vazia</h2>
+        <p>
+          Clique no ícone de coração nos jogos do catálogo para salvar seus favoritos por aqui.
+        </p>
+        <a mat-flat-button color="primary" routerLink="/">
+          <mat-icon matButtonIcon>explore</mat-icon>
+          <span>Descobrir jogos</span>
+        </a>
+      </mat-card>
+    } @else {
+      <div class="wishlist-grid">
+        @for (jogo of listaDesejosService.jogos(); track jogo.id) {
+          <mat-card class="wishlist-card" appearance="outlined">
+            <a class="card-media-link" [routerLink]="['/produtos', jogo.id]">
+              <app-product-image-placeholder
+                [imagemUrl]="jogo.imagemUrl"
+                [alt]="jogo.nome"
+                variant="card"
+              ></app-product-image-placeholder>
+            </a>
+
+            <mat-card-content class="card-body">
+              <h2 class="product-title">
+                <a [routerLink]="['/produtos', jogo.id]">{{ jogo.nome }}</a>
+              </h2>
+              <div class="product-price">{{ formatPrice(jogo.preco) }}</div>
+            </mat-card-content>
+
+            <mat-card-actions class="card-actions">
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                class="cart-action"
+                [disabled]="carrinhoService.processandoJogoId() === jogo.id"
+                (click)="adicionarAoCarrinho(jogo)"
+              >
+                <mat-icon matButtonIcon>add_shopping_cart</mat-icon>
+                <span>Adicionar ao carrinho</span>
+              </button>
+
+              <div class="secondary-actions">
+                <a mat-stroked-button [routerLink]="['/produtos', jogo.id]">
+                  Ver detalhes
+                </a>
+                <button
+                  mat-icon-button
+                  color="warn"
+                  type="button"
+                  [disabled]="listaDesejosService.processandoJogoId() === jogo.id"
+                  (click)="remover(jogo)"
+                  [attr.aria-label]="'Remover ' + jogo.nome + ' da lista de desejos'"
+                >
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </div>
+            </mat-card-actions>
+          </mat-card>
+        }
+      </div>
+    }
+  </main>
+</div>

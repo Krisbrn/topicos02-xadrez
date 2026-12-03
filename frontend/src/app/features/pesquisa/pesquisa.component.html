@@ -52,6 +52,14 @@
           </button>
           <mat-menu #userMenu="matMenu">
             @if (!authService.isAdmin()) {
+              <a mat-menu-item routerLink="/minha-conta">
+                <mat-icon>person</mat-icon>
+                <span>Minha Conta</span>
+              </a>
+              <a mat-menu-item routerLink="/lista-desejos">
+                <mat-icon>favorite</mat-icon>
+                <span>Lista de Desejos</span>
+              </a>
               <a mat-menu-item routerLink="/meus-pedidos">
                 <mat-icon>receipt_long</mat-icon>
                 <span>Meus Pedidos</span>
@@ -243,6 +251,11 @@
         <div class="products-grid">
           @for (jogo of jogosPaginados(); track jogo.id) {
             <mat-card class="product-card" appearance="outlined">
+              <app-wishlist-button
+                class="card-wishlist-btn"
+                [jogoId]="jogo.id"
+                [jogoNome]="jogo.nome"
+              ></app-wishlist-button>
               <app-product-image-placeholder
                 [imagemUrl]="jogo.imagemUrl"
                 [alt]="jogo.nome"

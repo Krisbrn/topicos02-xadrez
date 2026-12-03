@@ -26,6 +26,7 @@ import { CarrinhoService } from '../../../core/services/carrinho.service';
 import { LoadingService } from '../../../core/services/loading.service';
 import { ProductImagePlaceholderComponent } from '../../../shared/components/product-image-placeholder/product-image-placeholder.component';
 import { CartButtonComponent } from '../../../shared/components/cart-button/cart-button.component';
+import { WishlistButtonComponent } from '../../../shared/components/wishlist-button/wishlist-button.component';
 import { StarRatingComponent } from '../../../shared/components/star-rating/star-rating.component';
 import {
   ImagePreviewDialogComponent,
@@ -53,6 +54,7 @@ import { AvaliacoesSectionComponent } from '../../avaliacoes/components/avaliaco
     MatDialogModule,
     ProductImagePlaceholderComponent,
     CartButtonComponent,
+    WishlistButtonComponent,
     StarRatingComponent,
     AvaliacoesSectionComponent
   ],

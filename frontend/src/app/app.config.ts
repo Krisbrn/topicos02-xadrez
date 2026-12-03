@@ -12,6 +12,7 @@ import { provideNativeDateAdapter } from '@angular/material/core';
 import { routes } from './app.routes';
 import { AuthService } from './core/services/auth.service';
 import { CarrinhoService } from './core/services/carrinho.service';
+import { ListaDesejosService } from './core/services/lista-desejos.service';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { loadingInterceptor } from './core/interceptors/loading.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
@@ -22,11 +23,16 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(async () => {
       const authService = inject(AuthService);
       const carrinhoService = inject(CarrinhoService);
+      const listaDesejosService = inject(ListaDesejosService);
       const authenticated = await authService.init();
       if (authenticated && !authService.isAdmin()) {
-        await carrinhoService.carregarCarrinho();
+        await Promise.all([
+          carrinhoService.carregarCarrinho(),
+          listaDesejosService.carregarLista()
+        ]);
       } else {
         carrinhoService.limparEstadoLocal();
+        listaDesejosService.limparEstadoLocal();
       }
     }),
     provideRouter(routes),

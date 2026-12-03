@@ -26,9 +26,17 @@
         <app-cart-button></app-cart-button>
 
         @if (authService.isAuthenticated() && !authService.isAdmin()) {
+          <a mat-button routerLink="/lista-desejos">
+            <mat-icon matButtonIcon>favorite_border</mat-icon>
+            <span>Favoritos</span>
+          </a>
           <a mat-button routerLink="/meus-pedidos">
             <mat-icon matButtonIcon>receipt_long</mat-icon>
             <span>Meus Pedidos</span>
+          </a>
+          <a mat-button routerLink="/minha-conta">
+            <mat-icon matButtonIcon>person</mat-icon>
+            <span>Minha Conta</span>
           </a>
         }
 
@@ -118,6 +126,11 @@
         <div class="products-grid">
           @for (jogo of jogosFiltrados(); track jogo.id) {
             <mat-card class="product-card" appearance="outlined">
+              <app-wishlist-button
+                class="card-wishlist-btn"
+                [jogoId]="jogo.id"
+                [jogoNome]="jogo.nome"
+              ></app-wishlist-button>
               <app-product-image-placeholder
                 [imagemUrl]="jogo.imagemUrl"
                 [alt]="jogo.nome"

@@ -23,6 +23,7 @@ import { LoadingService } from '../../core/services/loading.service';
 import { normalizeText } from '../../shared/utils/string.utils';
 import { ProductImagePlaceholderComponent } from '../../shared/components/product-image-placeholder/product-image-placeholder.component';
 import { CartButtonComponent } from '../../shared/components/cart-button/cart-button.component';
+import { WishlistButtonComponent } from '../../shared/components/wishlist-button/wishlist-button.component';
 import { StarRatingComponent } from '../../shared/components/star-rating/star-rating.component';
 import { JogoDetalheDialogComponent } from '../home/jogo-detalhe-dialog/jogo-detalhe-dialog.component';
 
@@ -45,6 +46,7 @@ import { JogoDetalheDialogComponent } from '../home/jogo-detalhe-dialog/jogo-det
     MatDialogModule,
     ProductImagePlaceholderComponent,
     CartButtonComponent,
+    WishlistButtonComponent,
     StarRatingComponent
   ],
   templateUrl: './tema-vitrine.component.html',

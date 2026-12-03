@@ -55,6 +55,22 @@ export const routes: Routes = [
       )
   },
   {
+    path: 'lista-desejos',
+    canActivate: [customerOnlyGuard],
+    loadComponent: () =>
+      import('./features/lista-desejos/lista-desejos.component').then(
+        (m) => m.ListaDesejosComponent
+      )
+  },
+  {
+    path: 'minha-conta',
+    canActivate: [customerOnlyGuard],
+    loadComponent: () =>
+      import('./features/minha-conta/minha-conta.component').then(
+        (m) => m.MinhaContaComponent
+      )
+  },
+  {
     path: 'login',
     canActivate: [loginGuard],
     loadComponent: () =>

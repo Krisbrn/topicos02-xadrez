@@ -21,6 +21,7 @@ import { CarrinhoService } from '../../core/services/carrinho.service';
 import { LoadingService } from '../../core/services/loading.service';
 import { ProductImagePlaceholderComponent } from '../../shared/components/product-image-placeholder/product-image-placeholder.component';
 import { CartButtonComponent } from '../../shared/components/cart-button/cart-button.component';
+import { WishlistButtonComponent } from '../../shared/components/wishlist-button/wishlist-button.component';
 import { StarRatingComponent } from '../../shared/components/star-rating/star-rating.component';
 import { JogoDetalheDialogComponent } from './jogo-detalhe-dialog/jogo-detalhe-dialog.component';
 
@@ -47,6 +48,7 @@ export interface PrateleiraTema {
     MatDialogModule,
     ProductImagePlaceholderComponent,
     CartButtonComponent,
+    WishlistButtonComponent,
     StarRatingComponent
   ],
   templateUrl: './home.component.html',

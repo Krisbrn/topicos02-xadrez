@@ -45,6 +45,10 @@ export class MeService {
     return this.blockIfAdmin<EnderecoDTO>() ?? this.http.post<EnderecoDTO>(`${this.baseUrl}/enderecos`, dto);
   }
 
+  atualizarEndereco(id: number, dto: EnderecoRequestDTO): Observable<void> {
+    return this.blockIfAdmin<void>() ?? this.http.put<void>(`${this.baseUrl}/enderecos/${id}`, dto);
+  }
+
   removerEndereco(id: number): Observable<void> {
     return this.blockIfAdmin<void>() ?? this.http.delete<void>(`${this.baseUrl}/enderecos/${id}`);
   }
