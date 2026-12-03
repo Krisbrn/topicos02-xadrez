@@ -25,6 +25,7 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 import io.quarkus.security.identity.SecurityIdentity;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -76,9 +77,7 @@ public class MePedidoResource {
         Usuario usuario = usuarioService.obterOuCriarUsuarioLocal();
 
         if (!usuario.isCadastroCompleto()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("É necessário completar o cadastro antes de fazer um pedido.")
-                    .build();
+            throw new BadRequestException("É necessário completar o cadastro antes de fazer um pedido.");
         }
 
         PedidoRequestDTO createDto = new PedidoRequestDTO(

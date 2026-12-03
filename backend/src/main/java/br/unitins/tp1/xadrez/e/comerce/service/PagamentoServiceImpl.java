@@ -12,6 +12,7 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoBoletoDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoCartaoCreditoDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoCartaoDebitoDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoBoleto;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoCartaoCredito;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoCartaoDebito;
@@ -19,15 +20,16 @@ import br.unitins.tp1.xadrez.e.comerce.model.Pagamento;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoPix;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
+import br.unitins.tp1.xadrez.e.comerce.model.PedidoItem;
 import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
-import br.unitins.tp1.xadrez.e.comerce.repository.CupomDescontoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PagamentoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
@@ -45,9 +47,6 @@ public class PagamentoServiceImpl implements PagamentoService {
 
     @Inject
     PedidoRepository pedidoRepository;
-
-    @Inject
-    CupomDescontoRepository cupomRepository;
 
     @Override
     public List<Pagamento> findAll() {
@@ -152,7 +151,10 @@ public class PagamentoServiceImpl implements PagamentoService {
         if (pagamento == null) {
             throw new NotFoundException("Pagamento não encontrado");
         }
-        pagamento.setStatus(PagamentoStatus.ESTORNADO);
+        if (pagamento.getPedido() == null || pagamento.getPedido().getId() == null) {
+            throw new BadRequestException("Pagamento não está associado a um pedido válido");
+        }
+        simularEstorno(pagamento.getPedido().getId());
     }
 
     private Pagamento criarPagamento(PagamentoRequestDTO dto) {
@@ -265,24 +267,21 @@ public class PagamentoServiceImpl implements PagamentoService {
             throw new NotFoundException("Pagamento não encontrado para este pedido");
         }
 
+        if (pagamento.getStatus() != PagamentoStatus.PENDENTE) {
+            throw new BadRequestException("Somente pagamentos pendentes podem ser confirmados");
+        }
+
         Pedido pedido = pagamento.getPedido();
-        
+        if (pedido == null || pedido.getStatus() != PedidoStatus.AGUARDANDO_PAGAMENTO) {
+            throw new BadRequestException("Pedido não está aguardando pagamento");
+        }
+
         // Atualiza pagamento
         pagamento.setStatus(PagamentoStatus.AUTORIZADO);
         pagamento.setDataConfirmacao(LocalDateTime.now());
 
-        // Atualiza pedido
+        // Atualiza pedido (uso do cupom já foi reservado na criação do pedido)
         pedido.setStatus(PedidoStatus.PAGO);
-
-        // Atualiza uso do cupom se o pedido tiver um cupom associado
-        if (pedido.getCupom() != null) {
-            CupomDesconto cupom = pedido.getCupom();
-            
-            // Incrementa o contador de usos realizados
-            Integer usosAtual = cupom.getUsosRealizados() != null ? cupom.getUsosRealizados() : 0;
-            cupom.setUsosRealizados(usosAtual + 1);
-            cupomRepository.persist(cupom);
-        }
     }
 
     @Override
@@ -291,6 +290,10 @@ public class PagamentoServiceImpl implements PagamentoService {
         Pagamento pagamento = repository.findByPedidoId(pedidoId);
         if (pagamento == null) {
             throw new NotFoundException("Pagamento não encontrado para este pedido");
+        }
+
+        if (pagamento.getStatus() != PagamentoStatus.PENDENTE) {
+            throw new BadRequestException("Somente pagamentos pendentes podem ser recusados");
         }
 
         // Apenas altera o status do pagamento
@@ -306,13 +309,40 @@ public class PagamentoServiceImpl implements PagamentoService {
             throw new NotFoundException("Pagamento não encontrado para este pedido");
         }
 
-        Pedido pedido = pagamento.getPedido();
+        if (pagamento.getStatus() != PagamentoStatus.AUTORIZADO) {
+            throw new BadRequestException("Somente pagamentos autorizados podem ser estornados");
+        }
 
-        // Altera status do pagamento para estornado
+        Pedido pedido = pedidoRepository.findByIdWithItems(pedidoId);
+        if (pedido == null) {
+            pedido = pagamento.getPedido();
+        }
+        if (pedido == null || pedido.getStatus() != PedidoStatus.PAGO) {
+            throw new BadRequestException("Somente pedidos pagos podem ser estornados");
+        }
+
+        // Altera status do pagamento e do pedido para estornado
         pagamento.setStatus(PagamentoStatus.ESTORNADO);
-
-        // Altera status do pedido para estornado
         pedido.setStatus(PedidoStatus.ESTORNADO);
+
+        // Devolve estoque dos itens do pedido
+        if (pedido.getItems() != null) {
+            for (PedidoItem item : pedido.getItems()) {
+                if (item != null && item.getJogo() != null && item.getQuantidade() > 0) {
+                    JogoXadrez jogo = item.getJogo();
+                    jogo.setEstoqueDisponivel(jogo.getEstoqueDisponivel() + item.getQuantidade());
+                }
+            }
+        }
+
+        // Libera o uso reservado do cupom, se houver
+        CupomDesconto cupom = pedido.getCupom();
+        if (cupom != null) {
+            Integer usosAtual = cupom.getUsosRealizados() != null ? cupom.getUsosRealizados() : 0;
+            if (usosAtual > 0) {
+                cupom.setUsosRealizados(usosAtual - 1);
+            }
+        }
     }
 
     /**

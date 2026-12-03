@@ -180,6 +180,11 @@ public class PedidoServiceImpl implements PedidoService {
         BigDecimal desconto = cupom == null ? MoneyUtil.scale(BigDecimal.ZERO) : cupom.calcularDesconto(subtotal);
         pedido.setDesconto(desconto);
 
+        if (cupom != null) {
+            Integer usosAtual = cupom.getUsosRealizados() != null ? cupom.getUsosRealizados() : 0;
+            cupom.setUsosRealizados(usosAtual + 1);
+        }
+
         BigDecimal frete = MoneyUtil.scale(BigDecimal.valueOf(20));
         if (cupom != null && cupom.getTipo() == TipoCupomDesconto.FRETEGRATIS) {
             frete = MoneyUtil.scale(BigDecimal.ZERO);
@@ -206,6 +211,7 @@ public class PedidoServiceImpl implements PedidoService {
         if (PedidoStatus.AGUARDANDO_PAGAMENTO.equals(pedido.getStatus())) {
             pedido.setStatus(PedidoStatus.CANCELADO);
             devolverEstoque(pedido);
+            liberarUsoCupom(pedido);
             return pedido;
         }
 
@@ -214,8 +220,8 @@ public class PedidoServiceImpl implements PedidoService {
             if (pagamento == null || pagamento.getStatus() != PagamentoStatus.AUTORIZADO) {
                 throw new WebApplicationException("Não é possível cancelar este pedido porque o pagamento ainda não foi autorizado", Response.Status.BAD_REQUEST);
             }
+            // simularEstorno atualiza status do pagamento e pedido, devolve estoque e libera uso do cupom
             pagamentoService.simularEstorno(pedidoId);
-            devolverEstoque(pedido);
             return pedido;
         }
 
@@ -279,6 +285,17 @@ public class PedidoServiceImpl implements PedidoService {
                 JogoXadrez jogo = item.getJogo();
                 jogo.setEstoqueDisponivel(jogo.getEstoqueDisponivel() + item.getQuantidade());
             }
+        }
+    }
+
+    private void liberarUsoCupom(Pedido pedido) {
+        CupomDesconto cupom = pedido.getCupom();
+        if (cupom == null) {
+            return;
+        }
+        Integer usosAtual = cupom.getUsosRealizados() != null ? cupom.getUsosRealizados() : 0;
+        if (usosAtual > 0) {
+            cupom.setUsosRealizados(usosAtual - 1);
         }
     }
 

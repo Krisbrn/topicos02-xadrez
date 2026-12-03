@@ -101,7 +101,9 @@ class MePedidoResourceTest {
                 .post("/me/pedidos")
                 .then()
                 .statusCode(400)
-                .body(containsString("É necessário completar o cadastro antes de fazer um pedido."));
+                .contentType(containsString("application/problem+json"))
+                .body("status", equalTo(400))
+                .body("detail", equalTo("É necessário completar o cadastro antes de fazer um pedido."));
     }
 
     private Usuario buildUsuario(Long id, boolean cadastroCompleto) {

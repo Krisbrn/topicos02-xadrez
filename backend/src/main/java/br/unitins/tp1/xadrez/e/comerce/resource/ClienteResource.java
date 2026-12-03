@@ -7,6 +7,7 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.ClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.ClienteMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.Cliente;
 import br.unitins.tp1.xadrez.e.comerce.service.ClienteService;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
@@ -25,6 +26,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @Tag(name = "Clientes")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@RolesAllowed("ADMIN")
 public class ClienteResource {
 
     @Inject

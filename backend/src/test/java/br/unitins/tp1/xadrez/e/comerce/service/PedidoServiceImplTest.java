@@ -322,6 +322,64 @@ class PedidoServiceImplTest {
         assertEquals(8, jogo.getEstoqueDisponivel());
     }
 
+    @Test
+    void shouldReserveCouponUsageOnCreateAndBlockSecondOrderWhenUsoMaximoReached() {
+        Usuario usuario = buildUsuarioCompleto();
+        JogoXadrez jogo = buildJogo(100.0);
+        CupomDesconto cupom = buildCupom(TipoCupomDesconto.FIXO, BigDecimal.valueOf(10));
+        cupom.setCodigo("UNICO10");
+        cupom.setUsoMaximo(1);
+        cupom.setUsosRealizados(0);
+
+        when(usuarioRepository.findById(1L)).thenReturn(usuario);
+        when(jogoXadrezRepository.findById(1L)).thenReturn(jogo);
+
+        @SuppressWarnings("unchecked")
+        PanacheQuery<CupomDesconto> query = mock(PanacheQuery.class);
+        when(cupomRepository.find(anyString(), any(Object[].class))).thenReturn(query);
+        when(query.firstResult()).thenReturn(cupom);
+
+        PedidoRequestDTO dto = new PedidoRequestDTO(
+                1L,
+                List.of(new PedidoItemRequestDTO(1L, 1)),
+                null,
+                "UNICO10");
+
+        pedidoService.create(dto);
+        assertEquals(1, cupom.getUsosRealizados());
+
+        BadRequestException ex = assertThrows(BadRequestException.class, () -> pedidoService.create(dto));
+        assertEquals("Cupom esgotado", ex.getMessage());
+    }
+
+    @Test
+    void shouldRestoreCouponUsageWhenCancellingPendingPedido() {
+        JogoXadrez jogo = buildJogo(100.0);
+        jogo.setEstoqueDisponivel(5);
+
+        CupomDesconto cupom = buildCupom(TipoCupomDesconto.FIXO, BigDecimal.valueOf(10));
+        cupom.setUsoMaximo(1);
+        cupom.setUsosRealizados(1);
+
+        br.unitins.tp1.xadrez.e.comerce.model.PedidoItem item = new br.unitins.tp1.xadrez.e.comerce.model.PedidoItem();
+        item.setJogo(jogo);
+        item.setQuantidade(2);
+
+        Pedido pedido = new Pedido();
+        pedido.setId(51L);
+        pedido.setStatus(PedidoStatus.AGUARDANDO_PAGAMENTO);
+        pedido.setCupom(cupom);
+        pedido.setItems(List.of(item));
+
+        when(pedidoRepository.findByUsuarioAndId(1L, 51L)).thenReturn(pedido);
+
+        Pedido cancelled = pedidoService.cancel(1L, 51L);
+
+        assertEquals(PedidoStatus.CANCELADO, cancelled.getStatus());
+        assertEquals(7, jogo.getEstoqueDisponivel());
+        assertEquals(0, cupom.getUsosRealizados());
+    }
+
     private Usuario buildUsuarioCompleto() {
         Usuario usuario = new Usuario();
         usuario.setId(1L);

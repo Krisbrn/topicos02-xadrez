@@ -6,7 +6,6 @@ import br.unitins.tp1.xadrez.e.comerce.model.Pagamento;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
-import br.unitins.tp1.xadrez.e.comerce.repository.PagamentoRepository;
 import br.unitins.tp1.xadrez.e.comerce.service.PagamentoService;
 import br.unitins.tp1.xadrez.e.comerce.service.UsuarioService;
 import jakarta.annotation.security.RolesAllowed;
@@ -18,7 +17,6 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.NotFoundException;
@@ -28,12 +26,7 @@ import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
-import io.quarkus.panache.common.Page;
-import io.quarkus.panache.common.Sort;
 import io.quarkus.security.identity.SecurityIdentity;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Path("/me/pedidos/{idPedido}/pagamento")
 @Tag(name = "Me - Pagamento")
@@ -53,9 +46,6 @@ public class MePagamentoResource {
 
     @Inject
     PedidoRepository pedidoRepository;
-
-    @Inject
-    PagamentoRepository pagamentoRepository;
 
     private Usuario currentUsuario() {
         return usuarioService.obterOuCriarUsuarioLocal();
@@ -133,29 +123,5 @@ public class MePagamentoResource {
         return Response.status(Response.Status.CREATED)
                 .entity(PagamentoMapper.toResponseDTO(pagamento))
                 .build();
-    }
-
-    @GET
-    @Path("/pagamentos")
-    public Response listarMeusPagamentos(@QueryParam("page") int page, @QueryParam("pageSize") int pageSize) {
-        Usuario usuario = currentUsuario();
-
-        if (page < 0) page = 0;
-        if (pageSize <= 0) pageSize = 10;
-
-        var pagamentos = pagamentoRepository
-            .find("pedido.usuario.id = ?1", Sort.by("dataCadastro").descending(), usuario.getId())
-            .page(Page.of(page, pageSize))
-            .list();
-
-        long total = pagamentoRepository.count("pedido.usuario.id = ?1", usuario.getId());
-
-        List<Object> dtos = pagamentos.stream().map(PagamentoMapper::toResponseDTO).collect(Collectors.toList());
-
-        return Response.ok(dtos)
-            .header("X-Total-Count", total)
-            .header("X-Page", page)
-            .header("X-Page-Size", pageSize)
-            .build();
     }
 }

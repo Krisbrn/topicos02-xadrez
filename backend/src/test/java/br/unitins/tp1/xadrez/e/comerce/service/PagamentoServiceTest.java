@@ -13,20 +13,28 @@ import org.junit.jupiter.api.Test;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoPixDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoBoletoDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoCartaoCreditoDTO;
+import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
+import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
 import br.unitins.tp1.xadrez.e.comerce.model.Pagamento;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoBoleto;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoCartaoCredito;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoPix;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
+import br.unitins.tp1.xadrez.e.comerce.model.PedidoItem;
 import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
+import br.unitins.tp1.xadrez.e.comerce.model.TipoCupomDesconto;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
+import br.unitins.tp1.xadrez.e.comerce.repository.CupomDescontoRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.JogoXadrezRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PagamentoRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.PedidoItemRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.UsuarioRepository;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.WebApplicationException;
 
 @QuarkusTest
@@ -44,6 +52,15 @@ class PagamentoServiceTest {
 
     @Inject
     UsuarioRepository usuarioRepository;
+
+    @Inject
+    CupomDescontoRepository cupomRepository;
+
+    @Inject
+    JogoXadrezRepository jogoRepository;
+
+    @Inject
+    PedidoItemRepository pedidoItemRepository;
 
     private Pedido pedidoTeste;
     private Usuario usuarioTeste;
@@ -207,5 +224,55 @@ class PagamentoServiceTest {
 
         Pedido pedidoAtualizado = pedidoRepository.findById(pedidoTeste.getId());
         assertEquals(PedidoStatus.ESTORNADO, pedidoAtualizado.getStatus());
+    }
+
+    @Test
+    @DisplayName("Deve devolver estoque e liberar uso de cupom no estorno e impedir estorno duplicado")
+    @Transactional
+    void testSimularEstornoDevolveEstoqueECupomEImpedeDuplicacao() {
+        JogoXadrez jogo = new JogoXadrez();
+        jogo.setNome("Jogo Estorno " + UUID.randomUUID());
+        jogo.setPreco(100.0);
+        jogo.setCustoProducao(BigDecimal.valueOf(50.0));
+        jogo.setEstoqueDisponivel(4);
+        jogoRepository.persist(jogo);
+
+        CupomDesconto cupom = new CupomDesconto();
+        cupom.setCodigo("ESTORNO-" + UUID.randomUUID().toString().substring(0, 8));
+        cupom.setTipo(TipoCupomDesconto.FIXO);
+        cupom.setAtivo(true);
+        cupom.setValor(BigDecimal.TEN);
+        cupom.setUsoMaximo(1);
+        cupom.setUsosRealizados(1);
+        cupomRepository.persist(cupom);
+
+        Pedido pedidoGerenciado = pedidoRepository.findById(pedidoTeste.getId());
+        pedidoGerenciado.setCupom(cupom);
+        PedidoItem item = new PedidoItem();
+        item.setPedido(pedidoGerenciado);
+        item.setJogo(jogo);
+        item.setQuantidade(2);
+        item.setPrecoUnitario(BigDecimal.valueOf(100.00));
+        pedidoItemRepository.persist(item);
+        pedidoGerenciado.setItems(java.util.List.of(item));
+
+        pagamentoService.processarPagamento(pedidoGerenciado.getId(), new PagamentoPixDTO());
+        pagamentoService.simularConfirmacao(pedidoGerenciado.getId());
+
+        // Confirmação não deve incrementar novamente o cupom já reservado
+        assertEquals(1, cupom.getUsosRealizados());
+        // Confirmação duplicada deve falhar
+        assertThrows(BadRequestException.class, () -> pagamentoService.simularConfirmacao(pedidoGerenciado.getId()));
+
+        // Estorno devolve estoque (+2 -> 6) e libera cupom (1 -> 0)
+        pagamentoService.simularEstorno(pedidoGerenciado.getId());
+        assertEquals(6, jogo.getEstoqueDisponivel());
+        assertEquals(0, cupom.getUsosRealizados());
+        assertEquals(PedidoStatus.ESTORNADO, pedidoGerenciado.getStatus());
+
+        // Estorno duplicado deve falhar sem alterar estoque/cupom novamente
+        assertThrows(BadRequestException.class, () -> pagamentoService.simularEstorno(pedidoGerenciado.getId()));
+        assertEquals(6, jogo.getEstoqueDisponivel());
+        assertEquals(0, cupom.getUsosRealizados());
     }
 }
