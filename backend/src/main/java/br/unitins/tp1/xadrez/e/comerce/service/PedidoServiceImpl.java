@@ -9,6 +9,8 @@ import java.util.List;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoItemRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.util.MoneyUtil;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.event.PedidoEmailEvent;
+import br.unitins.tp1.xadrez.e.comerce.event.TipoNotificacaoPedido;
 import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
 import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
 import br.unitins.tp1.xadrez.e.comerce.model.Pagamento;
@@ -28,6 +30,7 @@ import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.UsuarioRepository;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
@@ -58,6 +61,9 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Inject
     PagamentoService pagamentoService;
+
+    @Inject
+    Event<PedidoEmailEvent> pedidoEmailEvent;
 
     @Override
     public List<Pedido> findAll(int page, int size) {
@@ -212,6 +218,7 @@ public class PedidoServiceImpl implements PedidoService {
             pedido.setStatus(PedidoStatus.CANCELADO);
             devolverEstoque(pedido);
             liberarUsoCupom(pedido);
+            dispararEventoEmail(TipoNotificacaoPedido.PEDIDO_CANCELADO, pedido);
             return pedido;
         }
 
@@ -257,7 +264,19 @@ public class PedidoServiceImpl implements PedidoService {
         }
 
         pedido.setStatus(novoStatus);
+        if (novoStatus == PedidoStatus.ENVIADO_PARA_ENTREGA) {
+            dispararEventoEmail(TipoNotificacaoPedido.PEDIDO_ENVIADO, pedido);
+        } else if (novoStatus == PedidoStatus.ENTREGUE) {
+            dispararEventoEmail(TipoNotificacaoPedido.PEDIDO_ENTREGUE, pedido);
+        }
         return pedido;
+    }
+
+    private void dispararEventoEmail(TipoNotificacaoPedido tipo, Pedido pedido) {
+        PedidoEmailEvent event = PedidoEmailEvent.fromEntities(tipo, pedido, null);
+        if (event != null) {
+            pedidoEmailEvent.fire(event);
+        }
     }
 
     @Override

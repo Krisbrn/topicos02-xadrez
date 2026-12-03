@@ -134,7 +134,7 @@ Serviços disponibilizados pelo [`backend/docker-compose.yml`](backend/docker-co
 - **Redis 7 (AOF)**: porta `6379` (carrinho de compras persistente com volume `redis_data` e `--appendonly yes`)
 - **Keycloak 25.0.2**: `http://localhost:8180` (admin: `admin` / `admin`, realm `xadrez-e-comerce`)
 - **SeaweedFS (S3)**: API S3 em `http://localhost:8333` / Filer UI em `http://localhost:8888`
-- **MailHog**: SMTP `1025` / Web UI `http://localhost:8025`
+- **MailHog**: SMTP `1025` / Web UI `http://localhost:8025` (e-mails transacionais de pedidos/pagamentos via `quarkus-mailer` + eventos CDI `AFTER_SUCCESS` em `NotificacaoEmailServiceImpl`)
 
 > **Importante:** Como `quarkus.devservices.enabled=false` e `quarkus.s3.devservices.enabled=false` estão configurados em [`application.properties`](backend/src/main/resources/application.properties), **PostgreSQL, Keycloak e SeaweedFS precisam estar ativos antes de subir o Quarkus** (inclusive o `StorageServiceImpl` cria/valida o bucket `chess-products` no `@Startup`).
 

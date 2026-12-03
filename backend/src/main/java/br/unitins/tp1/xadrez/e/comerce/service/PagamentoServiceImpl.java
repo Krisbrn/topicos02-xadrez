@@ -12,6 +12,8 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoBoletoDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoCartaoCreditoDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoCartaoDebitoDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.event.PedidoEmailEvent;
+import br.unitins.tp1.xadrez.e.comerce.event.TipoNotificacaoPedido;
 import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoBoleto;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoCartaoCredito;
@@ -27,6 +29,7 @@ import br.unitins.tp1.xadrez.e.comerce.repository.PagamentoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
@@ -47,6 +50,9 @@ public class PagamentoServiceImpl implements PagamentoService {
 
     @Inject
     PedidoRepository pedidoRepository;
+
+    @Inject
+    Event<PedidoEmailEvent> pedidoEmailEvent;
 
     @Override
     public List<Pagamento> findAll() {
@@ -282,6 +288,11 @@ public class PagamentoServiceImpl implements PagamentoService {
 
         // Atualiza pedido (uso do cupom já foi reservado na criação do pedido)
         pedido.setStatus(PedidoStatus.PAGO);
+
+        Pedido pedidoComItens = pedidoRepository.findByIdWithItems(pedidoId);
+        dispararEventoEmail(TipoNotificacaoPedido.PAGAMENTO_CONFIRMADO,
+                pedidoComItens != null ? pedidoComItens : pedido,
+                pagamento);
     }
 
     @Override
@@ -299,6 +310,11 @@ public class PagamentoServiceImpl implements PagamentoService {
         // Apenas altera o status do pagamento
         // Pedido continua AGUARDANDO_PAGAMENTO para permitir nova tentativa
         pagamento.setStatus(PagamentoStatus.RECUSADO);
+
+        Pedido pedidoComItens = pedidoRepository.findByIdWithItems(pedidoId);
+        dispararEventoEmail(TipoNotificacaoPedido.PAGAMENTO_RECUSADO,
+                pedidoComItens != null ? pedidoComItens : pagamento.getPedido(),
+                pagamento);
     }
 
     @Override
@@ -342,6 +358,15 @@ public class PagamentoServiceImpl implements PagamentoService {
             if (usosAtual > 0) {
                 cupom.setUsosRealizados(usosAtual - 1);
             }
+        }
+
+        dispararEventoEmail(TipoNotificacaoPedido.PEDIDO_ESTORNADO, pedido, pagamento);
+    }
+
+    private void dispararEventoEmail(TipoNotificacaoPedido tipo, Pedido pedido, Pagamento pagamento) {
+        PedidoEmailEvent event = PedidoEmailEvent.fromEntities(tipo, pedido, pagamento);
+        if (event != null) {
+            pedidoEmailEvent.fire(event);
         }
     }
 

@@ -11,6 +11,8 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.CheckoutRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.CheckoutResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoItemRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.event.PedidoEmailEvent;
+import br.unitins.tp1.xadrez.e.comerce.event.TipoNotificacaoPedido;
 import br.unitins.tp1.xadrez.e.comerce.mapper.PagamentoMapper;
 import br.unitins.tp1.xadrez.e.comerce.mapper.PedidoMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
@@ -21,6 +23,7 @@ import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import br.unitins.tp1.xadrez.e.comerce.util.MoneyUtil;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.BadRequestException;
 
@@ -42,6 +45,9 @@ public class CheckoutServiceImpl implements CheckoutService {
 
     @Inject
     PagamentoService pagamentoService;
+
+    @Inject
+    Event<PedidoEmailEvent> pedidoEmailEvent;
 
     @Override
     public CheckoutPreviewResponseDTO preview(String cupomCodigo) {
@@ -107,6 +113,7 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         // Executa criação do pedido (com baixa de estoque) + processamento do pagamento na mesma transação JPA.
         // Se qualquer etapa falhar, sofre rollback completo e o carrinho no Redis permanece intacto.
+        final String[] clienteNomeHolder = new String[1];
         CheckoutResponseDTO result = QuarkusTransaction.requiringNew().call(() -> {
             Usuario usuario = usuarioService.obterOuCriarUsuarioLocal();
 
@@ -114,6 +121,8 @@ public class CheckoutServiceImpl implements CheckoutService {
                 throw new BadRequestException(
                         "É necessário completar seus dados pessoais e cadastrar ao menos um endereço antes de finalizar a compra.");
             }
+
+            clienteNomeHolder[0] = usuario.getNome();
 
             PedidoRequestDTO pedidoDto = new PedidoRequestDTO(
                     usuario.getId(),
@@ -129,11 +138,20 @@ public class CheckoutServiceImpl implements CheckoutService {
                     PagamentoMapper.toResponseDTO(pagamento));
         });
 
-        // Somente após o commit bem-sucedido no PostgreSQL, limpa o carrinho no Redis.
+        // Somente após o commit bem-sucedido no PostgreSQL, limpa o carrinho no Redis e dispara o e-mail.
         try {
             carrinhoService.limparMeuCarrinho();
         } catch (RuntimeException ex) {
             LOG.warnf(ex, "Pedido #%d criado, mas houve falha ao limpar o carrinho no Redis", result.pedido().id());
+        }
+
+        PedidoEmailEvent emailEvent = PedidoEmailEvent.fromDtos(
+                TipoNotificacaoPedido.PEDIDO_CRIADO,
+                result.pedido(),
+                result.pagamento(),
+                clienteNomeHolder[0]);
+        if (emailEvent != null) {
+            pedidoEmailEvent.fire(emailEvent);
         }
 
         return result;
