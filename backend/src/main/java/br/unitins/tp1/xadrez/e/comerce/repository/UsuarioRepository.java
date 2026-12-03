@@ -8,7 +8,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 public class UsuarioRepository implements PanacheRepository<Usuario> {
 
     public Usuario findByEmail(String email) {
-        return find("email", email).firstResult();
+        if (email == null || email.isBlank()) {
+            return null;
+        }
+        return find("lower(email) = lower(?1)", email.trim()).firstResult();
     }
 
     public Usuario findByKeycloakId(String keycloakId) {

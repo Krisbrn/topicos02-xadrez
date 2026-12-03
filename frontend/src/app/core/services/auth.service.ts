@@ -69,9 +69,22 @@ export class AuthService {
     return !this.isAdminSignal();
   }
 
+  getLoginUrl(idpHint?: string): string {
+    if (idpHint && idpHint.trim()) {
+      return `${this.authBaseUrl}/login?kc_idp_hint=${encodeURIComponent(idpHint.trim())}`;
+    }
+    return `${this.authBaseUrl}/login`;
+  }
+
   login(): void {
     if (typeof window !== 'undefined') {
-      window.location.assign(`${this.authBaseUrl}/login`);
+      window.location.assign(this.getLoginUrl());
+    }
+  }
+
+  loginWithGoogle(): void {
+    if (typeof window !== 'undefined') {
+      window.location.assign(this.getLoginUrl('google'));
     }
   }
 

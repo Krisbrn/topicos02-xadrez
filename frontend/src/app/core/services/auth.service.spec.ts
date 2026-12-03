@@ -83,4 +83,9 @@ describe('AuthService (BFF)', () => {
     expect(service.user).toBeNull();
     expect(service.hasRole('ADMIN')).toBe(false);
   });
+
+  it('deve montar URLs corretas para login tradicional e login social com Google', () => {
+    expect(service.getLoginUrl()).toBe('/api/auth/login');
+    expect(service.getLoginUrl('google')).toBe('/api/auth/login?kc_idp_hint=google');
+  });
 });

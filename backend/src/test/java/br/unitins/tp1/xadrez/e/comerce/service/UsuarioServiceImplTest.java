@@ -83,6 +83,34 @@ class UsuarioServiceImplTest {
     }
 
     @Test
+    void shouldUseFullNameFromGoogleClaimsAndNormalizeEmailOnFirstLogin() {
+        when(jwt.getSubject()).thenReturn("kc-google-1");
+        when(jwt.getClaim("email")).thenReturn("  Samuel.Google@Gmail.COM ");
+        when(jwt.getClaim("nome")).thenReturn(null);
+        when(jwt.getClaim("name")).thenReturn("Samuel Araújo");
+        when(jwt.getClaim("given_name")).thenReturn("Samuel");
+        when(jwt.getClaim("family_name")).thenReturn("Araújo");
+        when(usuarioRepository.findByKeycloakId("kc-google-1")).thenReturn(null);
+        when(usuarioRepository.findByEmail("samuel.google@gmail.com")).thenReturn(null);
+
+        Usuario usuario = usuarioService.obterOuCriarUsuarioLocal();
+
+        assertEquals("kc-google-1", usuario.getKeycloakId());
+        assertEquals("samuel.google@gmail.com", usuario.getEmail());
+        assertEquals("Samuel Araújo", usuario.getNome());
+        assertFalse(usuario.isCadastroCompleto());
+    }
+
+    @Test
+    void shouldFailWithBadRequestWhenProviderDoesNotSupplyEmailForNewUser() {
+        when(jwt.getSubject()).thenReturn("kc-no-email");
+        when(jwt.getClaim("email")).thenReturn(null);
+        when(usuarioRepository.findByKeycloakId("kc-no-email")).thenReturn(null);
+
+        assertThrows(jakarta.ws.rs.BadRequestException.class, () -> usuarioService.obterOuCriarUsuarioLocal());
+    }
+
+    @Test
     void shouldRecoverFromConcurrentDuplicateEmailInsert() {
         Usuario criadoPorOutraThread = new Usuario();
         criadoPorOutraThread.setId(10L);

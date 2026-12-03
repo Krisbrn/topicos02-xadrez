@@ -17,6 +17,7 @@ import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
@@ -144,20 +145,30 @@ public class UsuarioServiceImpl implements UsuarioService {
             }
         }
 
-        return keycloakUser.getFirstName();
+        String first = keycloakUser.getFirstName();
+        String last = keycloakUser.getLastName();
+        if (first != null && !first.isBlank() && last != null && !last.isBlank()) {
+            return (first.trim() + " " + last.trim()).trim();
+        }
+        return first;
     }
 
     @Override
     @Transactional
     public Usuario obterOuCriarUsuarioLocal() {
         String keycloakId = jwt.getSubject();
-        String email = (String) jwt.getClaim("email");
+        String emailRaw = (String) jwt.getClaim("email");
+        String email = (emailRaw != null && !emailRaw.isBlank()) ? emailRaw.trim().toLowerCase() : null;
         String nomeJwt = extrairNomeDoJwt();
 
         Usuario usuario = localizarLocalPorKeycloakOuEmail(keycloakId, email);
         if (usuario != null) {
             atualizarVinculoECadastroCompleto(usuario, keycloakId, email, nomeJwt);
             return usuario;
+        }
+
+        if (email == null || email.isBlank()) {
+            throw new BadRequestException("E-mail não informado pelo provedor de autenticação.");
         }
 
         // Cria o usuário em uma subtransação isolada (REQUIRES_NEW) para que,
@@ -442,19 +453,24 @@ public class UsuarioServiceImpl implements UsuarioService {
     private String extrairNomeDoJwt() {
         String nome = (String) jwt.getClaim("nome");
         if (nome != null && !nome.isBlank()) {
-            return nome;
-        }
-
-        nome = (String) jwt.getClaim("given_name");
-        if (nome != null && !nome.isBlank()) {
-            return nome;
+            return nome.trim();
         }
 
         nome = (String) jwt.getClaim("name");
         if (nome != null && !nome.isBlank()) {
-            return nome;
+            return nome.trim();
         }
 
-        return (String) jwt.getClaim("preferred_username");
+        String givenName = (String) jwt.getClaim("given_name");
+        String familyName = (String) jwt.getClaim("family_name");
+        if (givenName != null && !givenName.isBlank()) {
+            if (familyName != null && !familyName.isBlank()) {
+                return (givenName.trim() + " " + familyName.trim()).trim();
+            }
+            return givenName.trim();
+        }
+
+        String preferred = (String) jwt.getClaim("preferred_username");
+        return preferred != null ? preferred.trim() : null;
     }
 }

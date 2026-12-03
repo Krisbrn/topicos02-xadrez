@@ -10,6 +10,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.AuthSessionResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.AuthUserResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.service.UsuarioService;
 import io.quarkus.security.Authenticated;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.annotation.security.PermitAll;
@@ -29,6 +30,9 @@ public class AuthResource {
 
     @Inject
     SecurityIdentity securityIdentity;
+
+    @Inject
+    UsuarioService usuarioService;
 
     @ConfigProperty(name = "app.frontend.url", defaultValue = "http://localhost:4200")
     String frontendUrl;
@@ -57,10 +61,15 @@ public class AuthResource {
             id = firstNonBlank(jwt.getSubject(), fallbackName);
             username = firstNonBlank(claimAsString(jwt, "preferred_username"), fallbackName);
             email = claimAsString(jwt, "email");
+            String givenName = claimAsString(jwt, "given_name");
+            String familyName = claimAsString(jwt, "family_name");
+            String composedName = (givenName != null && familyName != null)
+                    ? givenName + " " + familyName
+                    : givenName;
             nome = firstNonBlank(
                     claimAsString(jwt, "nome"),
                     claimAsString(jwt, "name"),
-                    claimAsString(jwt, "given_name"),
+                    composedName,
                     username,
                     "Usuário");
         }
@@ -73,6 +82,10 @@ public class AuthResource {
     @Path("/login")
     @Authenticated
     public Response login() {
+        if (securityIdentity != null && securityIdentity.getPrincipal() instanceof JsonWebToken) {
+            usuarioService.obterOuCriarUsuarioLocal();
+        }
+
         String baseUrl = frontendUrl.endsWith("/")
                 ? frontendUrl.substring(0, frontendUrl.length() - 1)
                 : frontendUrl;

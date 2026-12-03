@@ -1659,8 +1659,8 @@
       "internalId": "74059360-6fb3-4c28-a6d6-02969e56f685",
       "providerId": "google",
       "enabled": true,
-      "updateProfileFirstLoginMode": "on",
-      "trustEmail": false,
+      "updateProfileFirstLoginMode": "off",
+      "trustEmail": true,
       "storeToken": false,
       "addReadTokenRoleOnCreate": false,
       "authenticateByDefault": false,
@@ -1668,11 +1668,11 @@
       "config": {
         "hideOnLoginPage": "false",
         "acceptsPromptNoneForwardFromClient": "false",
-        "clientId": "655919313610-l38totfig10n1l3vu6tih4emtk4glkik.apps.googleusercontent.com",
+        "clientId": "__GOOGLE_CLIENT_ID__",
         "disableUserInfo": "false",
         "filteredByClaim": "false",
-        "syncMode": "LEGACY",
-        "clientSecret": "**********",
+        "syncMode": "IMPORT",
+        "clientSecret": "__GOOGLE_CLIENT_SECRET__",
         "caseSensitiveOriginalUsername": "false"
       }
     }
@@ -2386,7 +2386,7 @@
       "id": "87c82918-79d7-4260-8d27-fda6fb59c070",
       "alias": "review profile config",
       "config": {
-        "update.profile.on.first.login": "missing"
+        "update.profile.on.first.login": "off"
       }
     }
   ],

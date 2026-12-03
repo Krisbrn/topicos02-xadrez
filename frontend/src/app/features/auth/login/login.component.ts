@@ -20,10 +20,20 @@ export class LoginComponent {
   readonly sessionExpired = signal<boolean>(
     this.route.snapshot.queryParamMap.get('expired') === 'true'
   );
-  readonly redirecting = signal<boolean>(false);
+  readonly authError = signal<string | null>(
+    this.route.snapshot.queryParamMap.get('error')
+      ? 'A autenticação não foi concluída. Você pode tentar novamente com sua conta ou com o Google.'
+      : null
+  );
+  readonly redirectingProvider = signal<'keycloak' | 'google' | null>(null);
 
   entrar(): void {
-    this.redirecting.set(true);
+    this.redirectingProvider.set('keycloak');
     this.authService.login();
+  }
+
+  entrarComGoogle(): void {
+    this.redirectingProvider.set('google');
+    this.authService.loginWithGoogle();
   }
 }

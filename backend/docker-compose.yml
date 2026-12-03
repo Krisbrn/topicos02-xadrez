@@ -16,14 +16,17 @@ services:
     image: quay.io/keycloak/keycloak:25.0.2
     container_name: keycloak-xadrez
     restart: unless-stopped
-    command: start-dev --import-realm
+    entrypoint: ["/bin/bash", "/opt/keycloak/bin/start-keycloak.sh"]
     environment:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     ports:
       - "8180:8080"
     volumes:
-      - ./realm-export.json:/opt/keycloak/data/import/realm-export.json:ro,z
+      - ./realm-export.json:/opt/keycloak/templates/realm-export.json:ro,z
+      - ./docker/keycloak/start-keycloak.sh:/opt/keycloak/bin/start-keycloak.sh:ro,z
 
   mailhog:
     image: mailhog/mailhog:latest

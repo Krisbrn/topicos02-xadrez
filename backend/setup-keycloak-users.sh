@@ -3,6 +3,14 @@ set -e
 
 KEYCLOAK_URL="http://localhost:8180"
 REALM="xadrez-e-comerce"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [ -f "$SCRIPT_DIR/.env" ]; then
+  set -a
+  # shellcheck disable=SC1091
+  source "$SCRIPT_DIR/.env"
+  set +a
+fi
 
 echo "=========================================================="
 echo "♟️ Configurando Usuários no Keycloak (Realm: $REALM)"
@@ -150,6 +158,55 @@ print(json.dumps(client))
   echo "  ↳ Client 'backend-api' atualizado com post.logout.redirect.uris='+' e redirectUris do BFF!"
 else
   echo "  ⚠️ Client 'backend-api' não encontrado no realm '$REALM'."
+fi
+
+# 5. Configurar/Atualizar Identity Provider Google via variáveis de ambiente (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET)
+echo "5. Configurando Identity Provider Google no realm '$REALM'..."
+if [ -n "${GOOGLE_CLIENT_ID:-}" ] && [ -n "${GOOGLE_CLIENT_SECRET:-}" ]; then
+  GOOGLE_IDP_PAYLOAD=$(GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID" GOOGLE_CLIENT_SECRET="$GOOGLE_CLIENT_SECRET" python3 -c '
+import json, os
+payload = {
+    "alias": "google",
+    "providerId": "google",
+    "enabled": True,
+    "updateProfileFirstLoginMode": "off",
+    "trustEmail": True,
+    "storeToken": False,
+    "addReadTokenRoleOnCreate": False,
+    "authenticateByDefault": False,
+    "linkOnly": False,
+    "config": {
+        "clientId": os.environ["GOOGLE_CLIENT_ID"],
+        "clientSecret": os.environ["GOOGLE_CLIENT_SECRET"],
+        "syncMode": "IMPORT",
+        "hideOnLoginPage": "false",
+        "acceptsPromptNoneForwardFromClient": "false",
+        "disableUserInfo": "false",
+        "filteredByClaim": "false",
+        "caseSensitiveOriginalUsername": "false"
+    }
+}
+print(json.dumps(payload))
+')
+
+  HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" -X GET "$KEYCLOAK_URL/admin/realms/$REALM/identity-provider/instances/google" \
+    -H "Authorization: Bearer $ADMIN_TOKEN")
+
+  if [ "$HTTP_CODE" = "200" ]; then
+    curl -s -X PUT "$KEYCLOAK_URL/admin/realms/$REALM/identity-provider/instances/google" \
+      -H "Authorization: Bearer $ADMIN_TOKEN" \
+      -H "Content-Type: application/json" \
+      -d "$GOOGLE_IDP_PAYLOAD" > /dev/null
+    echo "  ↳ Identity Provider 'google' atualizado com sucesso (trustEmail=true, syncMode=IMPORT)."
+  else
+    curl -s -X POST "$KEYCLOAK_URL/admin/realms/$REALM/identity-provider/instances" \
+      -H "Authorization: Bearer $ADMIN_TOKEN" \
+      -H "Content-Type: application/json" \
+      -d "$GOOGLE_IDP_PAYLOAD" > /dev/null
+    echo "  ↳ Identity Provider 'google' criado com sucesso."
+  fi
+else
+  echo "  ℹ️ GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET não definidos (.env ou ambiente). Login tradicional permanece ativo."
 fi
 
 echo "=========================================================="
