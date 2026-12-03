@@ -1,6 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.resource;
 
 import java.util.List;
+import java.util.Map;
 
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
@@ -8,7 +9,10 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.TemaClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.JogoXadrezMapper;
 import br.unitins.tp1.xadrez.e.comerce.mapper.TemaMapper;
+import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
 import br.unitins.tp1.xadrez.e.comerce.model.Tema;
+import br.unitins.tp1.xadrez.e.comerce.repository.AvaliacaoRepository.JogoAvaliacaoStats;
+import br.unitins.tp1.xadrez.e.comerce.service.AvaliacaoService;
 import br.unitins.tp1.xadrez.e.comerce.service.JogoXadrezService;
 import br.unitins.tp1.xadrez.e.comerce.service.TemaService;
 import br.unitins.tp1.xadrez.e.comerce.util.ImageResponseUtil;
@@ -34,6 +38,9 @@ public class TemaClienteResource {
     @Inject
     JogoXadrezService jogoXadrezService;
 
+    @Inject
+    AvaliacaoService avaliacaoService;
+
     @GET
     public Response findAll() {
         List<TemaClienteResponseDTO> lista = temaService.findVitrineAtivos()
@@ -54,9 +61,14 @@ public class TemaClienteResource {
     @Path("/{slug}/jogos")
     public Response findJogosBySlug(@PathParam("slug") String slug) {
         temaService.findVitrineBySlug(slug);
-        List<JogoXadrezClienteResponseDTO> jogos = jogoXadrezService.findByTemaSlug(slug)
-                .stream()
-                .map(JogoXadrezMapper::toClienteResponseDTO)
+        List<JogoXadrez> entidades = jogoXadrezService.findByTemaSlug(slug);
+        List<Long> ids = entidades.stream().map(JogoXadrez::getId).filter(id -> id != null).toList();
+        Map<Long, JogoAvaliacaoStats> stats = avaliacaoService.obterEstatisticasPorJogos(ids);
+        List<JogoXadrezClienteResponseDTO> jogos = entidades.stream()
+                .map(jogo -> {
+                    JogoAvaliacaoStats stat = stats.getOrDefault(jogo.getId(), new JogoAvaliacaoStats(0.0, 0L));
+                    return JogoXadrezMapper.toClienteResponseDTO(jogo, stat.mediaEstrelas(), stat.totalAvaliacoes());
+                })
                 .toList();
         return Response.ok(jogos).build();
     }

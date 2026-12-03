@@ -23,7 +23,7 @@ services:
     ports:
       - "8180:8080"
     volumes:
-      - ./realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+      - ./realm-export.json:/opt/keycloak/data/import/realm-export.json:ro,z
 
   mailhog:
     image: mailhog/mailhog:latest
@@ -42,7 +42,7 @@ services:
       - "8333:8333"
       - "8888:8888"
     volumes:
-      - ./docker/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+      - ./docker/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro,z
       - seaweed_data:/data
 
   redis:

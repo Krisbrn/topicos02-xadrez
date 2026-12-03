@@ -81,4 +81,6 @@ export interface JogoXadrezClienteDTO {
   relogio?: RelogioClienteDTO | null;
   tema?: TemaResumoDTO | null;
   imagemUrl?: string | null;
+  mediaAvaliacoes?: number;
+  totalAvaliacoes?: number;
 }

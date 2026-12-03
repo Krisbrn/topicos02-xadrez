@@ -11,7 +11,21 @@ public final class ImageResponseUtil {
 
     public static Response ok(StorageObject image) {
         Response.ResponseBuilder builder = Response.ok(image.data(), image.contentType())
-                .header("Cache-Control", "no-cache");
+                .header("Cache-Control", "no-cache")
+                .header("X-Content-Type-Options", "nosniff");
+
+        if (image.eTag() != null && !image.eTag().isBlank()) {
+            builder.tag(new EntityTag(image.eTag()));
+        }
+
+        return builder.build();
+    }
+
+    public static Response okImmutable(StorageObject image) {
+        Response.ResponseBuilder builder = Response.ok(image.data(), image.contentType())
+                .header("Cache-Control", "public, max-age=86400")
+                .header("Content-Disposition", "inline")
+                .header("X-Content-Type-Options", "nosniff");
 
         if (image.eTag() != null && !image.eTag().isBlank()) {
             builder.tag(new EntityTag(image.eTag()));

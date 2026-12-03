@@ -76,6 +76,13 @@ public class JogoXadrezMapper {
     }
 
     public static JogoXadrezClienteResponseDTO toClienteResponseDTO(JogoXadrez jogoXadrez) {
+        return toClienteResponseDTO(jogoXadrez, 0.0, 0L);
+    }
+
+    public static JogoXadrezClienteResponseDTO toClienteResponseDTO(
+            JogoXadrez jogoXadrez,
+            double mediaAvaliacoes,
+            long totalAvaliacoes) {
         if (jogoXadrez == null)
             return null;
         if (jogoXadrez.getKitPeca() == null || jogoXadrez.getTabuleiro() == null)
@@ -95,7 +102,9 @@ public class JogoXadrezMapper {
             tabuleiroDTO,
             relogioDTO,
             TemaMapper.toResumoDTO(jogoXadrez.getTema()),
-            toImagemUrl(jogoXadrez)
+            toImagemUrl(jogoXadrez),
+            mediaAvaliacoes,
+            totalAvaliacoes
         );
     }
 

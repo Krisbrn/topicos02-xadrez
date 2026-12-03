@@ -186,4 +186,37 @@ class StorageServiceImplTest {
 
         verify(s3Client, never()).deleteObject(any(DeleteObjectRequest.class));
     }
+
+    @Test
+    void shouldUploadReviewImageWithValidPngMagicBytes() throws IOException {
+        Path filePath = tempDir.resolve("review.png");
+        byte[] pngHeader = new byte[] { (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D };
+        Files.write(filePath, pngHeader);
+
+        FileUpload fileUpload = mock(FileUpload.class);
+        when(fileUpload.uploadedFile()).thenReturn(filePath);
+        when(fileUpload.size()).thenReturn((long) pngHeader.length);
+        when(fileUpload.contentType()).thenReturn("image/png");
+        when(s3Client.putObject(any(PutObjectRequest.class), any(RequestBody.class)))
+                .thenReturn(PutObjectResponse.builder().build());
+
+        String key = service.uploadReviewImage(42L, fileUpload);
+
+        assertTrue(key.startsWith("reviews/avaliacoes/42/"));
+        assertTrue(key.endsWith(".png"));
+    }
+
+    @Test
+    void shouldRejectReviewImageWithSpoofedMagicBytes() throws IOException {
+        Path filePath = tempDir.resolve("fake.jpg");
+        Files.writeString(filePath, "<html>not a jpeg</html>");
+
+        FileUpload fileUpload = mock(FileUpload.class);
+        when(fileUpload.uploadedFile()).thenReturn(filePath);
+        when(fileUpload.size()).thenReturn(23L);
+        when(fileUpload.contentType()).thenReturn("image/jpeg");
+
+        assertThrows(BadRequestException.class, () -> service.uploadReviewImage(42L, fileUpload));
+        verify(s3Client, never()).putObject(any(PutObjectRequest.class), any(RequestBody.class));
+    }
 }

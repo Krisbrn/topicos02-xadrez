@@ -223,6 +223,38 @@ public class PedidoServiceImpl implements PedidoService {
     }
 
     @Override
+    @Transactional
+    public Pedido updateStatus(Long id, PedidoStatus novoStatus) {
+        if (novoStatus == null) {
+            throw new BadRequestException("Status do pedido é obrigatório");
+        }
+
+        Pedido pedido = repository.findByIdWithItems(id);
+        if (pedido == null) {
+            throw new NotFoundException("Pedido não encontrado");
+        }
+
+        PedidoStatus atual = pedido.getStatus();
+        if (atual == novoStatus) {
+            return pedido;
+        }
+
+        boolean transicaoValida = switch (atual) {
+            case PAGO -> novoStatus == PedidoStatus.ENVIADO_PARA_ENTREGA || novoStatus == PedidoStatus.ENTREGUE;
+            case ENVIADO_PARA_ENTREGA -> novoStatus == PedidoStatus.ENTREGUE;
+            default -> false;
+        };
+
+        if (!transicaoValida) {
+            throw new BadRequestException(
+                    "Transição de status inválida: não é possível alterar o pedido de " + atual + " para " + novoStatus + ".");
+        }
+
+        pedido.setStatus(novoStatus);
+        return pedido;
+    }
+
+    @Override
     public CupomDesconto resolverEValidarCupom(String cupomCodigo, Usuario usuario) {
         if (cupomCodigo == null || cupomCodigo.isBlank()) {
             return null;

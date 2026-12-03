@@ -13,13 +13,19 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 
 import { MeService } from '../../../core/services/me.service';
+import { AvaliacaoService } from '../../../core/services/avaliacao.service';
 import { LoadingService } from '../../../core/services/loading.service';
-import { PedidoResponseDTO, PedidoStatus } from '../../../core/models/pedido.model';
+import { PedidoItemResponseDTO, PedidoResponseDTO, PedidoStatus } from '../../../core/models/pedido.model';
 import { PagamentoResponseDTO } from '../../../core/models/pagamento.model';
+import { AvaliacaoResponseDTO } from '../../../core/models/avaliacao.model';
 import {
   ConfirmDialogComponent,
   ConfirmDialogData
 } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import {
+  AvaliacaoFormDialogComponent,
+  AvaliacaoFormDialogData
+} from '../../avaliacoes/components/avaliacao-form-dialog/avaliacao-form-dialog.component';
 
 @Component({
   selector: 'app-meu-pedido-detail',
@@ -42,6 +48,7 @@ import {
 export class MeuPedidoDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly meService = inject(MeService);
+  private readonly avaliacaoService = inject(AvaliacaoService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   readonly loadingService = inject(LoadingService);
@@ -53,6 +60,7 @@ export class MeuPedidoDetailComponent implements OnInit {
 
   readonly pedido = signal<PedidoResponseDTO | null>(null);
   readonly pagamento = signal<PagamentoResponseDTO | null>(null);
+  readonly avaliacoesPorJogo = signal<Record<number, AvaliacaoResponseDTO>>({});
   readonly carregando = signal<boolean>(true);
   readonly cancelando = signal<boolean>(false);
   readonly erro = signal<string | null>(null);
@@ -62,6 +70,8 @@ export class MeuPedidoDetailComponent implements OnInit {
     const st = this.pedido()?.status;
     return st === 'AGUARDANDO_PAGAMENTO' || st === 'PAGO';
   });
+
+  readonly pedidoEntregue = computed(() => this.pedido()?.status === 'ENTREGUE');
 
   ngOnInit(): void {
     this.recemConfirmado.set(this.route.snapshot.queryParamMap.get('confirmado') === 'true');
@@ -87,11 +97,52 @@ export class MeuPedidoDetailComponent implements OnInit {
         next: ({ pedido, pagamento }) => {
           this.pedido.set(pedido);
           this.pagamento.set(pagamento);
+          if (pedido.status === 'ENTREGUE') {
+            this.carregarMinhasAvaliacoes();
+          }
         },
         error: () => {
           this.erro.set('Pedido não encontrado ou sem permissão de acesso.');
         }
       });
+  }
+
+  carregarMinhasAvaliacoes(): void {
+    this.avaliacaoService
+      .listarMinhas()
+      .pipe(catchError(() => of([])))
+      .subscribe((lista) => {
+        const mapa: Record<number, AvaliacaoResponseDTO> = {};
+        for (const av of lista) {
+          mapa[av.jogoId] = av;
+        }
+        this.avaliacoesPorJogo.set(mapa);
+      });
+  }
+
+  avaliacaoDoItem(item: PedidoItemResponseDTO): AvaliacaoResponseDTO | null {
+    return this.avaliacoesPorJogo()[item.jogoId] ?? null;
+  }
+
+  abrirAvaliacaoItem(item: PedidoItemResponseDTO): void {
+    const existente = this.avaliacaoDoItem(item);
+    const data: AvaliacaoFormDialogData = {
+      jogoId: item.jogoId,
+      jogoNome: item.jogoNome,
+      avaliacaoExistente: existente
+    };
+
+    const ref = this.dialog.open(AvaliacaoFormDialogComponent, {
+      data,
+      width: '620px',
+      maxWidth: '95vw'
+    });
+
+    ref.afterClosed().subscribe((resultado) => {
+      if (resultado) {
+        this.carregarMinhasAvaliacoes();
+      }
+    });
   }
 
   copiarTexto(texto: string | null | undefined, label: string): void {

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { PedidoResponseDTO } from '../models/pedido.model';
+import { PedidoResponseDTO, PedidoStatus } from '../models/pedido.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -21,6 +21,10 @@ export class PedidoService {
 
   findById(id: number): Observable<PedidoResponseDTO> {
     return this.http.get<PedidoResponseDTO>(`${this.baseUrl}/${id}`);
+  }
+
+  updateStatus(id: number, status: PedidoStatus): Observable<PedidoResponseDTO> {
+    return this.http.patch<PedidoResponseDTO>(`${this.baseUrl}/${id}/status`, { status });
   }
 }
 

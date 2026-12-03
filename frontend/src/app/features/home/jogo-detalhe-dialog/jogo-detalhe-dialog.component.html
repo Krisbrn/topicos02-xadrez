@@ -32,6 +32,15 @@
     </div>
 
     <div class="summary-col">
+      @if ((jogo.totalAvaliacoes ?? 0) > 0) {
+        <app-star-rating
+          [value]="jogo.mediaAvaliacoes ?? 0"
+          [readonly]="true"
+          [showValue]="true"
+          [count]="jogo.totalAvaliacoes ?? 0"
+          size="sm"
+        ></app-star-rating>
+      }
       <div class="price-tag">{{ formatPrice(jogo.preco) }}</div>
 
       @if (estoqueDisponivel !== null) {
@@ -251,6 +260,11 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end" class="dialog-actions-bar">
+  <button mat-stroked-button color="primary" type="button" (click)="abrirPaginaProduto()">
+    <mat-icon matButtonIcon>rate_review</mat-icon>
+    <span>Página e avaliações</span>
+  </button>
+
   @if (jogo.tema) {
     <button mat-stroked-button color="primary" type="button" (click)="abrirVitrineTema()">
       <mat-icon matButtonIcon>storefront</mat-icon>

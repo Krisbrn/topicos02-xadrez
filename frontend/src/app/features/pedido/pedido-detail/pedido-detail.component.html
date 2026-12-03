@@ -8,33 +8,45 @@
           <span>Voltar para Lista de Pedidos</span>
         </a>
       </div>
-      <h1>Pedido #{{ pedidoId }}</h1>
-      @if (pedido) {
-        <p class="subtitle">Realizado em {{ pedido.dataCadastro | date:'dd/MM/yyyy HH:mm' }}</p>
+      <h1>Pedido #{{ pedidoId() }}</h1>
+      @if (pedido(); as p) {
+        <p class="subtitle">Realizado em {{ p.dataCadastro | date:'dd/MM/yyyy HH:mm' }}</p>
       }
     </div>
 
-    @if (pedido) {
+    @if (pedido(); as p) {
       <div class="status-box">
         <span class="status-label">Status Atual:</span>
-        <span class="status-badge" [ngClass]="pedido.status.toLowerCase()">
-          {{ pedido.status }}
+        <span class="status-badge" [ngClass]="p.status.toLowerCase()">
+          {{ p.status }}
         </span>
       </div>
     }
   </div>
 
-  @if (isLoading) {
+  @if (isLoading()) {
     <mat-progress-bar mode="indeterminate"></mat-progress-bar>
   }
 
-  @if (pedido) {
-    <!-- Painel de Ações de Pagamento -->
+  @if (erro() && !isLoading()) {
+    <mat-card class="actions-card">
+      <mat-card-content>
+        <p>{{ erro() }}</p>
+        <button mat-flat-button color="primary" type="button" (click)="carregarPedido()">
+          <mat-icon matButtonIcon>refresh</mat-icon>
+          <span>Tentar novamente</span>
+        </button>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (pedido(); as p) {
+    <!-- Painel de Ações de Pagamento e Entrega -->
     <mat-card class="actions-card">
       <mat-card-header>
         <mat-icon mat-card-avatar color="primary">currency_exchange</mat-icon>
-        <mat-card-title>Simulação de Pagamento (Quarkus Gateway)</mat-card-title>
-        <mat-card-subtitle>Ações administrativas para simular confirmação, recusa ou estorno no backend</mat-card-subtitle>
+        <mat-card-title>Simulação de Pagamento e Entrega (Quarkus Gateway)</mat-card-title>
+        <mat-card-subtitle>Ações administrativas para confirmar pagamento, estornar ou avançar a entrega do pedido</mat-card-subtitle>
       </mat-card-header>
       <mat-card-content class="actions-content">
         <div class="button-group">
@@ -43,7 +55,7 @@
             mat-flat-button
             color="primary"
             (click)="simularConfirmacao()"
-            [disabled]="isSimulating || pedido.status !== 'AGUARDANDO_PAGAMENTO'">
+            [disabled]="isSimulating() || p.status !== 'AGUARDANDO_PAGAMENTO'">
             <mat-icon matButtonIcon>check_circle</mat-icon>
             <span>Simular Confirmação</span>
           </button>
@@ -53,7 +65,7 @@
             mat-stroked-button
             color="warn"
             (click)="simularRecusa()"
-            [disabled]="isSimulating || pedido.status !== 'AGUARDANDO_PAGAMENTO'">
+            [disabled]="isSimulating() || p.status !== 'AGUARDANDO_PAGAMENTO'">
             <mat-icon matButtonIcon>cancel</mat-icon>
             <span>Simular Recusa</span>
           </button>
@@ -63,12 +75,32 @@
             mat-flat-button
             color="warn"
             (click)="simularEstorno()"
-            [disabled]="isSimulating || pedido.status !== 'PAGO'">
+            [disabled]="isSimulating() || p.status !== 'PAGO'">
             <mat-icon matButtonIcon>replay</mat-icon>
             <span>Simular Estorno</span>
           </button>
 
-          <button mat-icon-button (click)="carregarPedido()" [disabled]="isLoading || isSimulating" matTooltip="Recarregar status">
+          <!-- Marcar Enviado para Entrega -->
+          <button
+            mat-stroked-button
+            color="primary"
+            (click)="atualizarStatusEntrega('ENVIADO_PARA_ENTREGA')"
+            [disabled]="isSimulating() || p.status !== 'PAGO'">
+            <mat-icon matButtonIcon>local_shipping</mat-icon>
+            <span>Enviar para Entrega</span>
+          </button>
+
+          <!-- Marcar Entregue -->
+          <button
+            mat-flat-button
+            color="primary"
+            (click)="atualizarStatusEntrega('ENTREGUE')"
+            [disabled]="isSimulating() || (p.status !== 'PAGO' && p.status !== 'ENVIADO_PARA_ENTREGA')">
+            <mat-icon matButtonIcon>inventory</mat-icon>
+            <span>Marcar como Entregue</span>
+          </button>
+
+          <button mat-icon-button (click)="carregarPedido()" [disabled]="isLoading() || isSimulating()" matTooltip="Recarregar status">
             <mat-icon>refresh</mat-icon>
           </button>
         </div>
@@ -85,16 +117,16 @@
         <mat-card-content class="card-body">
           <div class="info-row">
             <span class="info-label">Email do Cliente:</span>
-            <span class="info-value">{{ pedido.usuarioEmail }}</span>
+            <span class="info-value">{{ p.usuarioEmail }}</span>
           </div>
           <div class="info-row">
             <span class="info-label">ID do Usuário:</span>
-            <span class="info-value">#{{ pedido.usuarioId }}</span>
+            <span class="info-value">#{{ p.usuarioId }}</span>
           </div>
-          @if (pedido.cupomId) {
+          @if (p.cupomId) {
             <div class="info-row">
               <span class="info-label">Cupom Aplicado:</span>
-              <span class="info-value cupom-highlight">#{{ pedido.cupomId }}</span>
+              <span class="info-value cupom-highlight">#{{ p.cupomId }}</span>
             </div>
           }
         </mat-card-content>
@@ -107,28 +139,28 @@
           <mat-card-title>Endereço de Entrega</mat-card-title>
         </mat-card-header>
         <mat-card-content class="card-body">
-          @if (pedido.endereco) {
+          @if (p.endereco) {
             <div class="info-row">
               <span class="info-label">Logradouro:</span>
-              <span class="info-value">{{ pedido.endereco.rua }}, Nº {{ pedido.endereco.numero }}</span>
+              <span class="info-value">{{ p.endereco.rua }}, Nº {{ p.endereco.numero }}</span>
             </div>
-            @if (pedido.endereco.complemento) {
+            @if (p.endereco.complemento) {
               <div class="info-row">
                 <span class="info-label">Complemento:</span>
-                <span class="info-value">{{ pedido.endereco.complemento }}</span>
+                <span class="info-value">{{ p.endereco.complemento }}</span>
               </div>
             }
             <div class="info-row">
               <span class="info-label">Bairro:</span>
-              <span class="info-value">{{ pedido.endereco.bairro }}</span>
+              <span class="info-value">{{ p.endereco.bairro }}</span>
             </div>
             <div class="info-row">
               <span class="info-label">Cidade / Estado:</span>
-              <span class="info-value">{{ pedido.endereco.cidade }} - {{ pedido.endereco.estado }}</span>
+              <span class="info-value">{{ p.endereco.cidade }} - {{ p.endereco.estado }}</span>
             </div>
             <div class="info-row">
               <span class="info-label">CEP:</span>
-              <span class="info-value">{{ pedido.endereco.cep }}</span>
+              <span class="info-value">{{ p.endereco.cep }}</span>
             </div>
           } @else {
             <p class="text-muted">Nenhum endereço vinculado a este pedido.</p>
@@ -145,7 +177,7 @@
       </mat-card-header>
       <mat-card-content>
         <div class="table-responsive">
-          <table mat-table [dataSource]="pedido.items" class="mat-elevation-z0">
+          <table mat-table [dataSource]="p.items" class="mat-elevation-z0">
             <!-- Jogo -->
             <ng-container matColumnDef="jogoNome">
               <th mat-header-cell *matHeaderCellDef>Produto / Jogo</th>
@@ -186,26 +218,26 @@
         <div class="financial-summary">
           <div class="summary-line">
             <span>Subtotal:</span>
-            <span>{{ pedido.subtotal | currency:'BRL' }}</span>
+            <span>{{ p.subtotal | currency:'BRL' }}</span>
           </div>
           <div class="summary-line text-green">
             <span>Desconto:</span>
-            <span>- {{ pedido.desconto | currency:'BRL' }}</span>
+            <span>- {{ p.desconto | currency:'BRL' }}</span>
           </div>
           <div class="summary-line">
             <span>Frete:</span>
-            <span>{{ pedido.frete | currency:'BRL' }}</span>
+            <span>{{ p.frete | currency:'BRL' }}</span>
           </div>
-          @if (pedido.taxas) {
+          @if (p.taxas) {
             <div class="summary-line">
               <span>Taxas:</span>
-              <span>{{ pedido.taxas | currency:'BRL' }}</span>
+              <span>{{ p.taxas | currency:'BRL' }}</span>
             </div>
           }
           <mat-divider></mat-divider>
           <div class="summary-line total-line">
             <span>Valor Total:</span>
-            <span class="total-price">{{ pedido.valorTotal | currency:'BRL' }}</span>
+            <span class="total-price">{{ p.valorTotal | currency:'BRL' }}</span>
           </div>
         </div>
       </mat-card-content>

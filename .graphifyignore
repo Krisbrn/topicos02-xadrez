@@ -1,0 +1,48 @@
+# Exclusions for Graphify indexing in Gambito Store.
+# Never index secrets, caches, build artifacts, vendored skills, or graph output.
+.git/
+.agents/
+.claude/
+.codex/
+graphify-out/
+
+# Node / Angular
+node_modules/
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/
+coverage/
+*.tsbuildinfo
+
+# Java / Maven / Quarkus
+backend/target/
+backend/.mvn/
+*.class
+*.jar
+*.war
+
+# Secrets, local env, certificates, and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+auth.json
+credentials.json
+backend/docker/seaweedfs/s3.json
+backend/docker-compose.yml
+backend/realm-export.json
+backend/setup-keycloak-users.sh
+backend/src/main/resources/application.properties
+AUTENTICACAO.md
+ARQUITETURA_GERAL.md
+
+# Logs and lockfiles
+*.log
+package-lock.json
+frontend/package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb

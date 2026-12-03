@@ -5,7 +5,7 @@
       <p class="subtitle">Acompanhe todos os pedidos de clientes e simule o fluxo financeiro de pagamentos.</p>
     </div>
     <div class="header-actions">
-      <button mat-stroked-button (click)="carregarPedidos()" [disabled]="isLoading">
+      <button mat-stroked-button (click)="carregarPedidos()" [disabled]="isLoading()">
         <mat-icon matButtonIcon>refresh</mat-icon>
         <span>Atualizar</span>
       </button>
@@ -13,7 +13,7 @@
   </div>
 
   <mat-card class="table-card">
-    @if (isLoading) {
+    @if (isLoading()) {
       <mat-progress-bar mode="indeterminate"></mat-progress-bar>
     }
 
@@ -91,7 +91,7 @@
 
         <tr class="mat-row" *matNoDataRow>
           <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
-            @if (!isLoading) {
+            @if (!isLoading()) {
               Nenhum pedido encontrado.
             }
           </td>
@@ -100,10 +100,10 @@
     </div>
 
     <mat-paginator
-      [length]="totalElements"
-      [pageSize]="pageSize"
+      [length]="totalElements()"
+      [pageSize]="pageSize()"
       [pageSizeOptions]="[5, 10, 20, 50]"
-      [pageIndex]="pageIndex"
+      [pageIndex]="pageIndex()"
       (page)="onPageChange($event)"
       showFirstLastButtons>
     </mat-paginator>

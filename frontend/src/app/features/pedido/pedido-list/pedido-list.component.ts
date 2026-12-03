@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -9,6 +9,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { finalize } from 'rxjs';
 
 import { PedidoResponseDTO } from '../../../core/models/pedido.model';
 import { PedidoService } from '../../../core/services/pedido.service';
@@ -47,11 +48,11 @@ export class PedidoListComponent implements OnInit {
   ];
 
   dataSource = new MatTableDataSource<PedidoResponseDTO>([]);
-  isLoading = false;
+  readonly isLoading = signal<boolean>(false);
 
-  pageIndex = 0;
-  pageSize = 10;
-  totalElements = 0;
+  readonly pageIndex = signal<number>(0);
+  readonly pageSize = signal<number>(10);
+  readonly totalElements = signal<number>(0);
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
@@ -60,23 +61,23 @@ export class PedidoListComponent implements OnInit {
   }
 
   carregarPedidos(): void {
-    this.isLoading = true;
-    this.pedidoService.findAll(this.pageIndex, this.pageSize).subscribe({
-      next: (pedidos) => {
-        this.dataSource.data = pedidos;
-        // Se a lista retornada for igual ao pageSize, assumimos que há mais páginas
-        this.totalElements = this.pageIndex * this.pageSize + pedidos.length + (pedidos.length === this.pageSize ? 1 : 0);
-        this.isLoading = false;
-      },
-      error: () => {
-        this.isLoading = false;
-      }
-    });
+    this.isLoading.set(true);
+    const page = this.pageIndex();
+    const size = this.pageSize();
+    this.pedidoService
+      .findAll(page, size)
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
+        next: (pedidos) => {
+          this.dataSource.data = pedidos;
+          this.totalElements.set(page * size + pedidos.length + (pedidos.length === size ? 1 : 0));
+        }
+      });
   }
 
   onPageChange(event: PageEvent): void {
-    this.pageIndex = event.pageIndex;
-    this.pageSize = event.pageSize;
+    this.pageIndex.set(event.pageIndex);
+    this.pageSize.set(event.pageSize);
     this.carregarPedidos();
   }
 }

@@ -62,6 +62,23 @@ class PedidoResourceTest {
                 .body("status", is("AGUARDANDO_PAGAMENTO"));
     }
 
+    @Test
+    void shouldUpdatePedidoStatus() {
+        Pedido entregue = buildPedido(1L, 1L);
+        entregue.setStatus(PedidoStatus.ENTREGUE);
+        when(pedidoService.updateStatus(1L, PedidoStatus.ENTREGUE)).thenReturn(entregue);
+
+        given()
+                .contentType("application/json")
+                .body("{\"status\":\"ENTREGUE\"}")
+                .when()
+                .patch("/admin/pedidos/1/status")
+                .then()
+                .statusCode(200)
+                .body("id", equalTo(1))
+                .body("status", is("ENTREGUE"));
+    }
+
     private Pedido buildPedido(Long id, Long usuarioId) {
         Usuario usuario = new Usuario();
         usuario.setId(usuarioId);

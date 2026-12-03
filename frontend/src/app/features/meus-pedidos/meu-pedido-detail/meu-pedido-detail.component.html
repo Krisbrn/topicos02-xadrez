@@ -156,13 +156,43 @@
             <div class="items-list">
               @for (item of pedido()!.items; track item.id) {
                 <div class="item-row">
-                  <div>
-                    <strong>{{ item.jogoNome }}</strong>
+                  <div class="item-info">
+                    <a class="item-link" [routerLink]="['/produtos', item.jogoId]">
+                      <strong>{{ item.jogoNome }}</strong>
+                    </a>
                     <div class="item-sub">
                       {{ item.quantidade }}x {{ formatPrice(item.precoUnitario) }}
                     </div>
                   </div>
-                  <strong>{{ formatPrice(item.totalItem) }}</strong>
+
+                  <div class="item-right">
+                    <strong>{{ formatPrice(item.totalItem) }}</strong>
+                    @if (pedidoEntregue()) {
+                      @if (avaliacaoDoItem(item); as av) {
+                        <button
+                          mat-stroked-button
+                          color="primary"
+                          type="button"
+                          class="review-btn"
+                          (click)="abrirAvaliacaoItem(item)"
+                        >
+                          <mat-icon matButtonIcon>star</mat-icon>
+                          <span>Avaliado ({{ av.nota }}★) • Editar</span>
+                        </button>
+                      } @else {
+                        <button
+                          mat-flat-button
+                          color="primary"
+                          type="button"
+                          class="review-btn"
+                          (click)="abrirAvaliacaoItem(item)"
+                        >
+                          <mat-icon matButtonIcon>rate_review</mat-icon>
+                          <span>Avaliar produto</span>
+                        </button>
+                      }
+                    }
+                  </div>
                 </div>
               }
             </div>

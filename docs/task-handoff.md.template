@@ -1,0 +1,14 @@
+# Task handoff
+
+Use somente para trabalho inacabado que precisará continuar em outra sessão. Reutilize um registro de plano/tarefa existente em vez de criar fontes concorrentes. Mantenha decisões duráveis nos documentos canônicos do projeto.
+
+- **Objetivo e aceite:** [resultado esperado e critérios observáveis de conclusão]
+- **Estado verificado:** [data, estado dos arquivos/revisão, alterações locais; nunca assuma árvore limpa]
+- **Concluído:** [mudanças realizadas e caminhos exatos dos arquivos]
+- **Evidências:** [comandos executados, resultados e horário; separe falhas e checks não executados]
+- **Restante:** [menor próxima ação, dependências e riscos conhecidos]
+- **Bloqueios:** [causa, trabalho dependente e condição exata para retomar]
+- **Recursos ativos:** [processos, portas, containers Docker, diretórios temporários; limpeza pendente]
+- **Contexto a revisar:** [fontes ou suposições que podem ter mudado]
+
+Antes de retomar, verifique arquivos reais, estado local, checks e processos ativos. Este registro é contexto, não prova de que um check ainda passa. Nunca inclua segredos, credenciais, payloads privados ou logs completos.

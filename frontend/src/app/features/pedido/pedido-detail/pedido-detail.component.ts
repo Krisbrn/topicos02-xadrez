@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -10,8 +10,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { finalize } from 'rxjs';
 
-import { PedidoItemResponseDTO, PedidoResponseDTO } from '../../../core/models/pedido.model';
+import { PedidoResponseDTO, PedidoStatus } from '../../../core/models/pedido.model';
 import { PedidoService } from '../../../core/services/pedido.service';
 import { PagamentoService } from '../../../core/services/pagamento.service';
 
@@ -39,74 +40,98 @@ export class PedidoDetailComponent implements OnInit {
   private readonly pagamentoService = inject(PagamentoService);
   private readonly snackBar = inject(MatSnackBar);
 
-  pedidoId!: number;
-  pedido: PedidoResponseDTO | null = null;
-  isLoading = false;
-  isSimulating = false;
+  readonly pedidoId = signal<number>(0);
+  readonly pedido = signal<PedidoResponseDTO | null>(null);
+  readonly isLoading = signal<boolean>(false);
+  readonly isSimulating = signal<boolean>(false);
+  readonly erro = signal<string | null>(null);
 
   displayedColumns: string[] = ['jogoNome', 'quantidade', 'precoUnitario', 'totalItem'];
 
   ngOnInit(): void {
-    const idParam = this.route.snapshot.paramMap.get('id');
-    if (idParam) {
-      this.pedidoId = Number(idParam);
-      this.carregarPedido();
-    }
+    this.route.paramMap.subscribe((params) => {
+      const id = Number(params.get('id'));
+      if (id && !Number.isNaN(id)) {
+        this.pedidoId.set(id);
+        this.carregarPedido();
+      } else {
+        this.erro.set('Identificador de pedido inválido.');
+      }
+    });
   }
 
   carregarPedido(): void {
-    this.isLoading = true;
-    this.pedidoService.findById(this.pedidoId).subscribe({
-      next: (dados) => {
-        this.pedido = dados;
-        this.isLoading = false;
-      },
-      error: () => {
-        this.isLoading = false;
-      }
-    });
+    const id = this.pedidoId();
+    if (!id) {
+      return;
+    }
+    this.isLoading.set(true);
+    this.erro.set(null);
+
+    this.pedidoService
+      .findById(id)
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
+        next: (dados) => {
+          this.pedido.set(dados);
+        },
+        error: () => {
+          this.erro.set('Não foi possível carregar os detalhes deste pedido.');
+        }
+      });
   }
 
   simularConfirmacao(): void {
-    this.isSimulating = true;
-    this.pagamentoService.simularConfirmacao(this.pedidoId).subscribe({
-      next: () => {
-        this.snackBar.open('Pagamento confirmado com sucesso! Pedido atualizado para PAGO.', 'OK', { duration: 4000 });
-        this.isSimulating = false;
-        this.carregarPedido();
-      },
-      error: () => {
-        this.isSimulating = false;
-      }
-    });
+    this.isSimulating.set(true);
+    this.pagamentoService
+      .simularConfirmacao(this.pedidoId())
+      .pipe(finalize(() => this.isSimulating.set(false)))
+      .subscribe({
+        next: () => {
+          this.snackBar.open('Pagamento confirmado com sucesso! Pedido atualizado para PAGO.', 'OK', { duration: 4000 });
+          this.carregarPedido();
+        }
+      });
   }
 
   simularRecusa(): void {
-    this.isSimulating = true;
-    this.pagamentoService.simularRecusa(this.pedidoId).subscribe({
-      next: () => {
-        this.snackBar.open('Pagamento recusado com sucesso.', 'OK', { duration: 4000 });
-        this.isSimulating = false;
-        this.carregarPedido();
-      },
-      error: () => {
-        this.isSimulating = false;
-      }
-    });
+    this.isSimulating.set(true);
+    this.pagamentoService
+      .simularRecusa(this.pedidoId())
+      .pipe(finalize(() => this.isSimulating.set(false)))
+      .subscribe({
+        next: () => {
+          this.snackBar.open('Pagamento recusado com sucesso.', 'OK', { duration: 4000 });
+          this.carregarPedido();
+        }
+      });
   }
 
   simularEstorno(): void {
-    this.isSimulating = true;
-    this.pagamentoService.simularEstorno(this.pedidoId).subscribe({
-      next: () => {
-        this.snackBar.open('Estorno simulado com sucesso! Pedido cancelado.', 'OK', { duration: 4000 });
-        this.isSimulating = false;
-        this.carregarPedido();
-      },
-      error: () => {
-        this.isSimulating = false;
-      }
-    });
+    this.isSimulating.set(true);
+    this.pagamentoService
+      .simularEstorno(this.pedidoId())
+      .pipe(finalize(() => this.isSimulating.set(false)))
+      .subscribe({
+        next: () => {
+          this.snackBar.open('Estorno simulado com sucesso! Pedido cancelado.', 'OK', { duration: 4000 });
+          this.carregarPedido();
+        }
+      });
+  }
+
+  atualizarStatusEntrega(novoStatus: PedidoStatus): void {
+    this.isSimulating.set(true);
+    this.pedidoService
+      .updateStatus(this.pedidoId(), novoStatus)
+      .pipe(finalize(() => this.isSimulating.set(false)))
+      .subscribe({
+        next: (atualizado) => {
+          this.pedido.set(atualizado);
+          const label = novoStatus === 'ENTREGUE' ? 'ENTREGUE (cliente liberado para avaliar)' : 'ENVIADO_PARA_ENTREGA';
+          this.snackBar.open(`Status do pedido atualizado para ${label}.`, 'OK', { duration: 4000 });
+        }
+      });
   }
 }
 

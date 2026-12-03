@@ -27,6 +27,7 @@ import { LoadingService } from '../../core/services/loading.service';
 import { normalizeText } from '../../shared/utils/string.utils';
 import { ProductImagePlaceholderComponent } from '../../shared/components/product-image-placeholder/product-image-placeholder.component';
 import { CartButtonComponent } from '../../shared/components/cart-button/cart-button.component';
+import { StarRatingComponent } from '../../shared/components/star-rating/star-rating.component';
 import { JogoDetalheDialogComponent } from '../home/jogo-detalhe-dialog/jogo-detalhe-dialog.component';
 
 export type RelogioFilter = 'TODOS' | 'DIGITAL' | 'ANALOGICO' | 'SEM_RELOGIO';
@@ -55,7 +56,8 @@ export type SortOption = 'DESTAQUE' | 'MENOR_PRECO' | 'MAIOR_PRECO' | 'NOME_ASC'
     MatMenuModule,
     MatDialogModule,
     ProductImagePlaceholderComponent,
-    CartButtonComponent
+    CartButtonComponent,
+    StarRatingComponent
   ],
   templateUrl: './pesquisa.component.html',
   styleUrls: ['./pesquisa.component.css']

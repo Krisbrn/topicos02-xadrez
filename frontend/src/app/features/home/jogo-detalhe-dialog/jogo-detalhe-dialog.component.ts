@@ -15,6 +15,7 @@ import {
 import { AuthService } from '../../../core/services/auth.service';
 import { CarrinhoService } from '../../../core/services/carrinho.service';
 import { ProductImagePlaceholderComponent } from '../../../shared/components/product-image-placeholder/product-image-placeholder.component';
+import { StarRatingComponent } from '../../../shared/components/star-rating/star-rating.component';
 
 @Component({
   selector: 'app-jogo-detalhe-dialog',
@@ -28,7 +29,8 @@ import { ProductImagePlaceholderComponent } from '../../../shared/components/pro
     MatTabsModule,
     MatDividerModule,
     MatListModule,
-    ProductImagePlaceholderComponent
+    ProductImagePlaceholderComponent,
+    StarRatingComponent
   ],
   templateUrl: './jogo-detalhe-dialog.component.html',
   styleUrls: ['./jogo-detalhe-dialog.component.css']
@@ -132,6 +134,11 @@ export class JogoDetalheDialogComponent {
     }
     this.dialogRef.close();
     this.router.navigate(['/temas', slug]);
+  }
+
+  abrirPaginaProduto(): void {
+    this.dialogRef.close();
+    this.router.navigate(['/produtos', this.jogo.id]);
   }
 
   fechar(): void {

@@ -20,6 +20,13 @@ export const routes: Routes = [
       import('./features/tema-vitrine/tema-vitrine.component').then((m) => m.TemaVitrineComponent)
   },
   {
+    path: 'produtos/:id',
+    loadComponent: () =>
+      import('./features/produto/produto-detail/produto-detail.component').then(
+        (m) => m.ProdutoDetailComponent
+      )
+  },
+  {
     path: 'carrinho',
     canActivate: [customerOnlyGuard],
     loadComponent: () =>
@@ -84,6 +91,13 @@ export const routes: Routes = [
         path: 'pagamentos',
         loadComponent: () =>
           import('./features/pagamento/pagamento-list/pagamento-list.component').then((m) => m.PagamentoListComponent)
+      },
+      {
+        path: 'avaliacoes',
+        loadComponent: () =>
+          import('./features/avaliacoes/admin/avaliacao-admin-list.component').then(
+            (m) => m.AvaliacaoAdminListComponent
+          )
       },
 
       // B. Gestão de Usuários

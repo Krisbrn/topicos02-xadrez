@@ -1,0 +1,385 @@
+<div class="product-shell">
+  @if (loadingService.isLoading()) {
+    <mat-progress-bar mode="indeterminate" class="top-progress"></mat-progress-bar>
+  }
+
+  <mat-toolbar class="product-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/">
+        <mat-icon class="brand-icon">arrow_back</mat-icon>
+        <div class="brand-copy">
+          <span class="brand-name">Gambito Store</span>
+          <span class="brand-tagline">Voltar para o catálogo</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        @if (!authService.isAdmin()) {
+          <app-cart-button></app-cart-button>
+        }
+
+        @if (authService.isAuthenticated()) {
+          @if (authService.hasRole('ADMIN')) {
+            <a mat-stroked-button routerLink="/admin/pedidos">
+              <mat-icon matButtonIcon>admin_panel_settings</mat-icon>
+              <span>Admin</span>
+            </a>
+          }
+          <button mat-button [matMenuTriggerFor]="userMenu">
+            <mat-icon matButtonIcon>account_circle</mat-icon>
+            <span class="user-name">{{ authService.user?.nome || authService.user?.username }}</span>
+            <mat-icon matButtonIcon iconPositionEnd>arrow_drop_down</mat-icon>
+          </button>
+          <mat-menu #userMenu="matMenu">
+            @if (!authService.isAdmin()) {
+              <a mat-menu-item routerLink="/meus-pedidos">
+                <mat-icon>receipt_long</mat-icon>
+                <span>Meus Pedidos</span>
+              </a>
+              <a mat-menu-item routerLink="/carrinho">
+                <mat-icon>shopping_cart</mat-icon>
+                <span>Meu Carrinho</span>
+              </a>
+            }
+            <button mat-menu-item type="button" (click)="logout()">
+              <mat-icon color="warn">logout</mat-icon>
+              <span>Sair</span>
+            </button>
+          </mat-menu>
+        } @else {
+          <button mat-flat-button color="primary" type="button" (click)="authService.login()">
+            <mat-icon matButtonIcon>login</mat-icon>
+            <span>Entrar</span>
+          </button>
+        }
+      </div>
+    </div>
+  </mat-toolbar>
+
+  <main class="product-main">
+    @if (carregando()) {
+      <div class="state-box">
+        <mat-spinner diameter="42"></mat-spinner>
+        <p>Carregando detalhes do produto...</p>
+      </div>
+    } @else if (erro() || !jogo()) {
+      <mat-card class="state-box" appearance="outlined">
+        <mat-icon class="state-icon">error_outline</mat-icon>
+        <h2>{{ erro() || 'Produto não encontrado' }}</h2>
+        <a mat-flat-button color="primary" routerLink="/">Voltar ao catálogo</a>
+      </mat-card>
+    } @else {
+      @let j = jogo()!;
+
+      <nav class="breadcrumb" aria-label="Navegação">
+        <a routerLink="/">Catálogo</a>
+        @if (j.tema; as tema) {
+          <mat-icon>chevron_right</mat-icon>
+          <a [routerLink]="['/temas', tema.slug]">{{ tema.nome }}</a>
+        }
+        <mat-icon>chevron_right</mat-icon>
+        <span>{{ j.nome }}</span>
+      </nav>
+
+      <mat-card class="hero-card" appearance="outlined">
+        <div class="hero-grid">
+          <div class="media-col" [class.clickable]="!!j.imagemUrl" (click)="abrirZoomImagem()">
+            <app-product-image-placeholder
+              [imagemUrl]="j.imagemUrl"
+              [alt]="j.nome"
+              variant="detail"
+            ></app-product-image-placeholder>
+            @if (j.imagemUrl) {
+              <span class="zoom-hint">
+                <mat-icon>zoom_in</mat-icon>
+                <span>Clique para ampliar</span>
+              </span>
+            }
+          </div>
+
+          <div class="info-col">
+            @if (j.tema; as tema) {
+              <a
+                class="tema-badge"
+                [routerLink]="['/temas', tema.slug]"
+                [style.background-color]="tema.corDestaque || '#0284c7'"
+              >
+                <mat-icon>auto_awesome</mat-icon>
+                <span>{{ tema.nome }}</span>
+              </a>
+            }
+
+            <h1 class="product-title">{{ j.nome }}</h1>
+
+            @if (j.tabuleiro?.fabricante?.nome || j.kitPeca?.fabricante?.nome) {
+              <p class="product-brand">
+                Fabricante: {{ j.tabuleiro?.fabricante?.nome || j.kitPeca?.fabricante?.nome }}
+              </p>
+            }
+
+            <button
+              type="button"
+              class="rating-anchor"
+              (click)="rolarParaAvaliacoes()"
+              aria-label="Ver avaliações do produto"
+            >
+              <app-star-rating
+                [value]="mediaAtual()"
+                [readonly]="true"
+                [showValue]="totalAvaliacoesAtual() > 0"
+                [count]="totalAvaliacoesAtual()"
+                size="md"
+              ></app-star-rating>
+              <span class="rating-link">
+                {{ totalAvaliacoesAtual() > 0 ? 'Ver opiniões' : 'Seja o primeiro a avaliar' }}
+              </span>
+            </button>
+
+            <div class="price-tag">{{ formatPrice(j.preco) }}</div>
+
+            @if (estoqueDisponivel() !== null) {
+              <div class="stock-status" [class.stock-out]="estaEsgotado()">
+                <mat-icon>{{ estaEsgotado() ? 'error_outline' : 'check_circle_outline' }}</mat-icon>
+                <span>
+                  {{
+                    estaEsgotado()
+                      ? 'Produto esgotado no momento'
+                      : 'Em estoque (' + estoqueDisponivel() + ' disponíveis)'
+                  }}
+                </span>
+              </div>
+            }
+
+            <p class="product-description">{{ j.descricao }}</p>
+
+            <mat-chip-set aria-label="Características do jogo">
+              @if (j.tabuleiro?.nomeTematico) {
+                <mat-chip>
+                  <mat-icon matChipAvatar>public</mat-icon>
+                  Tabuleiro: {{ j.tabuleiro?.nomeTematico }}
+                </mat-chip>
+              }
+              @if (j.tabuleiro?.material?.nome) {
+                <mat-chip>
+                  <mat-icon matChipAvatar>grid_view</mat-icon>
+                  {{ j.tabuleiro?.material?.nome | titlecase }}
+                </mat-chip>
+              }
+              <mat-chip>
+                <mat-icon matChipAvatar>timer</mat-icon>
+                {{ tipoRelogioLabel() }}
+              </mat-chip>
+              @if (totalPecas() > 0) {
+                <mat-chip>
+                  <mat-icon matChipAvatar>extension</mat-icon>
+                  {{ totalPecas() }} peças no kit
+                </mat-chip>
+              }
+            </mat-chip-set>
+
+            <mat-divider class="buy-divider"></mat-divider>
+
+            @if (!authService.isAdmin()) {
+              <div class="buy-bar">
+                @if (!estaEsgotado()) {
+                  <div class="qty-box" aria-label="Selecionar quantidade">
+                    <button
+                      mat-icon-button
+                      type="button"
+                      (click)="decrementarQuantidade()"
+                      [disabled]="quantidade() <= 1"
+                      aria-label="Diminuir quantidade"
+                    >
+                      <mat-icon>remove</mat-icon>
+                    </button>
+                    <span class="qty-value">{{ quantidade() }}</span>
+                    <button
+                      mat-icon-button
+                      type="button"
+                      (click)="incrementarQuantidade()"
+                      [disabled]="estoqueDisponivel() !== null && quantidade() >= estoqueDisponivel()!"
+                      aria-label="Aumentar quantidade"
+                    >
+                      <mat-icon>add</mat-icon>
+                    </button>
+                  </div>
+                }
+
+                <button
+                  mat-flat-button
+                  color="primary"
+                  type="button"
+                  class="buy-btn"
+                  [disabled]="estaEsgotado() || carrinhoService.processandoJogoId() === j.id"
+                  (click)="adicionarAoCarrinho()"
+                >
+                  <mat-icon matButtonIcon>add_shopping_cart</mat-icon>
+                  <span>{{ estaEsgotado() ? 'Esgotado' : 'Adicionar ao carrinho' }}</span>
+                </button>
+              </div>
+            } @else {
+              <button mat-flat-button color="primary" type="button" (click)="irParaEdicaoAdmin()">
+                <mat-icon matButtonIcon>edit</mat-icon>
+                <span>Editar produto no Admin</span>
+              </button>
+            }
+          </div>
+        </div>
+      </mat-card>
+
+      <!-- Composição técnica -->
+      <mat-card class="specs-card" appearance="outlined">
+        <h2 class="block-heading">Composição do Conjunto</h2>
+
+        <mat-tab-group animationDuration="150ms">
+          <mat-tab label="Tabuleiro">
+            <div class="tab-panel">
+              @if (j.tabuleiro; as tab) {
+                <div class="component-overview">
+                  <app-product-image-placeholder
+                    [imagemUrl]="tab.imagemUrl"
+                    [alt]="tab.nomeTematico || ('Tabuleiro ' + tab.tamanho)"
+                    variant="mini"
+                  ></app-product-image-placeholder>
+                  <div class="component-meta">
+                    @if (tab.nomeTematico) {
+                      <div><strong>Cenário / Linha:</strong> {{ tab.nomeTematico }}</div>
+                    }
+                    <div><strong>Tamanho:</strong> {{ tab.tamanho }}</div>
+                    <div><strong>Material:</strong> {{ tab.material?.nome || 'Não informado' }}</div>
+                    <div><strong>Fabricante:</strong> {{ tab.fabricante?.nome || 'Não informado' }}</div>
+                  </div>
+                </div>
+              } @else {
+                <p class="empty-note">Informações do tabuleiro indisponíveis.</p>
+              }
+            </div>
+          </mat-tab>
+
+          <mat-tab label="Kit de Peças">
+            <div class="tab-panel">
+              @if (j.kitPeca; as kit) {
+                <div class="component-overview">
+                  <app-product-image-placeholder
+                    [imagemUrl]="kit.imagemUrl"
+                    [alt]="kit.nome || 'Kit de peças'"
+                    variant="mini"
+                  ></app-product-image-placeholder>
+                  <div class="component-meta">
+                    @if (kit.nome) {
+                      <div><strong>Kit:</strong> {{ kit.nome }}</div>
+                    }
+                    <div><strong>Fabricante:</strong> {{ kit.fabricante?.nome || 'Não informado' }}</div>
+                    <div><strong>Total de peças:</strong> {{ totalPecas() }} unidades</div>
+                  </div>
+                </div>
+
+                @if (itensBrancos().length > 0 || itensPretos().length > 0) {
+                  <div class="sides-grid">
+                    @if (itensBrancos().length > 0) {
+                      <div class="side-box">
+                        <div class="side-title">Peças Brancas</div>
+                        <mat-list dense>
+                          @for (item of itensBrancos(); track item.id) {
+                            <mat-list-item>
+                              <mat-icon matListItemIcon>extension</mat-icon>
+                              <span matListItemTitle>
+                                {{ item.quantidade }}x {{ item.peca.tipo }}
+                                @if (item.peca.personagem) {
+                                  <strong>— {{ item.peca.personagem }}</strong>
+                                }
+                              </span>
+                              <span matListItemLine>
+                                {{ item.peca.material?.nome || '-' }} • {{ item.peca.alturaCm }}cm × {{ item.peca.diametroCm }}cm
+                              </span>
+                            </mat-list-item>
+                          }
+                        </mat-list>
+                      </div>
+                    }
+
+                    @if (itensPretos().length > 0) {
+                      <div class="side-box">
+                        <div class="side-title">Peças Pretas</div>
+                        <mat-list dense>
+                          @for (item of itensPretos(); track item.id) {
+                            <mat-list-item>
+                              <mat-icon matListItemIcon>extension</mat-icon>
+                              <span matListItemTitle>
+                                {{ item.quantidade }}x {{ item.peca.tipo }}
+                                @if (item.peca.personagem) {
+                                  <strong>— {{ item.peca.personagem }}</strong>
+                                }
+                              </span>
+                              <span matListItemLine>
+                                {{ item.peca.material?.nome || '-' }} • {{ item.peca.alturaCm }}cm × {{ item.peca.diametroCm }}cm
+                              </span>
+                            </mat-list-item>
+                          }
+                        </mat-list>
+                      </div>
+                    }
+                  </div>
+                } @else if (outrosItens().length > 0) {
+                  <mat-list dense>
+                    @for (item of outrosItens(); track item.id) {
+                      <mat-list-item>
+                        <mat-icon matListItemIcon>extension</mat-icon>
+                        <span matListItemTitle>{{ item.quantidade }}x {{ item.peca.tipo }} ({{ item.peca.cor }})</span>
+                      </mat-list-item>
+                    }
+                  </mat-list>
+                }
+              } @else {
+                <p class="empty-note">Informações do kit de peças indisponíveis.</p>
+              }
+            </div>
+          </mat-tab>
+
+          <mat-tab label="Relógio">
+            <div class="tab-panel">
+              @if (j.relogio; as rel) {
+                <div class="component-overview">
+                  <app-product-image-placeholder
+                    [imagemUrl]="rel.imagemUrl"
+                    [alt]="'Relógio ' + rel.modelo"
+                    variant="mini"
+                  ></app-product-image-placeholder>
+                  <div class="component-meta">
+                    <div><strong>Modelo:</strong> {{ rel.modelo }}</div>
+                    <div><strong>Tipo:</strong> {{ tipoRelogioLabel() }}</div>
+                    <div><strong>Dimensões:</strong> {{ rel.dimensoes }}</div>
+                    <div><strong>Fabricante:</strong> {{ rel.fabricante?.nome || 'Não informado' }}</div>
+                    @if (rel.relogioDigital; as dig) {
+                      <div>
+                        <strong>Incremento:</strong> {{ dig.incremento ?? 0 }}s •
+                        <strong>Display Duplo:</strong> {{ dig.displayDuplo ? 'Sim' : 'Não' }} •
+                        <strong>Buzzer:</strong> {{ dig.temBuzzer ? 'Sim' : 'Não' }}
+                      </div>
+                    }
+                    @if (rel.relogioAnalogico; as ana) {
+                      <div>
+                        <strong>Mecanismo:</strong> {{ ana.mecanismo || 'Não informado' }} •
+                        <strong>Bandeira:</strong> {{ ana.temBandeira ? 'Sim' : 'Não' }} •
+                        <strong>Pilha:</strong> {{ ana.necessitaPilha ? 'Sim' : 'Não' }}
+                      </div>
+                    }
+                  </div>
+                </div>
+              } @else {
+                <p class="empty-note">Este jogo de xadrez não inclui relógio.</p>
+              }
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      </mat-card>
+
+      <!-- Seção Completa de Avaliações estilo Mercado Livre -->
+      <app-avaliacoes-section
+        [jogoId]="j.id"
+        [jogoNome]="j.nome"
+        (resumoAtualizado)="onResumoAtualizado($event)"
+      ></app-avaliacoes-section>
+    }
+  </main>
+</div>

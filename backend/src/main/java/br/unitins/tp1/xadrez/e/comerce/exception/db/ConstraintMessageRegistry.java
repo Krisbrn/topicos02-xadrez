@@ -25,13 +25,19 @@ public class ConstraintMessageRegistry {
             Map.entry("uk_tema_slug", new ConstraintFeedback("slug", "Já existe um tema cadastrado com este slug.")),
             Map.entry("uk_pagamento_pedido", new ConstraintFeedback(null, "Já existe um pagamento registrado para este pedido.")),
             Map.entry("uk_lista_desejos_usuario", new ConstraintFeedback(null, "A lista de desejos deste usuário já foi criada.")),
+            Map.entry("uk_avaliacao_usuario_jogo", new ConstraintFeedback(null, "Você já avaliou este produto.")),
+            Map.entry("uk_avaliacao_imagem_key", new ConstraintFeedback(null, "Esta imagem de avaliação já foi registrada.")),
 
             // Constraints FOREIGN KEY
             Map.entry("fk_pedido_usuario", new ConstraintFeedback(null, "Não é possível excluir o usuário pois existem pedidos vinculados a ele.")),
             Map.entry("fk_endereco_usuario", new ConstraintFeedback(null, "Não é possível excluir o usuário pois existem endereços vinculados a ele.")),
             Map.entry("fk_lista_desejos_usuario", new ConstraintFeedback(null, "Não é possível excluir o usuário pois existe uma lista de desejos vinculada a ele.")),
             Map.entry("fk_pedido_item_pedido", new ConstraintFeedback(null, "Não é possível excluir o pedido pois ele possui itens associados.")),
-            Map.entry("fk_pagamento_pedido", new ConstraintFeedback(null, "Não é possível excluir o pedido pois ele possui pagamento registrado."))
+            Map.entry("fk_pagamento_pedido", new ConstraintFeedback(null, "Não é possível excluir o pedido pois ele possui pagamento registrado.")),
+            Map.entry("fk_avaliacao_jogo", new ConstraintFeedback(null, "Não é possível excluir o jogo pois existem avaliações vinculadas a ele.")),
+            Map.entry("fk_avaliacao_usuario", new ConstraintFeedback(null, "Não é possível excluir o usuário pois existem avaliações vinculadas a ele.")),
+            Map.entry("fk_avaliacao_pedido", new ConstraintFeedback(null, "Não é possível excluir o pedido pois existem avaliações vinculadas a ele.")),
+            Map.entry("fk_avaliacao_imagem_avaliacao", new ConstraintFeedback(null, "Não é possível excluir a avaliação pois existem imagens vinculadas a ela."))
     );
 
     private static final List<Map.Entry<String, ConstraintFeedback>> ORDERED_ENTRIES = MESSAGES.entrySet().stream()

@@ -10,6 +10,8 @@ public record JogoXadrezClienteResponseDTO(
     TabuleiroClienteResponseDTO tabuleiro,
     RelogioClienteResponseDTO relogio,
     TemaResumoDTO tema,
-    String imagemUrl
+    String imagemUrl,
+    double mediaAvaliacoes,
+    long totalAvaliacoes
 ) {
 }

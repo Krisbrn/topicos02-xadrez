@@ -1,5 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.service;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
@@ -124,6 +126,87 @@ public class StorageServiceImpl implements StorageService {
 
         s3Client.putObject(request, RequestBody.fromFile(uploadedPath));
         return objectKey;
+    }
+
+    @Override
+    public String validateReviewImage(FileUpload file) {
+        if (file == null || file.uploadedFile() == null) {
+            throw new BadRequestException("Arquivo de imagem é obrigatório.");
+        }
+
+        Path uploadedPath = file.uploadedFile();
+        if (!Files.exists(uploadedPath)) {
+            throw new BadRequestException("Arquivo de imagem inválido ou não encontrado.");
+        }
+
+        long size = file.size();
+        if (size <= 0) {
+            throw new BadRequestException("Arquivo de imagem não pode estar vazio.");
+        }
+        if (size > MAX_FILE_SIZE_BYTES) {
+            throw new BadRequestException("Cada imagem deve ter no máximo 5 MB.");
+        }
+
+        String normalizedMime = normalizeMimeType(file.contentType());
+        if (!ALLOWED_MIME_EXTENSIONS.containsKey(normalizedMime)) {
+            throw new BadRequestException("Tipo de arquivo não suportado. Utilize JPEG, PNG ou WEBP.");
+        }
+
+        if (!matchesMagicBytes(uploadedPath, normalizedMime)) {
+            throw new BadRequestException("O conteúdo do arquivo não corresponde a uma imagem válida (JPEG, PNG ou WEBP).");
+        }
+
+        return normalizedMime;
+    }
+
+    @Override
+    public String uploadReviewImage(Long avaliacaoId, FileUpload file) {
+        String normalizedMime = validateReviewImage(file);
+        String extension = ALLOWED_MIME_EXTENSIONS.get(normalizedMime);
+
+        String objectKey = String.format("reviews/avaliacoes/%d/%s.%s",
+                avaliacaoId,
+                UUID.randomUUID(),
+                extension);
+
+        PutObjectRequest request = PutObjectRequest.builder()
+                .bucket(bucketName)
+                .key(objectKey)
+                .contentType(normalizedMime)
+                .build();
+
+        s3Client.putObject(request, RequestBody.fromFile(file.uploadedFile()));
+        return objectKey;
+    }
+
+    private boolean matchesMagicBytes(Path filePath, String normalizedMime) {
+        byte[] header = new byte[12];
+        int bytesRead;
+        try (InputStream in = Files.newInputStream(filePath)) {
+            bytesRead = in.readNBytes(header, 0, header.length);
+        } catch (IOException e) {
+            return false;
+        }
+
+        return switch (normalizedMime) {
+            case "image/jpeg" -> bytesRead >= 3
+                    && (header[0] & 0xFF) == 0xFF
+                    && (header[1] & 0xFF) == 0xD8
+                    && (header[2] & 0xFF) == 0xFF;
+            case "image/png" -> bytesRead >= 8
+                    && (header[0] & 0xFF) == 0x89
+                    && header[1] == 0x50
+                    && header[2] == 0x4E
+                    && header[3] == 0x47
+                    && header[4] == 0x0D
+                    && header[5] == 0x0A
+                    && header[6] == 0x1A
+                    && header[7] == 0x0A;
+            case "image/webp" -> bytesRead >= 12
+                    && header[0] == 'R' && header[1] == 'I' && header[2] == 'F' && header[3] == 'F'
+                    && header[8] == 'W' && header[9] == 'E' && header[10] == 'B' && header[11] == 'P';
+            default -> false;
+        };
     }
 
     @Override

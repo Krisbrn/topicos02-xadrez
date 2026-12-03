@@ -267,7 +267,20 @@
                   <span class="pill pill-muted">{{ getRelogioBadge(jogo) }}</span>
                 </div>
 
-                <h3 class="product-title">{{ jogo.nome }}</h3>
+                <h3 class="product-title">
+                  <a [routerLink]="['/produtos', jogo.id]" style="color: inherit; text-decoration: none;">
+                    {{ jogo.nome }}
+                  </a>
+                </h3>
+                @if ((jogo.totalAvaliacoes ?? 0) > 0) {
+                  <app-star-rating
+                    [value]="jogo.mediaAvaliacoes ?? 0"
+                    [readonly]="true"
+                    [showValue]="true"
+                    [count]="jogo.totalAvaliacoes ?? 0"
+                    size="sm"
+                  ></app-star-rating>
+                }
                 <p class="product-brand">{{ getFabricantePrincipal(jogo) }}</p>
                 <p class="product-description">{{ jogo.descricao }}</p>
               </mat-card-content>
