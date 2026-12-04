@@ -41,7 +41,7 @@
 
         @if (authService.isAuthenticated()) {
           @if (authService.hasRole('ADMIN')) {
-            <a mat-stroked-button routerLink="/admin/pedidos">
+            <a mat-stroked-button routerLink="/admin/dashboard">
               <mat-icon matButtonIcon>admin_panel_settings</mat-icon>
               <span>Painel Admin</span>
             </a>
@@ -73,7 +73,7 @@
               </a>
             }
             @if (authService.isAdmin()) {
-              <a mat-menu-item routerLink="/admin/pedidos">
+              <a mat-menu-item routerLink="/admin/dashboard">
                 <mat-icon>dashboard</mat-icon>
                 <span>Painel Administrativo</span>
               </a>

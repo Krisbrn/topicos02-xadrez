@@ -89,8 +89,15 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'pedidos',
+        redirectTo: 'dashboard',
         pathMatch: 'full'
+      },
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/dashboard/dashboard-admin.component').then(
+            (m) => m.DashboardAdminComponent
+          )
       },
       // A. Gestão de Pedidos e Simulação de Pagamentos
       {

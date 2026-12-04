@@ -49,6 +49,13 @@
   <mat-sidenav-container class="admin-container">
     <mat-sidenav [opened]="sidebarOpened" mode="side" class="admin-sidenav">
       <mat-nav-list class="sidenav-list">
+        <!-- Visão Geral -->
+        <div class="nav-section-title">Visão Geral</div>
+        <a mat-list-item routerLink="/admin/dashboard" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>dashboard</mat-icon>
+          <span matListItemTitle>Dashboard</span>
+        </a>
+
         <!-- Vendas e Pagamentos -->
         <div class="nav-section-title">Vendas & Pagamentos</div>
         <a mat-list-item routerLink="/admin/pedidos" routerLinkActive="active-link">

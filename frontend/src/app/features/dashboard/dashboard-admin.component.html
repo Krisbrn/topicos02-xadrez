@@ -1,0 +1,317 @@
+<section class="dashboard-page">
+  <header class="dash-header">
+    <div>
+      <h1 class="dash-title">
+        <mat-icon>dashboard</mat-icon>
+        <span>Dashboard Administrativo</span>
+      </h1>
+      <p class="dash-subtitle">
+        Visão geral de vendas, pedidos pendentes, estoque e reputação da Gambito Store.
+      </p>
+    </div>
+
+    <div class="dash-controls">
+      <mat-button-toggle-group
+        [value]="periodoSelecionado()"
+        (change)="alterarPeriodo($event.value)"
+        aria-label="Período do dashboard"
+      >
+        @for (p of periodos; track p.valor) {
+          <mat-button-toggle [value]="p.valor">{{ p.label }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="carregando()"
+        (click)="carregar()"
+        aria-label="Atualizar indicadores"
+      >
+        <mat-icon matButtonIcon>refresh</mat-icon>
+        <span>Atualizar</span>
+      </button>
+    </div>
+  </header>
+
+  @if (carregando() && !dados()) {
+    <div class="state-box">
+      <mat-spinner diameter="42"></mat-spinner>
+      <p>Carregando indicadores da loja...</p>
+    </div>
+  } @else if (erro() && !dados()) {
+    <mat-card class="state-box" appearance="outlined">
+      <mat-icon class="state-icon">cloud_off</mat-icon>
+      <h2>Erro ao carregar dashboard</h2>
+      <p>{{ erro() }}</p>
+      <button mat-flat-button color="primary" type="button" (click)="carregar()">
+        Tentar novamente
+      </button>
+    </mat-card>
+  } @else if (dados(); as d) {
+    <!-- Faixa 1: KPIs -->
+    <div class="kpi-grid">
+      <mat-card class="kpi-card" appearance="outlined">
+        <div class="kpi-head">
+          <span class="kpi-label">Receita Confirmada ({{ d.periodoDias }}d)</span>
+          <mat-icon class="kpi-icon kpi-green">payments</mat-icon>
+        </div>
+        <div class="kpi-value">{{ formatPrice(d.kpis.receitaConfirmada) }}</div>
+        <div class="kpi-foot">Ticket médio: <strong>{{ formatPrice(d.kpis.ticketMedio) }}</strong></div>
+      </mat-card>
+
+      <mat-card class="kpi-card" appearance="outlined">
+        <div class="kpi-head">
+          <span class="kpi-label">Pedidos no Período</span>
+          <mat-icon class="kpi-icon kpi-blue">shopping_bag</mat-icon>
+        </div>
+        <div class="kpi-value">{{ d.kpis.totalPedidosPeriodo }}</div>
+        <div class="kpi-foot">
+          {{ d.kpis.pedidosEntreguesPeriodo }} entregues • {{ d.kpis.pedidosEmEntrega }} em entrega
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card kpi-clickable" appearance="outlined" routerLink="/admin/pedidos">
+        <div class="kpi-head">
+          <span class="kpi-label">Ações Pendentes</span>
+          <mat-icon class="kpi-icon kpi-amber">pending_actions</mat-icon>
+        </div>
+        <div class="kpi-value">{{ totalAcoesPendentes() }}</div>
+        <div class="kpi-foot">
+          {{ d.kpis.pedidosProntosParaEnvio }} prontos p/ envio • {{ d.kpis.pedidosAguardandoPagamento }} aguardando pagto
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card" appearance="outlined">
+        <div class="kpi-head">
+          <span class="kpi-label">Saúde da Loja</span>
+          <mat-icon class="kpi-icon kpi-slate">insights</mat-icon>
+        </div>
+        <div class="kpi-value">{{ d.kpis.totalClientes }} <small>clientes</small></div>
+        <div class="kpi-foot">
+          ★ {{ d.kpis.mediaAvaliacoes | number: '1.1-1' }} ({{ d.kpis.totalAvaliacoesAtivas }} aval.) •
+          {{ d.kpis.cuponsAtivos }} cupons ativos
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Faixa 2: Gráfico de Receita + Distribuição por Status -->
+    <div class="charts-grid">
+      <mat-card class="panel-card" appearance="outlined">
+        <div class="panel-head">
+          <div>
+            <h2>Evolução da Receita Confirmada</h2>
+            <p>Pedidos pagos, enviados ou entregues nos últimos {{ d.periodoDias }} dias</p>
+          </div>
+          <span class="pill-total">{{ formatPrice(d.kpis.receitaConfirmada) }}</span>
+        </div>
+        <mat-divider></mat-divider>
+
+        @if (!possuiReceitaNoGrafico()) {
+          <div class="empty-panel">
+            <mat-icon>bar_chart</mat-icon>
+            <p>Nenhuma venda confirmada registrada neste período.</p>
+          </div>
+        } @else {
+          <div class="bar-chart" role="img" aria-label="Gráfico de barras da receita confirmada no período">
+            @for (barra of barrasGrafico(); track $index) {
+              <div class="bar-col" [matTooltip]="barra.tooltip" matTooltipPosition="above">
+                <div class="bar-track">
+                  <div
+                    class="bar-fill"
+                    [class.bar-empty]="barra.receita === 0"
+                    [style.height.%]="barra.alturaPct"
+                  ></div>
+                </div>
+                <span class="bar-label">{{ barra.label }}</span>
+              </div>
+            }
+          </div>
+        }
+      </mat-card>
+
+      <mat-card class="panel-card" appearance="outlined">
+        <div class="panel-head">
+          <div>
+            <h2>Pedidos por Status</h2>
+            <p>Distribuição no período selecionado</p>
+          </div>
+          <a mat-button color="primary" routerLink="/admin/pedidos">Ver todos</a>
+        </div>
+        <mat-divider></mat-divider>
+
+        <div class="status-list">
+          @for (item of d.pedidosPorStatus; track item.status) {
+            <div class="status-row">
+              <div class="status-row-top">
+                <span class="status-badge" [ngClass]="statusClass(item.status)">
+                  {{ statusLabel(item.status) }}
+                </span>
+                <span class="status-nums">
+                  <strong>{{ item.quantidade }}</strong>
+                  <small>({{ formatPrice(item.valorTotal) }})</small>
+                </span>
+              </div>
+              <div class="progress-track">
+                <div
+                  class="progress-fill"
+                  [ngClass]="statusClass(item.status)"
+                  [style.width.%]="percentualStatus(item.quantidade)"
+                ></div>
+              </div>
+            </div>
+          }
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Faixa 3: Top Jogos + Alertas de Estoque -->
+    <div class="two-col-grid">
+      <mat-card class="panel-card" appearance="outlined">
+        <div class="panel-head">
+          <div>
+            <h2>Top Jogos Mais Vendidos</h2>
+            <p>Ranking por unidades vendidas no período</p>
+          </div>
+          <a mat-button color="primary" routerLink="/admin/jogo-xadrez">Catálogo</a>
+        </div>
+        <mat-divider></mat-divider>
+
+        @if (d.topJogosVendidos.length === 0) {
+          <div class="empty-panel">
+            <mat-icon>emoji_events</mat-icon>
+            <p>Ainda não há vendas confirmadas neste período para montar o ranking.</p>
+          </div>
+        } @else {
+          <div class="list-rows">
+            @for (jogo of d.topJogosVendidos; track jogo.jogoId; let i = $index) {
+              <div class="item-row">
+                <span class="rank-num">#{{ i + 1 }}</span>
+                <app-image-thumbnail [imagemUrl]="jogo.imagemUrl" [alt]="jogo.nome"></app-image-thumbnail>
+                <div class="item-info">
+                  <a class="item-name" [routerLink]="['/admin/jogo-xadrez/editar', jogo.jogoId]">
+                    {{ jogo.nome }}
+                  </a>
+                  <span class="item-meta">
+                    {{ jogo.unidadesVendidas }} {{ jogo.unidadesVendidas === 1 ? 'unidade' : 'unidades' }} •
+                    Estoque: {{ jogo.estoqueDisponivel }}
+                  </span>
+                </div>
+                <strong class="item-value">{{ formatPrice(jogo.receitaTotal) }}</strong>
+              </div>
+            }
+          </div>
+        }
+      </mat-card>
+
+      <mat-card class="panel-card" appearance="outlined">
+        <div class="panel-head">
+          <div>
+            <h2>Alertas de Estoque</h2>
+            <p>
+              {{ d.kpis.jogosEsgotados }} esgotados • {{ d.kpis.jogosEstoqueBaixo }} com estoque baixo (≤ 5)
+            </p>
+          </div>
+          <a mat-button color="primary" routerLink="/admin/jogo-xadrez">Gerenciar</a>
+        </div>
+        <mat-divider></mat-divider>
+
+        @if (d.alertasEstoque.length === 0) {
+          <div class="empty-panel ok-panel">
+            <mat-icon>check_circle</mat-icon>
+            <p>Estoque saudável! Todos os {{ d.kpis.totalJogosAtivos }} jogos ativos têm mais de 5 unidades.</p>
+          </div>
+        } @else {
+          <div class="list-rows">
+            @for (alerta of d.alertasEstoque; track alerta.jogoId) {
+              <div class="item-row">
+                <app-image-thumbnail [imagemUrl]="alerta.imagemUrl" [alt]="alerta.nome"></app-image-thumbnail>
+                <div class="item-info">
+                  <span class="item-name">{{ alerta.nome }}</span>
+                  <span class="item-meta">{{ formatPrice(alerta.preco) }}</span>
+                </div>
+                <span
+                  class="stock-pill"
+                  [class.stock-zero]="alerta.estoqueDisponivel <= 0"
+                >
+                  {{ alerta.estoqueDisponivel <= 0 ? 'Esgotado' : alerta.estoqueDisponivel + ' un.' }}
+                </span>
+                <a
+                  mat-stroked-button
+                  color="primary"
+                  [routerLink]="['/admin/jogo-xadrez/editar', alerta.jogoId]"
+                >
+                  Repor
+                </a>
+              </div>
+            }
+          </div>
+        }
+      </mat-card>
+    </div>
+
+    <!-- Faixa 4: Pedidos Recentes -->
+    <mat-card class="panel-card" appearance="outlined">
+      <div class="panel-head">
+        <div>
+          <h2>Pedidos Recentes</h2>
+          <p>Últimas movimentações registradas na loja</p>
+        </div>
+        <a mat-stroked-button color="primary" routerLink="/admin/pedidos">
+          <mat-icon matButtonIcon>open_in_new</mat-icon>
+          <span>Gerenciar Pedidos</span>
+        </a>
+      </div>
+      <mat-divider></mat-divider>
+
+      @if (d.pedidosRecentes.length === 0) {
+        <div class="empty-panel">
+          <mat-icon>receipt_long</mat-icon>
+          <p>Nenhum pedido registrado até o momento.</p>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="recent-table">
+            <thead>
+              <tr>
+                <th>Pedido</th>
+                <th>Cliente</th>
+                <th>Data</th>
+                <th>Unidades</th>
+                <th>Status</th>
+                <th class="num-col">Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of d.pedidosRecentes; track p.id) {
+                <tr>
+                  <td><strong>#{{ p.id }}</strong></td>
+                  <td>
+                    <div class="client-cell">
+                      <span>{{ p.clienteNome || 'Cliente' }}</span>
+                      @if (p.clienteEmail) {
+                        <small>{{ p.clienteEmail }}</small>
+                      }
+                    </div>
+                  </td>
+                  <td>{{ p.dataCadastro ? (p.dataCadastro | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
+                  <td>{{ p.totalUnidades }}</td>
+                  <td>
+                    <span class="status-badge" [ngClass]="statusClass(p.status)">
+                      {{ statusLabel(p.status) }}
+                    </span>
+                  </td>
+                  <td class="num-col"><strong>{{ formatPrice(p.valorTotal) }}</strong></td>
+                  <td class="num-col">
+                    <a mat-button color="primary" [routerLink]="['/admin/pedidos', p.id]">Abrir</a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </mat-card>
+  }
+</section>
