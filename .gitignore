@@ -3,6 +3,8 @@ node_modules/
 .pnp
 .pnp.js
 
+*.tar.gz
+
 # Build outputs
 dist/
 tmp/
