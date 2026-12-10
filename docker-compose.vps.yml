@@ -1,0 +1,174 @@
+# Stack completa Gambito Store otimizada para VPS mínima (2 vCPU / 4 GB RAM + 2 GB swap)
+# Uso:
+#   cp .env.vps.example .env.vps   # edite PUBLIC_FRONTEND_URL, PUBLIC_KEYCLOAK_URL e senhas
+#   docker compose --env-file .env.vps -f docker-compose.vps.yml up -d
+#
+# Se construir as imagens em outra máquina e importar/enviar para a VPS,
+# use --no-build (ou defina BACKEND_IMAGE / FRONTEND_IMAGE no .env.vps).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: gambito-postgres
+    restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - max_connections=50
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-topicos1}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-123456}
+      POSTGRES_DB: ${POSTGRES_DB:-topicos1db}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-topicos1} -d ${POSTGRES_DB:-topicos1db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: gambito-redis
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory
+      - 128mb
+      - --maxmemory-policy
+      - allkeys-lru
+    volumes:
+      - redis_data:/data
+    mem_limit: 192m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    container_name: gambito-seaweedfs
+    restart: unless-stopped
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json
+    volumes:
+      - ./backend/docker/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+      - seaweed_data:/data
+    mem_limit: 256m
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0.2
+    container_name: gambito-keycloak
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/opt/keycloak/bin/start-keycloak.sh"]
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      JAVA_OPTS_APPEND: "-Djava.net.preferIPv4Stack=true -Xms256m -Xmx512m"
+      KC_HOSTNAME: ${PUBLIC_KEYCLOAK_URL:?Defina PUBLIC_KEYCLOAK_URL no .env.vps}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_PROXY_HEADERS: "xforwarded"
+      FRONTEND_URL: ${PUBLIC_FRONTEND_URL:?Defina PUBLIC_FRONTEND_URL no .env.vps}
+      KEYCLOAK_SSL_REQUIRED: ${KEYCLOAK_SSL_REQUIRED:-none}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:-jOMaZxFV2yr83XoTNIwoFnObpn8cRxKf}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    ports:
+      - "${KEYCLOAK_PORT:-8180}:8080"
+    volumes:
+      - ./backend/realm-export.json:/opt/keycloak/templates/realm-export.json:ro
+      - ./backend/docker/keycloak/start-keycloak.sh:/opt/keycloak/bin/start-keycloak.sh:ro
+      - keycloak_data:/opt/keycloak/data
+    mem_limit: 900m
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /realms/xadrez-e-comerce HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && IFS= read -r s <&3 && [[ \"$$s\" == *'200'* ]]",
+        ]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 10
+
+  backend:
+    image: ${BACKEND_IMAGE:-gambito-backend:latest}
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: gambito-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_started
+    environment:
+      JAVA_OPTS_APPEND: "-Dquarkus.http.host=0.0.0.0 -Djava.util.logging.manager=org.jboss.logmanager.LogManager -Xms192m -Xmx384m"
+      QUARKUS_DATASOURCE_JDBC_URL: "jdbc:postgresql://postgres:5432/${POSTGRES_DB:-topicos1db}"
+      QUARKUS_DATASOURCE_USERNAME: ${POSTGRES_USER:-topicos1}
+      QUARKUS_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-123456}
+      QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION: ${DB_GENERATION:-drop-and-create}
+      _PROD_QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION: ${DB_GENERATION:-drop-and-create}
+      QUARKUS_HIBERNATE_ORM_SQL_LOAD_SCRIPT: ${DB_LOAD_SCRIPT:-import.sql}
+      QUARKUS_REDIS_HOSTS: "redis://redis:6379"
+      QUARKUS_S3_ENDPOINT_OVERRIDE: "http://seaweedfs:8333"
+      QUARKUS_S3_AWS_CREDENTIALS_STATIC_PROVIDER_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-dev-access-key}
+      QUARKUS_S3_AWS_CREDENTIALS_STATIC_PROVIDER_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-dev-secret-key}
+      QUARKUS_OIDC_AUTH_SERVER_URL: "http://keycloak:8080/realms/xadrez-e-comerce"
+      QUARKUS_OIDC_CREDENTIALS_SECRET: ${KEYCLOAK_CLIENT_SECRET:-jOMaZxFV2yr83XoTNIwoFnObpn8cRxKf}
+      QUARKUS_OIDC_AUTHENTICATION_REDIRECT_PATH: "${PUBLIC_FRONTEND_URL}/api/auth/login"
+      QUARKUS_OIDC_LOGOUT_POST_LOGOUT_PATH: "${PUBLIC_FRONTEND_URL}/"
+      QUARKUS_KEYCLOAK_ADMIN_CLIENT_SERVER_URL: "http://keycloak:8080"
+      QUARKUS_KEYCLOAK_ADMIN_CLIENT_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:-jOMaZxFV2yr83XoTNIwoFnObpn8cRxKf}
+      APP_FRONTEND_URL: ${PUBLIC_FRONTEND_URL}
+      QUARKUS_HTTP_CORS_ORIGINS: ${PUBLIC_FRONTEND_URL}
+      APP_MAIL_ENABLED: ${APP_MAIL_ENABLED:-false}
+      MAIL_HOST: ${MAIL_HOST:-localhost}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+    mem_limit: 768m
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /auth/me HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && IFS= read -r s <&3 && [[ \"$$s\" == *'200'* ]]",
+        ]
+      interval: 20s
+      timeout: 5s
+      start_period: 40s
+      retries: 5
+
+  frontend:
+    image: ${FRONTEND_IMAGE:-gambito-frontend:latest}
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: gambito-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      API_UPSTREAM: "backend:8080"
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    mem_limit: 128m
+
+volumes:
+  pgdata:
+  redis_data:
+  seaweed_data:
+  keycloak_data:

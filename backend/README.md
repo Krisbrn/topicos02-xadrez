@@ -27,15 +27,15 @@ Serviços iniciados:
 - **SeaweedFS (S3)**: API S3 em `http://localhost:8333` / Filer UI em `http://localhost:8888` (credenciais em [`docker/seaweedfs/s3.json`](docker/seaweedfs/s3.json))
 - **MailHog**: SMTP `1025` / Web UI `http://localhost:8025`
 
-### Provisionar Usuários de Desenvolvimento no Keycloak
+### Provisionar Usuários de Desenvolvimento e Google IdP no Keycloak
 
-Com o Keycloak já inicializado, execute:
+Para habilitar o **login com Google**, copie [`.env.example`](.env.example) para `backend/.env` (ignorado pelo Git) e preencha `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` (com Redirect URI `http://localhost:8180/realms/xadrez-e-comerce/broker/google/endpoint` no Google Cloud Console). Em seguida, com o Keycloak já inicializado, execute:
 
 ```bash
 ./setup-keycloak-users.sh
 ```
 
-Isso garante os usuários de desenvolvimento (`admin`/`admin123` e `cliente`/`cliente123`) e a configuração de `post.logout.redirect.uris` no client `backend-api`.
+Isso garante os usuários de desenvolvimento (`admin`/`admin123` e `cliente`/`cliente123`), `post.logout.redirect.uris` no client `backend-api`, a configuração do Identity Provider `google` + mapper `google-name-to-nome` e o host SMTP `mailhog`.
 
 ---
 
@@ -77,7 +77,8 @@ Todos os paths seguem `kebab-case`, organizados em autenticação BFF (`/auth`),
 A autenticação é centralizada no backend via `quarkus-oidc` (`application-type=hybrid`), orquestrando Authorization Code + PKCE (`S256`) com o Keycloak e gravando cookies criptografados `HttpOnly; SameSite=Lax`, além de aceitar Bearer JWT (Swagger UI / clientes REST). Detalhes em [`../AUTENTICACAO.md`](../AUTENTICACAO.md).
 
 - `GET /auth/me` (`@PermitAll`) — retorna estado da sessão e dados do usuário autenticado
-- `GET /auth/login` (`@Authenticated`) — inicia o fluxo OIDC no Keycloak e redireciona pós-login para o frontend (`/admin/pedidos` ou `/em-obras`)
+- `GET /auth/providers` (`@PermitAll`) — informa provedores sociais habilitados (`googleEnabled`)
+- `GET /auth/login` (`@Authenticated`) — inicia o fluxo OIDC no Keycloak (suporta `?kc_idp_hint=google`) e redireciona pós-login para o frontend (`/admin/pedidos` ou `/`)
 - `GET /auth/logout` (nativo `quarkus-oidc`) — encerra cookies de sessão e sessão SSO no Keycloak
 
 ### Admin (`/admin`, exige role `ADMIN`)

@@ -10,14 +10,20 @@ describe('LoginComponent', () => {
   let authServiceMock: {
     login: ReturnType<typeof vi.fn>;
     loginWithGoogle: ReturnType<typeof vi.fn>;
+    getProviders: ReturnType<typeof vi.fn>;
   };
 
-  beforeEach(async () => {
+  async function createComponent(
+    queryParams: Record<string, string> = {},
+    googleEnabled = true
+  ): Promise<void> {
     authServiceMock = {
       login: vi.fn(),
-      loginWithGoogle: vi.fn()
+      loginWithGoogle: vi.fn(),
+      getProviders: vi.fn().mockResolvedValue({ googleEnabled })
     };
 
+    TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
       imports: [LoginComponent],
       providers: [
@@ -26,7 +32,7 @@ describe('LoginComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {
-              queryParamMap: convertToParamMap({})
+              queryParamMap: convertToParamMap(queryParams)
             }
           }
         },
@@ -36,6 +42,12 @@ describe('LoginComponent', () => {
 
     fixture = TestBed.createComponent(LoginComponent);
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  beforeEach(async () => {
+    await createComponent();
   });
 
   it('deve exibir opções de login tradicional e login com Google', () => {
@@ -50,9 +62,27 @@ describe('LoginComponent', () => {
     expect(fixture.componentInstance.redirectingProvider()).toBe('keycloak');
   });
 
-  it('deve acionar login com Google ao chamar entrarComGoogle()', () => {
+  it('deve acionar login com Google ao chamar entrarComGoogle() quando habilitado', () => {
     fixture.componentInstance.entrarComGoogle();
     expect(authServiceMock.loginWithGoogle).toHaveBeenCalledTimes(1);
     expect(fixture.componentInstance.redirectingProvider()).toBe('google');
+  });
+
+  it('deve manter o botão Google visível porém desabilitado com aviso quando provedor estiver inativo', async () => {
+    await createComponent({}, false);
+
+    const googleButton = fixture.nativeElement.querySelector('.google-button') as HTMLButtonElement;
+    expect(googleButton).toBeTruthy();
+    expect(googleButton.disabled).toBe(true);
+    expect(fixture.nativeElement.textContent as string).toContain('Login com Google indisponível no momento');
+
+    fixture.componentInstance.entrarComGoogle();
+    expect(authServiceMock.loginWithGoogle).not.toHaveBeenCalled();
+  });
+
+  it('deve exibir mensagem de cancelamento quando retornar com error=access_denied', async () => {
+    await createComponent({ error: 'access_denied' }, true);
+
+    expect(fixture.nativeElement.textContent as string).toContain('O login foi cancelado.');
   });
 });

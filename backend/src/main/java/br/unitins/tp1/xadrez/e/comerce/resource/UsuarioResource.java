@@ -125,8 +125,13 @@ public class UsuarioResource {
             }
         }
 
-        if (keycloakUser.getFirstName() != null && !keycloakUser.getFirstName().isBlank()) {
-            return keycloakUser.getFirstName();
+        String firstName = keycloakUser.getFirstName();
+        String lastName = keycloakUser.getLastName();
+        if (firstName != null && !firstName.isBlank()) {
+            if (lastName != null && !lastName.isBlank()) {
+                return (firstName.trim() + " " + lastName.trim()).trim();
+            }
+            return firstName.trim();
         }
 
         if (nomeFallback != null && !nomeFallback.isBlank()) {

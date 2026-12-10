@@ -34,3 +34,25 @@ npm test
 # Build de produção (saída em dist/)
 npm run build
 ```
+
+---
+
+## 🐳 Executando com Nginx (Docker — Pavimentação para VPS)
+
+O [`Dockerfile`](Dockerfile) constrói o bundle de produção do Angular e o serve via **Nginx** com [`nginx.conf.template`](nginx.conf.template) (fallback SPA, compressão gzip, limite de upload de `30m`, buffers dimensionados para cookies OIDC `q_session*` e proxy `/api/*` parametrizado por `API_UPSTREAM`).
+
+### Testar localmente substituindo o `ng serve` (porta `4200`)
+
+Com o backend Quarkus em execução no host (`cd backend && ./mvnw quarkus:dev`):
+
+```bash
+cd frontend
+docker build -t gambito-frontend-nginx .
+docker run --rm -p 4200:80 \
+  --add-host=host.docker.internal:host-gateway \
+  -e API_UPSTREAM=host.docker.internal:8080 \
+  gambito-frontend-nginx
+```
+
+- Acesse `http://localhost:4200/` (mantém a mesma origem/porta configurada no Keycloak local).
+- Em Docker Compose / VPS (com o backend containerizado na mesma rede Docker), basta definir `-e API_UPSTREAM=backend:8080`.

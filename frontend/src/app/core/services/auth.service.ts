@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { AuthSessionResponse, AuthUser } from '../models/auth.model';
+import { AuthProvidersResponse, AuthSessionResponse, AuthUser } from '../models/auth.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -67,6 +67,22 @@ export class AuthService {
 
   canPurchase(): boolean {
     return !this.isAdminSignal();
+  }
+
+  async getProviders(): Promise<AuthProvidersResponse> {
+    if (typeof window === 'undefined') {
+      return { googleEnabled: false };
+    }
+
+    try {
+      const response = await firstValueFrom(
+        this.http.get<AuthProvidersResponse>(`${this.authBaseUrl}/providers`)
+      );
+      return { googleEnabled: Boolean(response?.googleEnabled) };
+    } catch (error) {
+      console.error('Erro ao consultar provedores de autenticação no backend:', error);
+      return { googleEnabled: false };
+    }
   }
 
   getLoginUrl(idpHint?: string): string {

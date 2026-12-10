@@ -11,6 +11,10 @@ export interface AuthSessionResponse {
   user: AuthUser | null;
 }
 
+export interface AuthProvidersResponse {
+  googleEnabled: boolean;
+}
+
 export interface AuthState {
   isAuthenticated: boolean;
   user: AuthUser | null;

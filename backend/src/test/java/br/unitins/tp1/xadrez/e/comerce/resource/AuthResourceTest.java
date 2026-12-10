@@ -5,14 +5,51 @@ import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.nullValue;
+import static org.mockito.Mockito.reset;
+import static org.mockito.Mockito.when;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import br.unitins.tp1.xadrez.e.comerce.service.KeycloakAdminService;
+import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 
 @QuarkusTest
 class AuthResourceTest {
+
+    @InjectMock
+    KeycloakAdminService keycloakAdminService;
+
+    @BeforeEach
+    void setUp() {
+        reset(keycloakAdminService);
+    }
+
+    @Test
+    void shouldReturnGoogleProviderEnabledWhenKeycloakReportsEnabled() {
+        when(keycloakAdminService.isIdentityProviderEnabled("google")).thenReturn(true);
+
+        given()
+                .when()
+                .get("/auth/providers")
+                .then()
+                .statusCode(200)
+                .body("googleEnabled", is(true));
+    }
+
+    @Test
+    void shouldReturnGoogleProviderDisabledWhenKeycloakReportsDisabled() {
+        when(keycloakAdminService.isIdentityProviderEnabled("google")).thenReturn(false);
+
+        given()
+                .when()
+                .get("/auth/providers")
+                .then()
+                .statusCode(200)
+                .body("googleEnabled", is(false));
+    }
 
     @Test
     void shouldReturnUnauthenticatedSessionForAnonymousUser() {

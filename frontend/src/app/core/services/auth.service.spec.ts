@@ -88,4 +88,25 @@ describe('AuthService (BFF)', () => {
     expect(service.getLoginUrl()).toBe('/api/auth/login');
     expect(service.getLoginUrl('google')).toBe('/api/auth/login?kc_idp_hint=google');
   });
+
+  it('deve consultar /api/auth/providers e retornar googleEnabled=true quando habilitado', async () => {
+    const providersPromise = service.getProviders();
+
+    const req = httpMock.expectOne('/api/auth/providers');
+    expect(req.request.method).toBe('GET');
+    req.flush({ googleEnabled: true });
+
+    const providers = await providersPromise;
+    expect(providers).toEqual({ googleEnabled: true });
+  });
+
+  it('deve retornar googleEnabled=false em caso de falha ao consultar /api/auth/providers', async () => {
+    const providersPromise = service.getProviders();
+
+    const req = httpMock.expectOne('/api/auth/providers');
+    req.flush('Erro interno', { status: 503, statusText: 'Service Unavailable' });
+
+    const providers = await providersPromise;
+    expect(providers).toEqual({ googleEnabled: false });
+  });
 });

@@ -72,7 +72,7 @@ O Keycloak sobe via Docker Compose em [`backend/docker-compose.yml`](file:///hom
 | **SSO Session Idle / Max** | `1800s` (30 min) / `36000s` (10h) | Expiração da sessão SSO por ociosidade e tempo máximo |
 | **Auto-registro e Recuperação** | Habilitados | `registrationAllowed: true`, `resetPasswordAllowed: true`, `loginWithEmailAllowed: true` |
 | **Política de Senha** | Forte (8+ chars) | Mín. 8 caracteres, maiúscula, minúscula, dígito e especial |
-| **Login Social (IdP)** | Google (`alias: google`) | Habilitado na página de login do Keycloak |
+| **Login Social (IdP)** | Google (`alias: google`) | Habilitado quando `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` estão definidos em `backend/.env` (com mapper `google-name-to-nome` gravando o claim `name` no atributo `nome` e confirmação explícita para vinculação de e-mail existente via MailHog) |
 
 ### 2.2. Client Confidencial Único (`backend-api`)
 
@@ -100,7 +100,24 @@ Toda a autenticação da aplicação passa pelo client confidencial **`backend-a
 | `admin` | `admin@xadrez.com` | `ADMIN` (+ `CLIENTE`) | `Fedora45@` | `admin123` |
 | `cliente` | `cliente@xadrez.com` | `CLIENTE` | `Cliente123@` | `cliente123` |
 
-O script [`backend/setup-keycloak-users.sh`](file:///home/leon/Unitins/topicos/chess/topicos02-xadrez/backend/setup-keycloak-users.sh) configura os usuários de desenvolvimento e garante o atributo `post.logout.redirect.uris: "+"` no client `backend-api` em containers já existentes.
+O script [`backend/setup-keycloak-users.sh`](backend/setup-keycloak-users.sh) configura os usuários de desenvolvimento, garante `post.logout.redirect.uris: "+"` no client `backend-api`, configura o Identity Provider `google` + mapper `google-name-to-nome` a partir de `backend/.env` e mantém o SMTP do realm apontando para `mailhog:1025`.
+
+### 2.5. Configuração do Login Social com Google (Google Cloud Console + `.env`)
+
+1. No **Google Cloud Console** (*APIs & Services → Credentials → OAuth 2.0 Client ID — Web application*):
+   - **Authorized JavaScript origins:** `http://localhost:8180`
+   - **Authorized redirect URIs:** `http://localhost:8180/realms/xadrez-e-comerce/broker/google/endpoint`
+2. Copie [`backend/.env.example`](backend/.env.example) para `backend/.env` (ignorado pelo Git) e defina:
+   ```env
+   GOOGLE_CLIENT_ID=<seu-client-id>
+   GOOGLE_CLIENT_SECRET=<seu-client-secret>
+   ```
+3. Suba/recrie o container do Keycloak e execute o provisionamento:
+   ```bash
+   cd backend && docker compose up -d --force-recreate keycloak && ./setup-keycloak-users.sh
+   ```
+   - O entrypoint [`backend/docker/keycloak/start-keycloak.sh`](backend/docker/keycloak/start-keycloak.sh) injeta as credenciais em `realm-export.json` na inicialização; se ausentes, desabilita o IdP Google preservando o login tradicional.
+   - Em contas cujo e-mail já existe no Keycloak, o fluxo `first broker login` mantém a **confirmação explícita** padrão (verificação por e-mail via MailHog em `http://localhost:8025` ou reautenticação por senha).
 
 ---
 
@@ -132,7 +149,7 @@ sequenceDiagram
     API->>KC: POST /token (server-to-server: code + code_verifier + client_secret)
     KC-->>API: id_token + access_token + refresh_token
     API->>API: Grava cookies criptografados HttpOnly (q_session*) e limpa q_auth
-    API-->>SPA: 303 See Other -> /admin/pedidos (ADMIN) ou /em-obras (CLIENTE)
+    API-->>SPA: 303 See Other -> /admin/pedidos (ADMIN) ou / (CLIENTE)
 
     SPA->>API: GET /api/auth/me (cookie HttpOnly enviado automaticamente)
     API-->>SPA: 200 OK { authenticated: true, user: { id, username, email, nome, roles } }
@@ -152,7 +169,9 @@ sequenceDiagram
    - O `authInterceptor` intercepta `401`/`499`, limpa o estado do `AuthService` e redireciona o usuário para `/login?expired=true`, exibindo um aviso de sessão expirada.
 3. **Logout Completo (RP-Initiated Logout)**:
    - Ao clicar em **"Sair"**, o `AuthService.logout()` limpa os signals locais e navega para `/api/auth/logout`.
-   - O Quarkus (`quarkus.oidc.logout.path=/auth/logout`) apaga os cookies `q_session*` e redireciona para o endpoint `end_session` do Keycloak com `post_logout_redirect_uri=http://localhost:4200/login`, encerrando a sessão SSO e devolvendo o usuário à tela `/login`.
+   - O Quarkus (`quarkus.oidc.logout.path=/auth/logout`) apaga os cookies `q_session*` e redireciona para o endpoint `end_session` do Keycloak com `post_logout_redirect_uri=http://localhost:4200/`, encerrando a sessão SSO e devolvendo o usuário à vitrine pública (`/`).
+4. **Cancelamento ou Erro no Fluxo OIDC (`error-path`)**:
+   - Configurado com `quarkus.oidc.authentication.error-path=${app.frontend.url}/login`, qualquer erro ou cancelamento no Google/Keycloak (ex.: `error=access_denied`) redireciona para `/login?error=...`, onde o `LoginComponent` exibe banner amigável sem expor página HTTP 401 bruta.
 
 ---
 
@@ -164,23 +183,24 @@ sequenceDiagram
 - [`AuthService`](file:///home/leon/Unitins/topicos/chess/topicos02-xadrez/frontend/src/app/core/services/auth.service.ts):
   - Mantém o estado reativo em **Angular Signals** (`authenticatedSignal` e `currentUserSignal`).
   - **Zero acoplamento com Keycloak**: não importa `keycloak-js`, não usa `localStorage` e não manipula tokens JWT.
-  - Métodos de navegação BFF: `login()` ➔ `window.location.assign('/api/auth/login')` e `logout()` ➔ `window.location.assign('/api/auth/logout')`.
+  - Métodos de navegação BFF: `login()` ➔ `window.location.assign('/api/auth/login')`, `loginWithGoogle()` ➔ `window.location.assign('/api/auth/login?kc_idp_hint=google')`, `logout()` ➔ `window.location.assign('/api/auth/logout')` e `getProviders()` ➔ `GET /api/auth/providers`.
 
 ### 4.2. Tela de Login (`/login`)
 
-- Implementada em [`LoginComponent`](file:///home/leon/Unitins/topicos/chess/topicos02-xadrez/frontend/src/app/features/auth/login/login.component.html) com Angular Material.
-- Exibe a identidade visual da loja, aviso condicional de sessão expirada (`?expired=true`) e o botão **"Entrar com Keycloak"**, que aciona `/api/auth/login` no backend.
+- Implementada em [`LoginComponent`](frontend/src/app/features/auth/login/login.component.html) com Angular Material.
+- Exibe a identidade visual da loja, aviso condicional de sessão expirada (`?expired=true`), banner de cancelamento/erro (`?error=access_denied` ou genérico), o botão **"Entrar com usuário e senha"** (`/api/auth/login`) e o botão **"Entrar com Google"** (`/api/auth/login?kc_idp_hint=google`).
+- Consulta `GET /api/auth/providers` ao carregar: mantém o botão **"Entrar com Google"** visível, desabilitando-o com aviso acessível caso o provedor Google esteja desabilitado no Keycloak.
 
 ### 4.3. Proteção de Rotas (Guards)
 
-Definidos em [`auth.guard.ts`](file:///home/leon/Unitins/topicos/chess/topicos02-xadrez/frontend/src/app/core/guards/auth.guard.ts) e aplicados em [`app.routes.ts`](file:///home/leon/Unitins/topicos/chess/topicos02-xadrez/frontend/src/app/app.routes.ts):
+Definidos em [`auth.guard.ts`](frontend/src/app/core/guards/auth.guard.ts) e aplicados em [`app.routes.ts`](frontend/src/app/app.routes.ts):
 
 | Guard | Rota Protegida | Comportamento |
 | :--- | :--- | :--- |
-| **`rootRedirectGuard`** | `/` | Anônimo ➔ `/login`; `ADMIN` ➔ `/admin/pedidos`; `CLIENTE` ➔ `/em-obras`. |
-| **`loginGuard`** | `/login` | Anônimo ➔ permite; `ADMIN` ➔ `/admin/pedidos`; `CLIENTE` ➔ `/em-obras`. |
-| **`authGuard`** | `/admin` (`canActivate` e `canActivateChild`) | Anônimo ➔ `/login`; `ADMIN` ➔ permite; sem `ADMIN` ➔ `/em-obras`. |
-| **`emObrasGuard`** | `/em-obras` | Anônimo ➔ `/login`; `ADMIN` ➔ `/admin/pedidos`; `CLIENTE` ➔ exibe [`EmObrasComponent`](file:///home/leon/Unitins/topicos/chess/topicos02-xadrez/frontend/src/app/features/em-obras/em-obras.component.html). |
+| **`loginGuard`** | `/login` | Anônimo ➔ permite; `ADMIN` ➔ `/admin/pedidos`; demais perfis (`CLIENTE`) ➔ `/`. |
+| **`authGuard`** | `/admin` (`canActivate` e `canActivateChild`) | Anônimo ➔ `/login`; `ADMIN` ➔ permite; sem `ADMIN` ➔ `/`. |
+| **`authenticatedGuard`** | `/minha-conta` e rotas autenticadas gerais | Anônimo ➔ `/login`; qualquer perfil autenticado (`CLIENTE` ou `ADMIN`) ➔ permite. |
+| **`customerOnlyGuard`** | `/carrinho`, `/checkout`, `/meus-pedidos/**` | Anônimo ➔ `/login`; `ADMIN` ➔ `/admin/pedidos` (segregação de funções); `CLIENTE` ➔ permite. |
 
 ### 4.4. Interceptors HTTP e Proxy
 
@@ -212,8 +232,10 @@ quarkus.oidc.credentials.secret=jOMaZxFV2yr83XoTNIwoFnObpn8cRxKf
 # Authorization Code Flow + PKCE S256 via proxy Angular (/api -> :8080)
 quarkus.oidc.authentication.pkce-required=true
 quarkus.oidc.authentication.redirect-path=http://localhost:4200/api/auth/login
+quarkus.oidc.authentication.error-path=${app.frontend.url}/login
 quarkus.oidc.authentication.restore-path-after-redirect=false
 quarkus.oidc.authentication.java-script-auto-redirect=false
+quarkus.oidc.authentication.forward-params=kc_idp_hint
 quarkus.oidc.authentication.cookie-same-site=lax
 quarkus.oidc.authentication.cookie-path=/
 
@@ -225,17 +247,18 @@ quarkus.oidc.token.refresh-token-time-skew=30S
 
 # RP-Initiated Logout centralizado
 quarkus.oidc.logout.path=/auth/logout
-quarkus.oidc.logout.post-logout-path=http://localhost:4200/login
+quarkus.oidc.logout.post-logout-path=http://localhost:4200/
 app.frontend.url=http://localhost:4200
 ```
 
-### 5.2. Endpoints BFF de Autenticação ([`AuthResource`](file:///home/leon/Unitins/topicos/chess/topicos02-xadrez/backend/src/main/java/br/unitins/tp1/xadrez/e/comerce/resource/AuthResource.java))
+### 5.2. Endpoints BFF de Autenticação ([`AuthResource`](backend/src/main/java/br/unitins/tp1/xadrez/e/comerce/resource/AuthResource.java))
 
 | Endpoint | Proteção | Função |
 | :--- | :--- | :--- |
 | **`GET /auth/me`** | `@PermitAll` | Retorna `{ authenticated: boolean, user: AuthUserResponseDTO \| null }` com base na `SecurityIdentity` da sessão atual. |
-| **`GET /auth/login`** | `@Authenticated` | Inicia o Authorization Code Flow + PKCE no Keycloak caso não haja sessão; após autenticado, redireciona (`303`) para `/admin/pedidos` (`ADMIN`) ou `/em-obras` (`CLIENTE`). |
-| **`GET /auth/logout`** | Nativo (`quarkus-oidc`) | Remove cookies `q_session*`, encerra sessão SSO no Keycloak e redireciona para `http://localhost:4200/login`. |
+| **`GET /auth/providers`** | `@PermitAll` | Retorna `{ googleEnabled: boolean }` consultando o status real do Identity Provider `google` no Keycloak (com cache curto em memória). |
+| **`GET /auth/login`** | `@Authenticated` | Inicia o Authorization Code Flow + PKCE no Keycloak (aceitando `?kc_idp_hint=google` para redirecionamento direto ao Google); após autenticado, provisiona o usuário local (JIT) e redireciona (`303`) para `/admin/pedidos` (`ADMIN`) ou `/` (`CLIENTE`). |
+| **`GET /auth/logout`** | Nativo (`quarkus-oidc`) | Remove cookies `q_session*`, encerra sessão SSO no Keycloak e redireciona para `http://localhost:4200/`. |
 
 ### 5.3. Matriz de Autorização dos Endpoints (RBAC)
 

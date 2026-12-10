@@ -35,6 +35,36 @@ else
   echo "[keycloak-init] Credenciais do Google IdP injetadas com sucesso a partir das variáveis de ambiente."
 fi
 
+FRONTEND_URL_RAW="${FRONTEND_URL:-}"
+FRONTEND_URL_RAW="${FRONTEND_URL_RAW%/}"
+if [ -n "$FRONTEND_URL_RAW" ]; then
+  FRONTEND_URL_ESC="$(json_escape "$FRONTEND_URL_RAW")"
+  OLD_REDIRECTS='"http://localhost:8080/*",
+        "http://localhost:4200/*",
+        "http://localhost:4200"'
+  NEW_REDIRECTS="\"http://localhost:8080/*\",
+        \"http://localhost:4200/*\",
+        \"http://localhost:4200\",
+        \"${FRONTEND_URL_ESC}/*\",
+        \"${FRONTEND_URL_ESC}\""
+  CONTENT="${CONTENT/"$OLD_REDIRECTS"/$NEW_REDIRECTS}"
+  echo "[keycloak-init] FRONTEND_URL adicionada às redirectUris de backend-api: $FRONTEND_URL_RAW"
+fi
+
+KEYCLOAK_SSL_REQUIRED_RAW="${KEYCLOAK_SSL_REQUIRED:-}"
+if [ -n "$KEYCLOAK_SSL_REQUIRED_RAW" ]; then
+  KEYCLOAK_SSL_REQUIRED_ESC="$(json_escape "$KEYCLOAK_SSL_REQUIRED_RAW")"
+  CONTENT="${CONTENT/\"sslRequired\": \"external\"/\"sslRequired\": \"${KEYCLOAK_SSL_REQUIRED_ESC}\"}"
+  echo "[keycloak-init] sslRequired do realm ajustado para: $KEYCLOAK_SSL_REQUIRED_RAW"
+fi
+
+KEYCLOAK_CLIENT_SECRET_RAW="${KEYCLOAK_CLIENT_SECRET:-}"
+if [ -n "$KEYCLOAK_CLIENT_SECRET_RAW" ]; then
+  KEYCLOAK_CLIENT_SECRET_ESC="$(json_escape "$KEYCLOAK_CLIENT_SECRET_RAW")"
+  CONTENT="${CONTENT/\"secret\": \"jOMaZxFV2yr83XoTNIwoFnObpn8cRxKf\"/\"secret\": \"${KEYCLOAK_CLIENT_SECRET_ESC}\"}"
+  echo "[keycloak-init] Secret do client backend-api sobrescrito via variável de ambiente."
+fi
+
 printf '%s' "$CONTENT" > "$TARGET"
 
 exec /opt/keycloak/bin/kc.sh start-dev --import-realm

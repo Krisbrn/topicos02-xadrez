@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -e
 
-KEYCLOAK_URL="http://localhost:8180"
-REALM="xadrez-e-comerce"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [ -f "$SCRIPT_DIR/.env" ]; then
@@ -11,6 +9,12 @@ if [ -f "$SCRIPT_DIR/.env" ]; then
   source "$SCRIPT_DIR/.env"
   set +a
 fi
+
+KEYCLOAK_URL="${KEYCLOAK_URL:-http://localhost:8180}"
+KEYCLOAK_URL="${KEYCLOAK_URL%/}"
+KEYCLOAK_ADMIN="${KEYCLOAK_ADMIN:-admin}"
+KEYCLOAK_ADMIN_PASSWORD="${KEYCLOAK_ADMIN_PASSWORD:-admin}"
+REALM="${KEYCLOAK_REALM:-xadrez-e-comerce}"
 
 echo "=========================================================="
 echo "♟️ Configurando Usuários no Keycloak (Realm: $REALM)"
@@ -21,8 +25,8 @@ echo "1. Obtendo token de administrador do Keycloak..."
 AUTH_RESPONSE=$(curl -s -X POST "$KEYCLOAK_URL/realms/master/protocol/openid-connect/token" \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "client_id=admin-cli" \
-  -d "username=admin" \
-  -d "password=admin" \
+  --data-urlencode "username=$KEYCLOAK_ADMIN" \
+  --data-urlencode "password=$KEYCLOAK_ADMIN_PASSWORD" \
   -d "grant_type=password")
 
 ADMIN_TOKEN=$(echo "$AUTH_RESPONSE" | grep -o '"access_token":"[^"]*' | cut -d'"' -f4)
@@ -136,17 +140,21 @@ if [ -n "$BACKEND_CLIENT_UUID" ]; then
   FULL_BACKEND_CLIENT=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/clients/$BACKEND_CLIENT_UUID" \
     -H "Authorization: Bearer $ADMIN_TOKEN")
 
-  UPDATED_BACKEND_CLIENT=$(python3 -c '
-import json, sys
+  UPDATED_BACKEND_CLIENT=$(FRONTEND_URL="${FRONTEND_URL:-}" python3 -c '
+import json, os, sys
 client = json.loads(sys.stdin.read())
 attrs = client.get("attributes") or {}
 attrs["post.logout.redirect.uris"] = "+"
 client["attributes"] = attrs
-redirects = list(dict.fromkeys((client.get("redirectUris") or []) + [
+extra_redirects = [
     "http://localhost:8080/*",
     "http://localhost:4200/*",
-    "http://localhost:4200"
-]))
+    "http://localhost:4200",
+]
+frontend_url = (os.environ.get("FRONTEND_URL") or "").rstrip("/")
+if frontend_url:
+    extra_redirects.extend([f"{frontend_url}/*", frontend_url])
+redirects = list(dict.fromkeys((client.get("redirectUris") or []) + extra_redirects))
 client["redirectUris"] = redirects
 print(json.dumps(client))
 ' <<< "$FULL_BACKEND_CLIENT")
@@ -160,8 +168,12 @@ else
   echo "  ⚠️ Client 'backend-api' não encontrado no realm '$REALM'."
 fi
 
-# 5. Configurar/Atualizar Identity Provider Google via variáveis de ambiente (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET)
+# 5. Configurar/Atualizar Identity Provider Google e mapper 'google-name-to-nome' via variáveis de ambiente
 echo "5. Configurando Identity Provider Google no realm '$REALM'..."
+if [ -z "${GOOGLE_CLIENT_ID:-}" ] && [ -n "${ID_DO_CLIENTE:-}" ]; then
+  echo "  ⚠️ Detectado ID_DO_CLIENTE no .env em vez de GOOGLE_CLIENT_ID. Renomeie para GOOGLE_CLIENT_ID."
+fi
+
 if [ -n "${GOOGLE_CLIENT_ID:-}" ] && [ -n "${GOOGLE_CLIENT_SECRET:-}" ]; then
   GOOGLE_IDP_PAYLOAD=$(GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID" GOOGLE_CLIENT_SECRET="$GOOGLE_CLIENT_SECRET" python3 -c '
 import json, os
@@ -205,8 +217,81 @@ print(json.dumps(payload))
       -d "$GOOGLE_IDP_PAYLOAD" > /dev/null
     echo "  ↳ Identity Provider 'google' criado com sucesso."
   fi
+
+  # Garantir mapper OIDC: claim 'name' do Google -> atributo 'nome' do Keycloak
+  EXISTING_MAPPERS=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/identity-provider/instances/google/mappers" \
+    -H "Authorization: Bearer $ADMIN_TOKEN")
+
+  MAPPER_ID=$(python3 -c '
+import json, sys
+try:
+    mappers = json.loads(sys.stdin.read())
+except Exception:
+    mappers = []
+for m in mappers:
+    if m.get("name") == "google-name-to-nome":
+        print(m.get("id", ""))
+        break
+' <<< "$EXISTING_MAPPERS")
+
+  MAPPER_PAYLOAD=$(MAPPER_ID="$MAPPER_ID" python3 -c '
+import json, os
+payload = {
+    "name": "google-name-to-nome",
+    "identityProviderAlias": "google",
+    "identityProviderMapper": "oidc-user-attribute-idp-mapper",
+    "config": {
+        "syncMode": "INHERIT",
+        "claim": "name",
+        "user.attribute": "nome"
+    }
+}
+if os.environ.get("MAPPER_ID"):
+    payload["id"] = os.environ["MAPPER_ID"]
+print(json.dumps(payload))
+')
+
+  if [ -n "$MAPPER_ID" ]; then
+    curl -s -X PUT "$KEYCLOAK_URL/admin/realms/$REALM/identity-provider/instances/google/mappers/$MAPPER_ID" \
+      -H "Authorization: Bearer $ADMIN_TOKEN" \
+      -H "Content-Type: application/json" \
+      -d "$MAPPER_PAYLOAD" > /dev/null
+    echo "  ↳ Mapper 'google-name-to-nome' atualizado com sucesso."
+  else
+    curl -s -X POST "$KEYCLOAK_URL/admin/realms/$REALM/identity-provider/instances/google/mappers" \
+      -H "Authorization: Bearer $ADMIN_TOKEN" \
+      -H "Content-Type: application/json" \
+      -d "$MAPPER_PAYLOAD" > /dev/null
+    echo "  ↳ Mapper 'google-name-to-nome' criado com sucesso."
+  fi
 else
   echo "  ℹ️ GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET não definidos (.env ou ambiente). Login tradicional permanece ativo."
+fi
+
+# 6. Garantir SMTP apontando para o serviço Docker 'mailhog' (confirmação de vínculo de conta no Linux)
+echo "6. Verificando configuração SMTP (MailHog) do realm '$REALM'..."
+REALM_JSON=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM" \
+  -H "Authorization: Bearer $ADMIN_TOKEN")
+
+UPDATED_REALM_SMTP=$(python3 -c '
+import json, sys
+realm = json.loads(sys.stdin.read())
+smtp = realm.get("smtpServer") or {}
+if smtp.get("host") in (None, "", "host.docker.internal"):
+    smtp["host"] = "mailhog"
+    smtp["port"] = smtp.get("port") or "1025"
+    realm["smtpServer"] = smtp
+    print(json.dumps(realm))
+' <<< "$REALM_JSON")
+
+if [ -n "$UPDATED_REALM_SMTP" ]; then
+  curl -s -X PUT "$KEYCLOAK_URL/admin/realms/$REALM" \
+    -H "Authorization: Bearer $ADMIN_TOKEN" \
+    -H "Content-Type: application/json" \
+    -d "$UPDATED_REALM_SMTP" > /dev/null
+  echo "  ↳ SMTP atualizado para host 'mailhog:1025'."
+else
+  echo "  ↳ SMTP já configurado."
 fi
 
 echo "=========================================================="

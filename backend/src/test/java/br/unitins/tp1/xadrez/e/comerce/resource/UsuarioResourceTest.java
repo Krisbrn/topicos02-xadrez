@@ -86,6 +86,21 @@ class UsuarioResourceTest {
     }
 
     @Test
+    void shouldComposeFirstAndLastNameForGoogleUserWithoutNomeAttribute() {
+        UserRepresentation googleUser = buildKeycloakUser("kc-google-1", "google@mail.com", "Magnus");
+        googleUser.setLastName("Carlsen");
+        when(usuarioService.findById(3L)).thenReturn(buildUsuario(3L, "google@mail.com", "kc-google-1"));
+        when(keycloakAdminService.obterUsuario("kc-google-1")).thenReturn(googleUser);
+
+        given()
+                .when()
+                .get("/admin/usuarios/3")
+                .then()
+                .statusCode(200)
+                .body("nome", is("Magnus Carlsen"));
+    }
+
+    @Test
     void shouldDeleteUsuarioSuccessfully() {
             doNothing().when(usuarioService).delete("kc-admin-1");
 

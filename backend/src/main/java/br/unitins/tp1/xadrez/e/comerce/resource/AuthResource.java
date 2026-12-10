@@ -8,8 +8,10 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
+import br.unitins.tp1.xadrez.e.comerce.DTO.AuthProvidersResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.AuthSessionResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.AuthUserResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.service.KeycloakAdminService;
 import br.unitins.tp1.xadrez.e.comerce.service.UsuarioService;
 import io.quarkus.security.Authenticated;
 import io.quarkus.security.identity.SecurityIdentity;
@@ -34,8 +36,19 @@ public class AuthResource {
     @Inject
     UsuarioService usuarioService;
 
+    @Inject
+    KeycloakAdminService keycloakAdminService;
+
     @ConfigProperty(name = "app.frontend.url", defaultValue = "http://localhost:4200")
     String frontendUrl;
+
+    @GET
+    @Path("/providers")
+    @PermitAll
+    public Response providers() {
+        boolean googleEnabled = keycloakAdminService.isIdentityProviderEnabled("google");
+        return Response.ok(new AuthProvidersResponseDTO(googleEnabled)).build();
+    }
 
     @GET
     @Path("/me")

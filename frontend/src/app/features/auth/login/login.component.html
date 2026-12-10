@@ -58,7 +58,8 @@
         mat-stroked-button
         type="button"
         class="google-button"
-        [disabled]="redirectingProvider() !== null"
+        [disabled]="redirectingProvider() !== null || !googleEnabled()"
+        [attr.aria-describedby]="!googleEnabled() ? 'google-unavailable-hint' : null"
         (click)="entrarComGoogle()"
       >
         <span class="google-btn-content">
@@ -71,6 +72,12 @@
           <span>{{ redirectingProvider() === 'google' ? 'Conectando ao Google...' : 'Entrar com Google' }}</span>
         </span>
       </button>
+
+      @if (!googleEnabled()) {
+        <p id="google-unavailable-hint" class="google-unavailable-hint" role="status">
+          Login com Google indisponível no momento. Use usuário e senha para entrar.
+        </p>
+      }
 
       <a mat-button routerLink="/" class="back-store-link">
         <mat-icon matButtonIcon>storefront</mat-icon>
