@@ -63,12 +63,12 @@ export class CartButtonComponent {
     }
 
     if (!this.authService.isAuthenticated()) {
-      this.snackBar.open('Faça login para acessar seu carrinho de compras.', 'Entrar', {
-        duration: 4000,
+      this.snackBar.open('Redirecionando para o login...', 'Fechar', {
+        duration: 2500,
         horizontalPosition: 'end',
         verticalPosition: 'top'
       });
-      this.router.navigate(['/login']);
+      this.authService.login();
       return;
     }
 

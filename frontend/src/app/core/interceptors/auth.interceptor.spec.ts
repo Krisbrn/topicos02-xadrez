@@ -50,9 +50,9 @@ describe('authInterceptor (BFF)', () => {
     req.flush({});
   });
 
-  it('deve limpar sessão e redirecionar para /login?expired=true em 401/499', () => {
+  it('deve limpar sessão e iniciar login direto no Keycloak em 401/499', () => {
     const clearSpy = vi.spyOn(authService, 'clearSession');
-    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const loginSpy = vi.spyOn(authService, 'login').mockImplementation(() => {});
 
     let receivedStatus: number | undefined;
     http.get('/api/admin/pedidos').subscribe({
@@ -66,17 +66,17 @@ describe('authInterceptor (BFF)', () => {
 
     expect(receivedStatus).toBe(499);
     expect(clearSpy).toHaveBeenCalledTimes(1);
-    expect(navigateSpy).toHaveBeenCalledWith(['/login'], { queryParams: { expired: 'true' } });
+    expect(loginSpy).toHaveBeenCalledTimes(1);
   });
 
   it('não deve redirecionar se a chamada que falhou for /api/auth/me', () => {
-    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const loginSpy = vi.spyOn(authService, 'login').mockImplementation(() => {});
 
     http.get('/api/auth/me').subscribe({ error: () => {} });
 
     const req = httpMock.expectOne('/api/auth/me');
     req.flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
 
-    expect(navigateSpy).not.toHaveBeenCalled();
+    expect(loginSpy).not.toHaveBeenCalled();
   });
 });

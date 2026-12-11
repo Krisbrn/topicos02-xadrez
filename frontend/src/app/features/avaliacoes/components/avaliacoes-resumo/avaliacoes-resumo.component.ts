@@ -159,7 +159,7 @@ import { StarRatingComponent } from '../../../../shared/components/star-rating/s
 
     @media (max-width: 640px) {
       .resumo-card {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 16px;
         padding: 16px;
       }
@@ -169,6 +169,13 @@ import { StarRatingComponent } from '../../../../shared/components/star-rating/s
         border-bottom: 1px solid #e2e8f0;
         padding-right: 0;
         padding-bottom: 14px;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .bar-row {
+        min-height: 40px;
+        padding: 6px 8px;
       }
     }
   `]

@@ -318,13 +318,13 @@ export interface MultiImageChangeEvent {
 
     .remove-btn {
       position: absolute;
-      top: 5px;
-      right: 5px;
-      width: 24px;
-      height: 24px;
+      top: 4px;
+      right: 4px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       border: none;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.78);
       color: #ffffff;
       display: inline-flex;
       align-items: center;
@@ -334,14 +334,20 @@ export interface MultiImageChangeEvent {
       transition: background-color 0.15s ease;
     }
 
+    .remove-btn::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+    }
+
     .remove-btn:hover:not(:disabled) {
       background: #dc2626;
     }
 
     .remove-btn mat-icon {
-      font-size: 15px;
-      width: 15px;
-      height: 15px;
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
     }
   `]
 })

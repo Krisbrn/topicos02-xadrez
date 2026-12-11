@@ -73,8 +73,7 @@ export const routes: Routes = [
   {
     path: 'login',
     canActivate: [loginGuard],
-    loadComponent: () =>
-      import('./features/auth/login/login.component').then((m) => m.LoginComponent)
+    children: []
   },
   {
     path: 'em-obras',

@@ -1,0 +1,235 @@
+.hero-coupons {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px dashed #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.coupons-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+
+.coupons-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.coupons-icon {
+  color: #ea580c;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.coupons-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.coupons-live-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+}
+
+.coupons-hint {
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.coupons-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.coupon-ticket {
+  --ticket-accent: #1976d2;
+  --ticket-bg: #f0f7ff;
+  --ticket-border: #bfdbfe;
+  --ticket-badge-bg: #dbeafe;
+  --ticket-badge-color: #1d4ed8;
+
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--ticket-border);
+  border-left: 4px solid var(--ticket-accent);
+  background: var(--ticket-bg);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.coupon-ticket:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+.ticket-percentual {
+  --ticket-accent: #1976d2;
+  --ticket-bg: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+  --ticket-border: #bfdbfe;
+  --ticket-badge-bg: #dbeafe;
+  --ticket-badge-color: #1d4ed8;
+}
+
+.ticket-fixo {
+  --ticket-accent: #ea580c;
+  --ticket-bg: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%);
+  --ticket-border: #fed7aa;
+  --ticket-badge-bg: #ffedd5;
+  --ticket-badge-color: #c2410c;
+}
+
+.ticket-frete {
+  --ticket-accent: #059669;
+  --ticket-bg: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%);
+  --ticket-border: #a7f3d0;
+  --ticket-badge-bg: #d1fae5;
+  --ticket-badge-color: #047857;
+}
+
+.ticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ticket-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ticket-badge-bg);
+  color: var(--ticket-badge-color);
+  white-space: nowrap;
+}
+
+.ticket-validity {
+  font-size: 0.74rem;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ticket-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ticket-value {
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ticket-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket-condition {
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.ticket-divider {
+  position: relative;
+  margin: 10px -14px;
+  border-top: 1px dashed var(--ticket-border);
+}
+
+.ticket-divider::before,
+.ticket-divider::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid var(--ticket-border);
+}
+
+.ticket-divider::before {
+  left: -7px;
+}
+
+.ticket-divider::after {
+  right: -7px;
+}
+
+.ticket-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ticket-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px dashed var(--ticket-accent);
+  border-radius: 6px;
+  padding: 4px 8px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ticket-copy-btn {
+  --mat-button-filled-container-color: var(--ticket-accent);
+  --mat-button-filled-label-text-color: #ffffff;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.ticket-copy-btn.is-copied {
+  --mat-button-filled-container-color: #15803d;
+}
+
+@media (max-width: 960px) {
+  .coupons-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .coupons-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coupon-ticket {
+    transition: none;
+  }
+
+  .coupon-ticket:hover {
+    transform: none;
+  }
+}

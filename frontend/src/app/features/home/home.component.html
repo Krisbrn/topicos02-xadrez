@@ -32,22 +32,17 @@
       </form>
 
       <div class="header-actions">
-        <a mat-button routerLink="/pesquisa">
-          <mat-icon matButtonIcon>search</mat-icon>
-          <span>Pesquisar</span>
-        </a>
-
         <app-cart-button></app-cart-button>
 
         @if (authService.isAuthenticated()) {
           @if (authService.hasRole('ADMIN')) {
-            <a mat-stroked-button routerLink="/admin/dashboard">
+            <a mat-stroked-button class="desktop-only" routerLink="/admin/dashboard">
               <mat-icon matButtonIcon>admin_panel_settings</mat-icon>
               <span>Painel Admin</span>
             </a>
           }
 
-          <button mat-button [matMenuTriggerFor]="userMenu">
+          <button mat-button [matMenuTriggerFor]="userMenu" aria-label="Menu da conta">
             <mat-icon matButtonIcon>account_circle</mat-icon>
             <span class="user-name">{{ authService.user?.nome || authService.user?.username }}</span>
             <mat-icon matButtonIcon iconPositionEnd>arrow_drop_down</mat-icon>
@@ -84,10 +79,10 @@
             </button>
           </mat-menu>
         } @else {
-          <a mat-flat-button color="primary" routerLink="/login">
+          <button mat-flat-button color="primary" type="button" (click)="authService.login()">
             <mat-icon matButtonIcon>login</mat-icon>
             <span>Entrar</span>
-          </a>
+          </button>
         }
       </div>
     </div>
@@ -97,44 +92,25 @@
     <!-- Hero Banner -->
     <section class="hero-section">
       <mat-card class="hero-card" appearance="outlined">
-        <div class="hero-grid">
+        <div class="hero-top">
           <div class="hero-copy">
             <span class="hero-kicker">Coleção Gambito Store</span>
-            <h1 class="hero-title">Jogos de Xadrez Temáticos e Clássicos para Coleção e Torneio</h1>
-            <p class="hero-subtitle">
-              Descubra vitrines exclusivas como Marvel vs DC e DC Batfamília, com peças de personagens
-              e tabuleiros icônicos como Asgard e a Batcaverna, além da nossa linha tradicional.
-            </p>
-            <div class="hero-cta-row">
-              <button mat-flat-button color="primary" type="button" (click)="irParaSecao('vitrines-temas')">
-                <mat-icon matButtonIcon>auto_awesome</mat-icon>
-                <span>Explorar Vitrines Temáticas</span>
-              </button>
-              <a mat-stroked-button routerLink="/pesquisa">
-                <mat-icon matButtonIcon>search</mat-icon>
-                <span>Pesquisar no Catálogo</span>
-              </a>
-            </div>
+            <h1 class="hero-title">Jogos de Xadrez Temáticos e Clássicos</h1>
           </div>
 
-          <div class="hero-stats">
-            <div class="stat-tile">
-              <mat-icon>auto_awesome</mat-icon>
-              <strong>{{ estatisticas().totalTemas }}</strong>
-              <span>Vitrines temáticas</span>
-            </div>
-            <div class="stat-tile">
-              <mat-icon>sports_esports</mat-icon>
-              <strong>{{ estatisticas().totalJogos }}</strong>
-              <span>Jogos no catálogo</span>
-            </div>
-            <div class="stat-tile">
-              <mat-icon>texture</mat-icon>
-              <strong>{{ estatisticas().totalMateriais }}</strong>
-              <span>Materiais nobres</span>
-            </div>
-          </div>
+          <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            class="hero-cta"
+            (click)="irParaSecao('vitrines-temas')"
+          >
+            <mat-icon matButtonIcon>auto_awesome</mat-icon>
+            <span>Explorar Vitrines Temáticas</span>
+          </button>
         </div>
+
+        <app-hero-coupons></app-hero-coupons>
       </mat-card>
     </section>
 
@@ -389,7 +365,9 @@
         @for (tema of temas(); track tema.id) {
           <a mat-button [routerLink]="['/temas', tema.slug]">{{ tema.nome }}</a>
         }
-        <a mat-button routerLink="/login">Acessar Conta</a>
+        @if (!authService.isAuthenticated()) {
+          <button mat-button type="button" (click)="authService.login()">Acessar Conta</button>
+        }
       </div>
     </div>
   </footer>

@@ -90,7 +90,7 @@ export class ListaDesejosService {
         horizontalPosition: 'end',
         verticalPosition: 'top'
       });
-      this.router.navigate(['/login']);
+      this.authService.login();
       return of(false);
     }
 
@@ -122,7 +122,7 @@ export class ListaDesejosService {
     }
 
     if (!this.authService.isAuthenticated()) {
-      this.router.navigate(['/login']);
+      this.authService.login();
       return of(false);
     }
 

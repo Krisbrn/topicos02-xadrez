@@ -1,13 +1,13 @@
 .orders-shell { min-height: 100vh; display: flex; flex-direction: column; background: #f5f7fa; }
 .top-progress { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; }
 .orders-header { background: #fff; color: #1f2937; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; z-index: 100; height: auto; padding: 10px 16px; }
-.header-inner { width: 100%; max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.header-inner { width: 100%; max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
 .brand-icon, .page-title mat-icon { color: #1976d2; }
 .brand-copy { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-name { font-size: 1.05rem; font-weight: 700; }
 .brand-tagline { font-size: 0.75rem; color: #6b7280; }
-.header-actions { display: flex; align-items: center; gap: 8px; }
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .user-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .orders-main { width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 16px 48px; flex: 1; }
 .page-heading { margin-bottom: 24px; }
@@ -27,8 +27,17 @@
 .status-danger { background: #fee2e2; color: #991b1b; }
 .order-meta { font-size: 0.86rem; color: #4b5563; display: flex; gap: 8px; flex-wrap: wrap; }
 .order-items-preview { display: flex; gap: 8px; flex-wrap: wrap; }
-.item-chip { font-size: 0.8rem; background: #f3f4f6; color: #374151; padding: 4px 10px; border-radius: 6px; }
-.order-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; border-top: 1px solid #f3f4f6; }
+.item-chip { font-size: 0.8rem; background: #f3f4f6; color: #374151; padding: 4px 10px; border-radius: 6px; max-width: 100%; overflow-wrap: anywhere; }
+.order-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid #f3f4f6; }
 .order-total { display: flex; flex-direction: column; }
 .order-total span { font-size: 0.78rem; color: #6b7280; }
 .order-total strong { font-size: 1.15rem; color: #111827; }
+@media (max-width: 640px) {
+  .brand-tagline, .user-name { display: none; }
+}
+@media (max-width: 480px) {
+  .orders-header { padding: 8px 12px; }
+  .orders-main { padding: 18px 12px 36px; }
+  .order-card { padding: 14px; }
+  .page-title { font-size: 1.4rem; }
+}

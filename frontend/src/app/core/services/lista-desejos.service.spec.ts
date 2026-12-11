@@ -72,15 +72,15 @@ describe('ListaDesejosService', () => {
     expect(service.isFavorito(99)).toBe(false);
   });
 
-  it('deve redirecionar visitante para /login ao tentar favoritar', () => {
+  it('deve iniciar login direto no Keycloak ao tentar favoritar sem autenticação', () => {
     authService.clearSession();
-    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const loginSpy = vi.spyOn(authService, 'login').mockImplementation(() => {});
 
     let resultado: boolean | undefined;
     service.adicionar(1).subscribe((ok) => (resultado = ok));
 
     expect(resultado).toBe(false);
-    expect(navigateSpy).toHaveBeenCalledWith(['/login']);
+    expect(loginSpy).toHaveBeenCalledTimes(1);
     expect(snackBarOpenSpy).toHaveBeenCalled();
   });
 

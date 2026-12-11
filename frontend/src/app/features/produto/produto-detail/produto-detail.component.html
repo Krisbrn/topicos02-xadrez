@@ -250,11 +250,6 @@
             <div class="tab-panel">
               @if (j.tabuleiro; as tab) {
                 <div class="component-overview">
-                  <app-product-image-placeholder
-                    [imagemUrl]="tab.imagemUrl"
-                    [alt]="tab.nomeTematico || ('Tabuleiro ' + tab.tamanho)"
-                    variant="mini"
-                  ></app-product-image-placeholder>
                   <div class="component-meta">
                     @if (tab.nomeTematico) {
                       <div><strong>Cenário / Linha:</strong> {{ tab.nomeTematico }}</div>
@@ -274,11 +269,6 @@
             <div class="tab-panel">
               @if (j.kitPeca; as kit) {
                 <div class="component-overview">
-                  <app-product-image-placeholder
-                    [imagemUrl]="kit.imagemUrl"
-                    [alt]="kit.nome || 'Kit de peças'"
-                    variant="mini"
-                  ></app-product-image-placeholder>
                   <div class="component-meta">
                     @if (kit.nome) {
                       <div><strong>Kit:</strong> {{ kit.nome }}</div>
@@ -354,11 +344,6 @@
             <div class="tab-panel">
               @if (j.relogio; as rel) {
                 <div class="component-overview">
-                  <app-product-image-placeholder
-                    [imagemUrl]="rel.imagemUrl"
-                    [alt]="'Relógio ' + rel.modelo"
-                    variant="mini"
-                  ></app-product-image-placeholder>
                   <div class="component-meta">
                     <div><strong>Modelo:</strong> {{ rel.modelo }}</div>
                     <div><strong>Tipo:</strong> {{ tipoRelogioLabel() }}</div>

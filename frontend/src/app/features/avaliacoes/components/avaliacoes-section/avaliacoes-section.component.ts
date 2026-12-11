@@ -420,6 +420,7 @@ import { resolveImageUrl } from '../../../../shared/utils/image-url.utils';
       font-weight: 600;
       font-size: 0.9rem;
       color: #1e293b;
+      overflow-wrap: anywhere;
     }
 
     .verified-pill {
@@ -451,6 +452,7 @@ import { resolveImageUrl } from '../../../../shared/utils/image-url.utils';
       font-size: 1rem;
       font-weight: 700;
       color: #0f172a;
+      overflow-wrap: anywhere;
     }
 
     .review-comment {
@@ -459,6 +461,7 @@ import { resolveImageUrl } from '../../../../shared/utils/image-url.utils';
       line-height: 1.55;
       color: #334155;
       white-space: pre-line;
+      overflow-wrap: anywhere;
     }
 
     .review-photos {
@@ -539,6 +542,17 @@ import { resolveImageUrl } from '../../../../shared/utils/image-url.utils';
     @media (max-width: 640px) {
       .sort-select {
         width: 100%;
+      }
+
+      .review-card {
+        padding: 14px;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .filter-pill {
+        min-height: 40px;
+        padding: 8px 14px;
       }
     }
   `]

@@ -239,6 +239,16 @@ export interface AvaliacaoFormDialogData {
     .dialog-actions {
       border-top: 1px solid #e2e8f0;
     }
+
+    @media (max-width: 600px) {
+      .dialog-header {
+        padding: 14px 12px 10px 16px;
+      }
+
+      .dialog-body {
+        padding: 14px 16px !important;
+      }
+    }
   `]
 })
 export class AvaliacaoFormDialogComponent {

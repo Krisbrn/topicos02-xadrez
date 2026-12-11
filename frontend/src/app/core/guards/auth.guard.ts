@@ -4,7 +4,7 @@ import { AuthService } from '../services/auth.service';
 
 /**
  * Protege as rotas administrativas (/admin/**):
- * - Redireciona usuários não autenticados para '/login'.
+ * - Inicia o fluxo direto de login no Keycloak (/api/auth/login) para usuários não autenticados.
  * - Exige a role 'ADMIN' (fornecida pelo backend via /api/auth/me).
  * - Redireciona usuários autenticados sem 'ADMIN' (ex.: 'CLIENTE') para a Home Page ('/').
  */
@@ -13,7 +13,8 @@ export const authGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   if (!authService.isAuthenticated()) {
-    return router.createUrlTree(['/login']);
+    authService.login();
+    return false;
   }
 
   if (authService.hasRole('ADMIN')) {
@@ -26,22 +27,22 @@ export const authGuard: CanActivateFn = () => {
 /**
  * Protege rotas exclusivas de usuários autenticados:
  * - Permite qualquer perfil autenticado ('CLIENTE' ou 'ADMIN').
- * - Redireciona visitantes não autenticados para '/login'.
+ * - Inicia o fluxo direto de login no Keycloak para visitantes não autenticados.
  */
 export const authenticatedGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
-  const router = inject(Router);
 
   if (authService.isAuthenticated()) {
     return true;
   }
 
-  return router.createUrlTree(['/login']);
+  authService.login();
+  return false;
 };
 
 /**
  * Protege rotas exclusivas de fluxo de compra/cliente (/carrinho, /checkout, /meus-pedidos/**):
- * - Redireciona visitantes não autenticados para '/login'.
+ * - Inicia o fluxo direto de login no Keycloak para visitantes não autenticados.
  * - Bloqueia usuários com papel 'ADMIN' (segregação de funções), redirecionando para '/admin/pedidos'.
  * - Permite apenas clientes autenticados sem papel administrativo.
  */
@@ -50,7 +51,8 @@ export const customerOnlyGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   if (!authService.isAuthenticated()) {
-    return router.createUrlTree(['/login']);
+    authService.login();
+    return false;
   }
 
   if (authService.isAdmin()) {
@@ -61,21 +63,27 @@ export const customerOnlyGuard: CanActivateFn = () => {
 };
 
 /**
- * Evita que usuários já autenticados permaneçam na tela '/login':
+ * Compatibilidade para acessos diretos à rota '/login' (sem tela intermediária):
  * - Role 'ADMIN' -> '/admin/pedidos'
- * - Demais perfis (ex.: 'CLIENTE') -> '/' (Home Page pública)
+ * - Demais perfis autenticados -> '/'
+ * - Retorno de erro/cancelamento OIDC (?error=...) -> '/' (evita loop de redirecionamento)
+ * - Visitante anônimo -> redireciona direto para /api/auth/login (Keycloak)
  */
-export const loginGuard: CanActivateFn = () => {
+export const loginGuard: CanActivateFn = (route) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (!authService.isAuthenticated()) {
-    return true;
+  if (authService.isAuthenticated()) {
+    if (authService.hasRole('ADMIN')) {
+      return router.createUrlTree(['/admin/pedidos']);
+    }
+    return router.createUrlTree(['/']);
   }
 
-  if (authService.hasRole('ADMIN')) {
-    return router.createUrlTree(['/admin/pedidos']);
+  if (route?.queryParamMap?.has('error')) {
+    return router.createUrlTree(['/']);
   }
 
-  return router.createUrlTree(['/']);
+  authService.login();
+  return false;
 };

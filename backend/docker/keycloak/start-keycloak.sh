@@ -65,6 +65,72 @@ if [ -n "$KEYCLOAK_CLIENT_SECRET_RAW" ]; then
   echo "[keycloak-init] Secret do client backend-api sobrescrito via variável de ambiente."
 fi
 
+KEYCLOAK_VERIFY_EMAIL_RAW="${KEYCLOAK_VERIFY_EMAIL:-}"
+if [ "$KEYCLOAK_VERIFY_EMAIL_RAW" = "true" ] || [ "$KEYCLOAK_VERIFY_EMAIL_RAW" = "false" ]; then
+  CONTENT="${CONTENT/\"verifyEmail\": false/\"verifyEmail\": ${KEYCLOAK_VERIFY_EMAIL_RAW}}"
+  echo "[keycloak-init] verifyEmail do realm ajustado para: $KEYCLOAK_VERIFY_EMAIL_RAW"
+fi
+
+KEYCLOAK_SMTP_HOST_RAW="${KEYCLOAK_SMTP_HOST:-}"
+if [ -n "$KEYCLOAK_SMTP_HOST_RAW" ]; then
+  SMTP_HOST_ESC="$(json_escape "$KEYCLOAK_SMTP_HOST_RAW")"
+  SMTP_PORT_ESC="$(json_escape "${KEYCLOAK_SMTP_PORT:-587}")"
+  SMTP_FROM_ESC="$(json_escape "${KEYCLOAK_SMTP_FROM:-${KEYCLOAK_SMTP_USER:-nao-responder@gambitostore.local}}")"
+  SMTP_FROM_NAME_ESC="$(json_escape "${KEYCLOAK_SMTP_FROM_NAME:-Gambito Store}")"
+  SMTP_STARTTLS_ESC="$(json_escape "${KEYCLOAK_SMTP_STARTTLS:-true}")"
+  SMTP_SSL_ESC="$(json_escape "${KEYCLOAK_SMTP_SSL:-false}")"
+  SMTP_USER_RAW="${KEYCLOAK_SMTP_USER:-}"
+  SMTP_PASS_RAW="${KEYCLOAK_SMTP_PASSWORD:-}"
+
+  OLD_SMTP='"smtpServer": {
+    "replyToDisplayName": "",
+    "starttls": "false",
+    "auth": "",
+    "port": "1025",
+    "host": "mailhog",
+    "replyTo": "",
+    "from": "Xadrez@comercio.com",
+    "fromDisplayName": "ADM",
+    "envelopeFrom": "",
+    "ssl": "false"
+  }'
+
+  if [ -n "$SMTP_USER_RAW" ]; then
+    SMTP_USER_ESC="$(json_escape "$SMTP_USER_RAW")"
+    SMTP_PASS_ESC="$(json_escape "$SMTP_PASS_RAW")"
+    NEW_SMTP="\"smtpServer\": {
+    \"replyToDisplayName\": \"\",
+    \"starttls\": \"${SMTP_STARTTLS_ESC}\",
+    \"auth\": \"true\",
+    \"port\": \"${SMTP_PORT_ESC}\",
+    \"host\": \"${SMTP_HOST_ESC}\",
+    \"replyTo\": \"\",
+    \"from\": \"${SMTP_FROM_ESC}\",
+    \"fromDisplayName\": \"${SMTP_FROM_NAME_ESC}\",
+    \"envelopeFrom\": \"\",
+    \"ssl\": \"${SMTP_SSL_ESC}\",
+    \"user\": \"${SMTP_USER_ESC}\",
+    \"password\": \"${SMTP_PASS_ESC}\"
+  }"
+  else
+    NEW_SMTP="\"smtpServer\": {
+    \"replyToDisplayName\": \"\",
+    \"starttls\": \"${SMTP_STARTTLS_ESC}\",
+    \"auth\": \"\",
+    \"port\": \"${SMTP_PORT_ESC}\",
+    \"host\": \"${SMTP_HOST_ESC}\",
+    \"replyTo\": \"\",
+    \"from\": \"${SMTP_FROM_ESC}\",
+    \"fromDisplayName\": \"${SMTP_FROM_NAME_ESC}\",
+    \"envelopeFrom\": \"\",
+    \"ssl\": \"${SMTP_SSL_ESC}\"
+  }"
+  fi
+
+  CONTENT="${CONTENT/"$OLD_SMTP"/$NEW_SMTP}"
+  echo "[keycloak-init] SMTP do realm configurado via variáveis de ambiente (host: $KEYCLOAK_SMTP_HOST_RAW:${KEYCLOAK_SMTP_PORT:-587})."
+fi
+
 printf '%s' "$CONTENT" > "$TARGET"
 
 exec /opt/keycloak/bin/kc.sh start-dev --import-realm

@@ -65,6 +65,7 @@
   font-size: 1.05rem;
   color: #1e293b;
   margin-bottom: 12px;
+  overflow-wrap: anywhere;
 }
 
 .description {
@@ -91,4 +92,14 @@
   height: 44px;
   font-weight: 500;
   border-radius: 8px;
+}
+
+@media (max-width: 480px) {
+  .em-obras-container {
+    padding: 14px;
+  }
+
+  .em-obras-card {
+    padding: 24px 18px;
+  }
 }

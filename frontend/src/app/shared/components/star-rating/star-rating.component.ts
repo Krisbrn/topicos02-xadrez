@@ -89,7 +89,9 @@ const RATING_LABELS: Record<number, string> = {
     .star-rating {
       display: inline-flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
+      max-width: 100%;
       user-select: none;
     }
 
@@ -146,6 +148,12 @@ const RATING_LABELS: Record<number, string> = {
       font-size: 22px;
       width: 22px;
       height: 22px;
+    }
+
+    .size-lg .star-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 6px;
     }
 
     .size-lg .star-icon {

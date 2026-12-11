@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, UrlTree } from '@angular/router';
+import { convertToParamMap, provideRouter, Router, UrlTree } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
+import { vi } from 'vitest';
 import { authenticatedGuard, authGuard, customerOnlyGuard, loginGuard } from './auth.guard';
 import { AuthService } from '../services/auth.service';
 
 describe('Auth Guards (BFF)', () => {
   let authService: AuthService;
   let router: Router;
+  let loginSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -15,19 +17,30 @@ describe('Auth Guards (BFF)', () => {
 
     authService = TestBed.inject(AuthService);
     router = TestBed.inject(Router);
+    loginSpy = vi.spyOn(authService, 'login').mockImplementation(() => {});
   });
 
-  const runGuard = (guard: typeof authGuard) =>
-    TestBed.runInInjectionContext(() => guard({} as any, {} as any));
+  const runGuard = (guard: typeof authGuard, queryParams: Record<string, string> = {}) =>
+    TestBed.runInInjectionContext(() =>
+      guard({ queryParamMap: convertToParamMap(queryParams) } as any, {} as any)
+    );
 
   const serialize = (result: unknown): string | boolean =>
     result instanceof UrlTree ? router.serializeUrl(result) : (result as boolean);
 
-  it('deve redirecionar usuário não autenticado para /login em authGuard e liberar loginGuard', () => {
+  it('deve iniciar login direto no Keycloak para usuário não autenticado em authGuard e loginGuard', () => {
     authService.clearSession();
 
-    expect(serialize(runGuard(authGuard))).toBe('/login');
-    expect(serialize(runGuard(loginGuard))).toBe(true);
+    expect(serialize(runGuard(authGuard))).toBe(false);
+    expect(serialize(runGuard(loginGuard))).toBe(false);
+    expect(loginSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('deve evitar loop em loginGuard redirecionando para / quando houver query param error', () => {
+    authService.clearSession();
+
+    expect(serialize(runGuard(loginGuard, { error: 'access_denied' }))).toBe('/');
+    expect(loginSpy).not.toHaveBeenCalled();
   });
 
   it('deve permitir ADMIN em /admin e redirecioná-lo de /login para /admin/pedidos', () => {
@@ -46,9 +59,10 @@ describe('Auth Guards (BFF)', () => {
     expect(serialize(runGuard(loginGuard))).toBe('/');
   });
 
-  it('deve permitir qualquer usuário autenticado (CLIENTE ou ADMIN) em authenticatedGuard e redirecionar anônimo para /login', () => {
+  it('deve permitir qualquer usuário autenticado (CLIENTE ou ADMIN) em authenticatedGuard e iniciar login direto para anônimo', () => {
     authService.clearSession();
-    expect(serialize(runGuard(authenticatedGuard))).toBe('/login');
+    expect(serialize(runGuard(authenticatedGuard))).toBe(false);
+    expect(loginSpy).toHaveBeenCalledTimes(1);
 
     authService.authenticatedSignal.set(true);
     authService.currentUserSignal.set({ username: 'cliente', roles: ['CLIENTE'] });
@@ -60,7 +74,8 @@ describe('Auth Guards (BFF)', () => {
 
   it('deve bloquear ADMIN e anônimo em customerOnlyGuard, liberando apenas CLIENTE', () => {
     authService.clearSession();
-    expect(serialize(runGuard(customerOnlyGuard))).toBe('/login');
+    expect(serialize(runGuard(customerOnlyGuard))).toBe(false);
+    expect(loginSpy).toHaveBeenCalledTimes(1);
 
     authService.authenticatedSignal.set(true);
     authService.currentUserSignal.set({ username: 'cliente', roles: ['CLIENTE'] });

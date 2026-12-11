@@ -1,6 +1,6 @@
-# Stack completa Gambito Store otimizada para VPS mínima (2 vCPU / 4 GB RAM + 2 GB swap)
+# Stack completa Gambito Store otimizada para VPS mínima (2 vCPU / 4 GB RAM + 2 GB swap) com HTTPS automático via Caddy
 # Uso:
-#   cp .env.vps.example .env.vps   # edite PUBLIC_FRONTEND_URL, PUBLIC_KEYCLOAK_URL e senhas
+#   cp .env.vps.example .env.vps   # edite DOMAIN, ACME_EMAIL e senhas
 #   docker compose --env-file .env.vps -f docker-compose.vps.yml up -d
 #
 # Se construir as imagens em outra máquina e importar/enviar para a VPS,
@@ -74,16 +74,25 @@ services:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
       JAVA_OPTS_APPEND: "-Djava.net.preferIPv4Stack=true -Xms256m -Xmx512m"
-      KC_HOSTNAME: ${PUBLIC_KEYCLOAK_URL:?Defina PUBLIC_KEYCLOAK_URL no .env.vps}
+      KC_HOSTNAME: "${PUBLIC_KEYCLOAK_URL:-https://${DOMAIN:?Defina DOMAIN no .env.vps}/kc}"
+      KC_HOSTNAME_STRICT: "true"
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_RELATIVE_PATH: ${KEYCLOAK_RELATIVE_PATH:-/kc}
       KC_PROXY_HEADERS: "xforwarded"
-      FRONTEND_URL: ${PUBLIC_FRONTEND_URL:?Defina PUBLIC_FRONTEND_URL no .env.vps}
-      KEYCLOAK_SSL_REQUIRED: ${KEYCLOAK_SSL_REQUIRED:-none}
+      FRONTEND_URL: ${PUBLIC_FRONTEND_URL:-https://${DOMAIN}}
+      KEYCLOAK_SSL_REQUIRED: ${KEYCLOAK_SSL_REQUIRED:-external}
+      KEYCLOAK_VERIFY_EMAIL: ${KEYCLOAK_VERIFY_EMAIL:-}
+      KEYCLOAK_SMTP_HOST: ${KEYCLOAK_SMTP_HOST:-}
+      KEYCLOAK_SMTP_PORT: ${KEYCLOAK_SMTP_PORT:-587}
+      KEYCLOAK_SMTP_FROM: ${KEYCLOAK_SMTP_FROM:-}
+      KEYCLOAK_SMTP_FROM_NAME: ${KEYCLOAK_SMTP_FROM_NAME:-Gambito Store}
+      KEYCLOAK_SMTP_STARTTLS: ${KEYCLOAK_SMTP_STARTTLS:-true}
+      KEYCLOAK_SMTP_SSL: ${KEYCLOAK_SMTP_SSL:-false}
+      KEYCLOAK_SMTP_USER: ${KEYCLOAK_SMTP_USER:-}
+      KEYCLOAK_SMTP_PASSWORD: ${KEYCLOAK_SMTP_PASSWORD:-}
       KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:-jOMaZxFV2yr83XoTNIwoFnObpn8cRxKf}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-    ports:
-      - "${KEYCLOAK_PORT:-8180}:8080"
     volumes:
       - ./backend/realm-export.json:/opt/keycloak/templates/realm-export.json:ro
       - ./backend/docker/keycloak/start-keycloak.sh:/opt/keycloak/bin/start-keycloak.sh:ro
@@ -93,7 +102,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /realms/xadrez-e-comerce HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && IFS= read -r s <&3 && [[ \"$$s\" == *'200'* ]]",
+          "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET ${KEYCLOAK_RELATIVE_PATH:-/kc}/realms/xadrez-e-comerce HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && IFS= read -r s <&3 && [[ \"$$s\" == *'200'* ]]",
         ]
       interval: 15s
       timeout: 5s
@@ -128,17 +137,24 @@ services:
       QUARKUS_S3_ENDPOINT_OVERRIDE: "http://seaweedfs:8333"
       QUARKUS_S3_AWS_CREDENTIALS_STATIC_PROVIDER_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-dev-access-key}
       QUARKUS_S3_AWS_CREDENTIALS_STATIC_PROVIDER_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-dev-secret-key}
-      QUARKUS_OIDC_AUTH_SERVER_URL: "http://keycloak:8080/realms/xadrez-e-comerce"
+      QUARKUS_OIDC_AUTH_SERVER_URL: "http://keycloak:8080${KEYCLOAK_RELATIVE_PATH:-/kc}/realms/xadrez-e-comerce"
       QUARKUS_OIDC_CREDENTIALS_SECRET: ${KEYCLOAK_CLIENT_SECRET:-jOMaZxFV2yr83XoTNIwoFnObpn8cRxKf}
-      QUARKUS_OIDC_AUTHENTICATION_REDIRECT_PATH: "${PUBLIC_FRONTEND_URL}/api/auth/login"
-      QUARKUS_OIDC_LOGOUT_POST_LOGOUT_PATH: "${PUBLIC_FRONTEND_URL}/"
-      QUARKUS_KEYCLOAK_ADMIN_CLIENT_SERVER_URL: "http://keycloak:8080"
+      QUARKUS_OIDC_AUTHENTICATION_REDIRECT_PATH: "${PUBLIC_FRONTEND_URL:-https://${DOMAIN}}/api/auth/login"
+      QUARKUS_OIDC_AUTHENTICATION_COOKIE_FORCE_SECURE: ${OIDC_COOKIE_FORCE_SECURE:-true}
+      QUARKUS_OIDC_AUTHENTICATION_FORCE_REDIRECT_HTTPS_SCHEME: ${OIDC_FORCE_REDIRECT_HTTPS:-true}
+      QUARKUS_OIDC_LOGOUT_POST_LOGOUT_PATH: "${PUBLIC_FRONTEND_URL:-https://${DOMAIN}}/"
+      QUARKUS_KEYCLOAK_ADMIN_CLIENT_SERVER_URL: "http://keycloak:8080${KEYCLOAK_RELATIVE_PATH:-/kc}"
       QUARKUS_KEYCLOAK_ADMIN_CLIENT_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:-jOMaZxFV2yr83XoTNIwoFnObpn8cRxKf}
-      APP_FRONTEND_URL: ${PUBLIC_FRONTEND_URL}
-      QUARKUS_HTTP_CORS_ORIGINS: ${PUBLIC_FRONTEND_URL}
+      APP_FRONTEND_URL: ${PUBLIC_FRONTEND_URL:-https://${DOMAIN}}
+      QUARKUS_HTTP_CORS_ORIGINS: ${PUBLIC_FRONTEND_URL:-https://${DOMAIN}}
       APP_MAIL_ENABLED: ${APP_MAIL_ENABLED:-false}
       MAIL_HOST: ${MAIL_HOST:-localhost}
       MAIL_PORT: ${MAIL_PORT:-1025}
+      QUARKUS_MAILER_FROM: ${MAIL_FROM:-Gambito Store <nao-responder@gambitostore.local>}
+      QUARKUS_MAILER_USERNAME: ${MAIL_USERNAME:-}
+      QUARKUS_MAILER_PASSWORD: ${MAIL_PASSWORD:-}
+      QUARKUS_MAILER_START_TLS: ${MAIL_START_TLS:-DISABLED}
+      QUARKUS_MAILER_SSL: ${MAIL_SSL:-false}
     mem_limit: 768m
     healthcheck:
       test:
@@ -163,8 +179,30 @@ services:
         condition: service_healthy
     environment:
       API_UPSTREAM: "backend:8080"
+    mem_limit: 128m
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: gambito-caddy
+    restart: unless-stopped
+    depends_on:
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    environment:
+      DOMAIN: "${DOMAIN:?Defina DOMAIN no .env.vps (ex. gambito.duckdns.org)}"
+      ACME_EMAIL: "${ACME_EMAIL:?Defina ACME_EMAIL no .env.vps para alertas do Let's Encrypt}"
     ports:
-      - "${FRONTEND_PORT:-80}:80"
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
     mem_limit: 128m
 
 volumes:
@@ -172,3 +210,5 @@ volumes:
   redis_data:
   seaweed_data:
   keycloak_data:
+  caddy_data:
+  caddy_config:

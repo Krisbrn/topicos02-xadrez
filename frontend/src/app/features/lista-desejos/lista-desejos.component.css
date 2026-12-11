@@ -31,7 +31,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 10px 16px;
 }
 
 .brand {
@@ -65,6 +66,7 @@
 .header-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -222,10 +224,25 @@
 
 @media (max-width: 640px) {
   .wishlist-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  .brand-tagline,
   .user-name {
     display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .wishlist-header {
+    padding: 8px 12px;
+  }
+
+  .wishlist-main {
+    padding: 18px 12px 36px;
+  }
+
+  .page-title {
+    font-size: 1.4rem;
   }
 }

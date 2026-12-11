@@ -6,12 +6,17 @@
 
   <!-- Header / Toolbar Superior -->
   <mat-toolbar color="primary" class="admin-header">
-    <button mat-icon-button (click)="toggleSidebar()" aria-label="Alternar navegação lateral">
+    <button
+      mat-icon-button
+      type="button"
+      (click)="toggleSidebar()"
+      aria-label="Alternar navegação lateral"
+    >
       <mat-icon>menu</mat-icon>
     </button>
 
     <div class="brand">
-      <mat-icon class="brand-icon">military_tech</mat-icon>
+      <mat-icon class="brand-icon" aria-hidden="true">military_tech</mat-icon>
       <span class="brand-title">Xeque-Mate</span>
       <span class="brand-badge">Admin</span>
     </div>
@@ -21,15 +26,20 @@
     <!-- Identificação do Usuário Logado -->
     <div class="user-profile">
       @if (authService.user; as user) {
-        <div class="user-chip" [matMenuTriggerFor]="userMenu">
-          <mat-icon class="user-avatar-icon">account_circle</mat-icon>
+        <button
+          type="button"
+          class="user-chip"
+          [matMenuTriggerFor]="userMenu"
+          aria-label="Menu do administrador"
+        >
+          <mat-icon class="user-avatar-icon" aria-hidden="true">account_circle</mat-icon>
           <div class="user-info">
             <span class="user-name">{{ user.nome }}</span>
             <span class="user-email">{{ user.email || user.username }}</span>
           </div>
           <span class="role-badge">ADMIN</span>
-          <mat-icon>arrow_drop_down</mat-icon>
-        </div>
+          <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
+        </button>
       }
 
       <mat-menu #userMenu="matMenu">
@@ -47,72 +57,147 @@
 
   <!-- Container com Sidenav e Área de Conteúdo -->
   <mat-sidenav-container class="admin-container">
-    <mat-sidenav [opened]="sidebarOpened" mode="side" class="admin-sidenav">
+    <mat-sidenav
+      [opened]="sidebarOpened()"
+      (openedChange)="onSidenavOpenedChange($event)"
+      [mode]="isMobile() ? 'over' : 'side'"
+      class="admin-sidenav"
+    >
       <mat-nav-list class="sidenav-list">
         <!-- Visão Geral -->
         <div class="nav-section-title">Visão Geral</div>
-        <a mat-list-item routerLink="/admin/dashboard" routerLinkActive="active-link">
+        <a
+          mat-list-item
+          routerLink="/admin/dashboard"
+          routerLinkActive="active-link"
+          (click)="closeOnMobile()"
+        >
           <mat-icon matListItemIcon>dashboard</mat-icon>
           <span matListItemTitle>Dashboard</span>
         </a>
 
         <!-- Vendas e Pagamentos -->
         <div class="nav-section-title">Vendas & Pagamentos</div>
-        <a mat-list-item routerLink="/admin/pedidos" routerLinkActive="active-link">
+        <a
+          mat-list-item
+          routerLink="/admin/pedidos"
+          routerLinkActive="active-link"
+          (click)="closeOnMobile()"
+        >
           <mat-icon matListItemIcon>shopping_bag</mat-icon>
           <span matListItemTitle>Pedidos</span>
         </a>
-        <a mat-list-item routerLink="/admin/pagamentos" routerLinkActive="active-link">
+        <a
+          mat-list-item
+          routerLink="/admin/pagamentos"
+          routerLinkActive="active-link"
+          (click)="closeOnMobile()"
+        >
           <mat-icon matListItemIcon>payments</mat-icon>
           <span matListItemTitle>Histórico Pagamentos</span>
         </a>
-        <a mat-list-item routerLink="/admin/avaliacoes" routerLinkActive="active-link">
+        <a
+          mat-list-item
+          routerLink="/admin/avaliacoes"
+          routerLinkActive="active-link"
+          (click)="closeOnMobile()"
+        >
           <mat-icon matListItemIcon>rate_review</mat-icon>
           <span matListItemTitle>Avaliações</span>
         </a>
 
         <!-- Gestão Administrativa -->
         <div class="nav-section-title">Administração</div>
-        <a mat-list-item routerLink="/admin/usuarios" routerLinkActive="active-link">
+        <a
+          mat-list-item
+          routerLink="/admin/usuarios"
+          routerLinkActive="active-link"
+          (click)="closeOnMobile()"
+        >
           <mat-icon matListItemIcon>people</mat-icon>
           <span matListItemTitle>Usuários</span>
         </a>
-        <a mat-list-item routerLink="/admin/cupom" routerLinkActive="active-link">
+        <a
+          mat-list-item
+          routerLink="/admin/cupom"
+          routerLinkActive="active-link"
+          (click)="closeOnMobile()"
+        >
           <mat-icon matListItemIcon>confirmation_number</mat-icon>
           <span matListItemTitle>Cupons</span>
         </a>
 
         <!-- Catálogo de Produtos -->
         <div class="nav-section-title">Catálogo</div>
-        <a mat-list-item routerLink="/admin/tema" routerLinkActive="active-link">
+        <a
+          mat-list-item
+          routerLink="/admin/tema"
+          routerLinkActive="active-link"
+          (click)="closeOnMobile()"
+        >
           <mat-icon matListItemIcon>auto_awesome</mat-icon>
           <span matListItemTitle>Temas & Vitrines</span>
         </a>
-        <a mat-list-item routerLink="/admin/jogo-xadrez" routerLinkActive="active-link">
+        <a
+          mat-list-item
+          routerLink="/admin/jogo-xadrez"
+          routerLinkActive="active-link"
+          (click)="closeOnMobile()"
+        >
           <mat-icon matListItemIcon>sports_esports</mat-icon>
           <span matListItemTitle>Jogos de Xadrez</span>
         </a>
-        <a mat-list-item routerLink="/admin/kit-peca" routerLinkActive="active-link">
+        <a
+          mat-list-item
+          routerLink="/admin/kit-peca"
+          routerLinkActive="active-link"
+          (click)="closeOnMobile()"
+        >
           <mat-icon matListItemIcon>category</mat-icon>
           <span matListItemTitle>Kits de Peças</span>
         </a>
-        <a mat-list-item routerLink="/admin/tabuleiro" routerLinkActive="active-link">
+        <a
+          mat-list-item
+          routerLink="/admin/tabuleiro"
+          routerLinkActive="active-link"
+          (click)="closeOnMobile()"
+        >
           <mat-icon matListItemIcon>grid_view</mat-icon>
           <span matListItemTitle>Tabuleiros</span>
         </a>
-        <a mat-list-item routerLink="/admin/peca" routerLinkActive="active-link">
+        <a
+          mat-list-item
+          routerLink="/admin/peca"
+          routerLinkActive="active-link"
+          (click)="closeOnMobile()"
+        >
           <mat-icon matListItemIcon>extension</mat-icon>
           <span matListItemTitle>Peças Avulsas</span>
         </a>
-        <a mat-list-item routerLink="/admin/relogio" routerLinkActive="active-link">
+        <a
+          mat-list-item
+          routerLink="/admin/relogio"
+          routerLinkActive="active-link"
+          (click)="closeOnMobile()"
+        >
           <mat-icon matListItemIcon>timer</mat-icon>
           <span matListItemTitle>Relógios</span>
         </a>
-        <a mat-list-item routerLink="/admin/fabricante" routerLinkActive="active-link">
+        <a
+          mat-list-item
+          routerLink="/admin/fabricante"
+          routerLinkActive="active-link"
+          (click)="closeOnMobile()"
+        >
           <mat-icon matListItemIcon>factory</mat-icon>
           <span matListItemTitle>Fabricantes</span>
         </a>
-        <a mat-list-item routerLink="/admin/material" routerLinkActive="active-link">
+        <a
+          mat-list-item
+          routerLink="/admin/material"
+          routerLinkActive="active-link"
+          (click)="closeOnMobile()"
+        >
           <mat-icon matListItemIcon>texture</mat-icon>
           <span matListItemTitle>Materiais</span>
         </a>

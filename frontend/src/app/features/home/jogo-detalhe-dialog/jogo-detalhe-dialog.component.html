@@ -97,11 +97,6 @@
       <div class="tab-panel">
         @if (jogo.tabuleiro; as tab) {
           <div class="component-overview">
-            <app-product-image-placeholder
-              [imagemUrl]="tab.imagemUrl"
-              [alt]="tab.nomeTematico || ('Tabuleiro ' + tab.tamanho)"
-              variant="mini"
-            ></app-product-image-placeholder>
             <div class="component-meta">
               @if (tab.nomeTematico) {
                 <div class="meta-row"><strong>Cenário / Linha:</strong> {{ tab.nomeTematico }}</div>
@@ -126,11 +121,6 @@
       <div class="tab-panel">
         @if (jogo.kitPeca; as kit) {
           <div class="component-overview">
-            <app-product-image-placeholder
-              [imagemUrl]="kit.imagemUrl"
-              [alt]="kit.nome || 'Kit de peças'"
-              variant="mini"
-            ></app-product-image-placeholder>
             <div class="component-meta">
               @if (kit.nome) {
                 <div class="meta-row"><strong>Kit:</strong> {{ kit.nome }}</div>
@@ -216,11 +206,6 @@
       <div class="tab-panel">
         @if (jogo.relogio; as rel) {
           <div class="component-overview">
-            <app-product-image-placeholder
-              [imagemUrl]="rel.imagemUrl"
-              [alt]="'Relógio ' + rel.modelo"
-              variant="mini"
-            ></app-product-image-placeholder>
             <div class="component-meta">
               <div class="meta-row"><strong>Modelo:</strong> {{ rel.modelo }}</div>
               <div class="meta-row"><strong>Tipo:</strong> {{ tipoRelogioLabel }}</div>

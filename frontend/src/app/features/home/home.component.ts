@@ -24,6 +24,7 @@ import { CartButtonComponent } from '../../shared/components/cart-button/cart-bu
 import { WishlistButtonComponent } from '../../shared/components/wishlist-button/wishlist-button.component';
 import { StarRatingComponent } from '../../shared/components/star-rating/star-rating.component';
 import { JogoDetalheDialogComponent } from './jogo-detalhe-dialog/jogo-detalhe-dialog.component';
+import { HeroCouponsComponent } from './hero-coupons/hero-coupons.component';
 
 export interface PrateleiraTema {
   tema: TemaClienteDTO;
@@ -49,7 +50,8 @@ export interface PrateleiraTema {
     ProductImagePlaceholderComponent,
     CartButtonComponent,
     WishlistButtonComponent,
-    StarRatingComponent
+    StarRatingComponent,
+    HeroCouponsComponent
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css']
@@ -84,22 +86,6 @@ export class HomeComponent implements OnInit {
   });
 
   readonly catalogoPreview = computed(() => this.jogos().slice(0, 4));
-
-  readonly estatisticas = computed(() => {
-    const lista = this.jogos();
-    const materiais = new Set<string>();
-    for (const jogo of lista) {
-      const mat = jogo.tabuleiro?.material?.nome?.trim();
-      if (mat) {
-        materiais.add(mat);
-      }
-    }
-    return {
-      totalJogos: lista.length,
-      totalTemas: this.temas().length,
-      totalMateriais: materiais.size
-    };
-  });
 
   ngOnInit(): void {
     this.carregarCatalogo();

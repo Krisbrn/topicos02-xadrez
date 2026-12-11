@@ -26,17 +26,17 @@
         <app-cart-button></app-cart-button>
 
         @if (authService.isAuthenticated() && !authService.isAdmin()) {
-          <a mat-button routerLink="/lista-desejos">
+          <a mat-button routerLink="/lista-desejos" aria-label="Favoritos">
             <mat-icon matButtonIcon>favorite_border</mat-icon>
-            <span>Favoritos</span>
+            <span class="mobile-hide-label">Favoritos</span>
           </a>
-          <a mat-button routerLink="/meus-pedidos">
+          <a mat-button routerLink="/meus-pedidos" aria-label="Meus Pedidos">
             <mat-icon matButtonIcon>receipt_long</mat-icon>
-            <span>Meus Pedidos</span>
+            <span class="mobile-hide-label">Meus Pedidos</span>
           </a>
-          <a mat-button routerLink="/minha-conta">
+          <a mat-button routerLink="/minha-conta" aria-label="Minha Conta">
             <mat-icon matButtonIcon>person</mat-icon>
-            <span>Minha Conta</span>
+            <span class="mobile-hide-label">Minha Conta</span>
           </a>
         }
 
@@ -46,7 +46,9 @@
             <span>Gerenciar Temas</span>
           </a>
         } @else if (!authService.isAuthenticated()) {
-          <a mat-flat-button color="primary" routerLink="/login">Entrar</a>
+          <button mat-flat-button color="primary" type="button" (click)="authService.login()">
+            Entrar
+          </button>
         }
       </div>
     </div>

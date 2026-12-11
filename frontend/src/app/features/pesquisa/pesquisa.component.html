@@ -41,12 +41,12 @@
 
         @if (authService.isAuthenticated()) {
           @if (authService.hasRole('ADMIN')) {
-            <a mat-stroked-button routerLink="/admin/pedidos">
+            <a mat-stroked-button class="desktop-only" routerLink="/admin/pedidos">
               <mat-icon matButtonIcon>admin_panel_settings</mat-icon>
               <span>Admin</span>
             </a>
           }
-          <button mat-button [matMenuTriggerFor]="userMenu">
+          <button mat-button [matMenuTriggerFor]="userMenu" aria-label="Menu da conta">
             <mat-icon matButtonIcon>account_circle</mat-icon>
             <span class="user-name">{{ authService.user?.nome || authService.user?.username }}</span>
           </button>
@@ -80,7 +80,9 @@
             </button>
           </mat-menu>
         } @else {
-          <a mat-flat-button color="primary" routerLink="/login">Entrar</a>
+          <button mat-flat-button color="primary" type="button" (click)="authService.login()">
+            Entrar
+          </button>
         }
       </div>
     </div>

@@ -239,8 +239,8 @@ import {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      flex: 1;
-      min-width: 200px;
+      flex: 1 1 160px;
+      min-width: 0;
     }
 
     .file-name {
@@ -273,6 +273,21 @@ import {
       font-size: 18px;
       width: 18px;
       height: 18px;
+    }
+
+    @media (max-width: 480px) {
+      .dropzone {
+        padding: 12px;
+      }
+
+      .preview-wrapper {
+        gap: 12px;
+      }
+
+      .preview-image {
+        width: 96px;
+        height: 96px;
+      }
     }
   `]
 })

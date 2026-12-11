@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -7,6 +8,10 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { JogoXadrezListComponent } from './jogo-xadrez-list.component';
 import { JogoXadrezService } from '../../../core/services/jogo-xadrez.service';
 import { JogoXadrez } from '../../../core/models/jogo-xadrez.model';
+import {
+  ImagePreviewDialogComponent,
+  ImagePreviewDialogData
+} from '../../../shared/components/image-preview-dialog/image-preview-dialog.component';
 
 describe('JogoXadrezListComponent - Filtro de Busca', () => {
   let component: JogoXadrezListComponent;
@@ -121,5 +126,34 @@ describe('JogoXadrezListComponent - Filtro de Busca', () => {
     expect(inputMock.value).toBe('');
     expect(component.dataSource.filter).toBe('');
     expect(component.dataSource.filteredData).toHaveLength(3);
+  });
+
+  it('deve abrir preview apenas com a imagem do jogo de xadrez, sem galeria de componentes', () => {
+    const dialog = fixture.debugElement.injector.get(MatDialog);
+    const openSpy = vi.spyOn(dialog, 'open').mockReturnValue({} as never);
+
+    const jogoComImagensComponentes: JogoXadrez = {
+      ...mockJogos[0],
+      tabuleiro: { ...mockJogos[0].tabuleiro, imagemUrl: '/cliente/tabuleiro/1/imagem' },
+      kitPeca: { ...mockJogos[0].kitPeca, imagemUrl: '/cliente/kit-peca/1/imagem' },
+      relogio: {
+        id: 1,
+        modelo: 'DGT 2010',
+        dimensoes: '15x10x5',
+        custoProducao: 50,
+        fabricante: { id: 1, nome: 'DGT', cnpj: '222', telefone: '222' },
+        imagemUrl: '/cliente/relogio/1/imagem',
+        dataCadastro: ''
+      }
+    };
+
+    component.visualizarJogo(jogoComImagensComponentes);
+
+    expect(openSpy).toHaveBeenCalledTimes(1);
+    const [dialogComponent, config] = openSpy.mock.calls[0];
+    const data = config?.data as ImagePreviewDialogData;
+    expect(dialogComponent).toBe(ImagePreviewDialogComponent);
+    expect(data.imagemUrl).toBe('/cliente/jogo-xadrez/1/imagem');
+    expect(data.galeria).toBeUndefined();
   });
 });

@@ -193,23 +193,12 @@ export class ProdutoDetailComponent implements OnInit {
     if (!j?.imagemUrl) {
       return;
     }
-    const galeria = [];
-    if (j.tabuleiro?.imagemUrl) {
-      galeria.push({ label: 'Tabuleiro', imagemUrl: j.tabuleiro.imagemUrl });
-    }
-    if (j.kitPeca?.imagemUrl) {
-      galeria.push({ label: 'Kit de Peças', imagemUrl: j.kitPeca.imagemUrl });
-    }
-    if (j.relogio?.imagemUrl) {
-      galeria.push({ label: 'Relógio', imagemUrl: j.relogio.imagemUrl });
-    }
 
     const data: ImagePreviewDialogData = {
       titulo: j.nome,
       subtitulo: this.formatPrice(j.preco),
       descricao: j.descricao,
-      imagemUrl: j.imagemUrl,
-      galeria
+      imagemUrl: j.imagemUrl
     };
 
     this.dialog.open(ImagePreviewDialogComponent, {

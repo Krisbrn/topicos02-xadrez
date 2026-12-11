@@ -235,10 +235,13 @@ import { resolveImageUrl } from '../../../shared/utils/image-url.utils';
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
+      max-width: 100%;
     }
 
     .filter-field {
+      flex: 1 1 140px;
       width: 170px;
+      min-width: 0;
     }
 
     .table-card {

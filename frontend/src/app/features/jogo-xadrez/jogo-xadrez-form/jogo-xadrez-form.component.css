@@ -64,14 +64,28 @@
 }
 
 @media (max-width: 600px) {
+  .page-container {
+    padding: 0;
+  }
+
+  .card-header {
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .card-content {
+    padding: 16px;
+  }
+
   .form-grid-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .form-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 16px;
   padding-top: 16px;

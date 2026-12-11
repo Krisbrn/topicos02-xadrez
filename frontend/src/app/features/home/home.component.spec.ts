@@ -104,6 +104,31 @@ describe('HomeComponent', () => {
     });
   });
 
+  it('deve manter a barra de busca completa no cabeçalho sem botão redundante Pesquisar em header-actions', () => {
+    const headerActions: HTMLElement | null = fixture.nativeElement.querySelector('.store-header .header-actions');
+    const searchForm: HTMLFormElement | null = fixture.nativeElement.querySelector('.store-header form.header-search');
+    const searchInput: HTMLInputElement | null = searchForm?.querySelector('input[type="search"]') ?? null;
+    const submitButton: HTMLButtonElement | null = searchForm?.querySelector('button[type="submit"][aria-label="Pesquisar"]') ?? null;
+
+    expect(headerActions).toBeTruthy();
+    expect(headerActions?.querySelector('a[href="/pesquisa"], a[ng-reflect-router-link="/pesquisa"]')).toBeNull();
+    expect(headerActions?.textContent).not.toContain('Pesquisar');
+
+    expect(searchForm).toBeTruthy();
+    expect(searchInput).toBeTruthy();
+    expect(submitButton).toBeTruthy();
+    expect(submitButton?.textContent?.trim()).toBe('arrow_forward');
+
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    searchInput!.value = 'batman';
+    searchInput!.dispatchEvent(new Event('input'));
+    searchForm!.dispatchEvent(new Event('submit'));
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/pesquisa'], {
+      queryParams: { q: 'batman' }
+    });
+  });
+
   it('deve abrir o modal de detalhes ao clicar em ver detalhes', () => {
     component.abrirDetalhes(MOCK_JOGOS[0]);
     expect(dialogOpenSpy).toHaveBeenCalledTimes(1);
@@ -119,6 +144,24 @@ describe('HomeComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Painel Admin');
+  });
+
+  it('deve exibir cabeçalho compacto no Hero Banner com cupons promocionais e sem elementos redundantes', () => {
+    const heroCard: HTMLElement | null = fixture.nativeElement.querySelector('.hero-card');
+    const heroCoupons = heroCard?.querySelector('app-hero-coupons');
+
+    expect(heroCard).toBeTruthy();
+    expect(heroCard?.querySelector('.hero-top')).toBeTruthy();
+    expect(heroCard?.querySelector('.hero-stats')).toBeNull();
+    expect(heroCard?.querySelector('.hero-subtitle')).toBeNull();
+    expect(heroCard?.textContent).not.toContain('Pesquisar no Catálogo');
+    expect(heroCard?.textContent).toContain('Coleção Gambito Store');
+    expect(heroCard?.textContent).toContain('Explorar Vitrines Temáticas');
+
+    expect(heroCoupons).toBeTruthy();
+    expect(heroCoupons?.textContent).toContain('DESC_PERC_20');
+    expect(heroCoupons?.textContent).toContain('DESC_FIXO_50');
+    expect(heroCoupons?.textContent).toContain('CUPOM_FRETE');
   });
 
   it('deve exibir mensagem de erro amigável caso o carregamento falhe', () => {

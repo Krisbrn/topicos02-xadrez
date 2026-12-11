@@ -37,10 +37,12 @@
 .search-form {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
 .filter-field {
+  flex: 1 1 220px;
   width: 100%;
   max-width: 450px;
 }

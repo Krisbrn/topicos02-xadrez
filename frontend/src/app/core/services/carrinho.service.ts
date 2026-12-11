@@ -94,7 +94,7 @@ export class CarrinhoService {
         horizontalPosition: 'end',
         verticalPosition: 'top'
       });
-      this.router.navigate(['/login']);
+      this.authService.login();
       return of(null);
     }
 
@@ -125,7 +125,7 @@ export class CarrinhoService {
     }
 
     if (!this.authService.isAuthenticated()) {
-      this.router.navigate(['/login']);
+      this.authService.login();
       return of(null);
     }
 
@@ -148,7 +148,7 @@ export class CarrinhoService {
     }
 
     if (!this.authService.isAuthenticated()) {
-      this.router.navigate(['/login']);
+      this.authService.login();
       return of(null);
     }
 
@@ -175,7 +175,7 @@ export class CarrinhoService {
     }
 
     if (!this.authService.isAuthenticated()) {
-      this.router.navigate(['/login']);
+      this.authService.login();
       return of(false);
     }
 

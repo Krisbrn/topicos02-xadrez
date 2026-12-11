@@ -84,15 +84,15 @@ describe('CarrinhoService', () => {
     expect(service.vazio()).toBe(false);
   });
 
-  it('deve redirecionar visitante não autenticado para /login ao tentar adicionar item', () => {
+  it('deve iniciar login direto no Keycloak ao tentar adicionar item sem autenticação', () => {
     authService.clearSession();
-    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const loginSpy = vi.spyOn(authService, 'login').mockImplementation(() => {});
 
     let emitted: CarrinhoResponseDTO | null | undefined;
     service.adicionarItem(1, 1).subscribe((res) => (emitted = res));
 
     expect(emitted).toBeNull();
-    expect(navigateSpy).toHaveBeenCalledWith(['/login']);
+    expect(loginSpy).toHaveBeenCalledTimes(1);
     expect(snackBarOpenSpy).toHaveBeenCalled();
   });
 

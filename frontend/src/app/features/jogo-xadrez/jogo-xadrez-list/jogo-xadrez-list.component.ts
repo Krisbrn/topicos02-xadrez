@@ -19,13 +19,10 @@ import { JogoXadrezService } from '../../../core/services/jogo-xadrez.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { ImageThumbnailComponent } from '../../../shared/components/image-thumbnail/image-thumbnail.component';
 import {
-  ImageGalleryItem,
   ImagePreviewDialogComponent,
   ImagePreviewDialogData
 } from '../../../shared/components/image-preview-dialog/image-preview-dialog.component';
 import { createNormalizedFilterPredicate } from '../../../shared/utils/table-filter.utils';
-import { formatKitPecaLabel } from '../../../shared/utils/kit-peca.utils';
-import { formatTabuleiroLabel } from '../../../shared/utils/tabuleiro.utils';
 
 @Component({
   selector: 'app-jogo-xadrez-list',
@@ -125,26 +122,6 @@ export class JogoXadrezListComponent implements OnInit {
       event.stopPropagation();
     }
 
-    const galeria: ImageGalleryItem[] = [];
-    if (jogo.tabuleiro?.imagemUrl) {
-      galeria.push({
-        label: `Tabuleiro: ${formatTabuleiroLabel(jogo.tabuleiro)}`,
-        imagemUrl: jogo.tabuleiro.imagemUrl
-      });
-    }
-    if (jogo.kitPeca?.imagemUrl) {
-      galeria.push({
-        label: `Kit: ${formatKitPecaLabel(jogo.kitPeca)}`,
-        imagemUrl: jogo.kitPeca.imagemUrl
-      });
-    }
-    if (jogo.relogio?.imagemUrl) {
-      galeria.push({
-        label: `Relógio (${jogo.relogio.modelo})`,
-        imagemUrl: jogo.relogio.imagemUrl
-      });
-    }
-
     const precoFormatado = new Intl.NumberFormat('pt-BR', {
       style: 'currency',
       currency: 'BRL'
@@ -155,8 +132,7 @@ export class JogoXadrezListComponent implements OnInit {
       subtitulo: `Jogo de Xadrez #${jogo.id}`,
       descricao: jogo.descricao,
       badges: [precoFormatado, `Estoque: ${jogo.estoqueDisponivel} un.`],
-      imagemUrl: jogo.imagemUrl,
-      galeria
+      imagemUrl: jogo.imagemUrl
     };
 
     this.dialog.open(ImagePreviewDialogComponent, {

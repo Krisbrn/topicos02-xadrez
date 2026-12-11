@@ -7,6 +7,9 @@ import { resolveImageUrl } from '../../utils/image-url.utils';
   selector: 'app-product-image-placeholder',
   standalone: true,
   imports: [CommonModule, MatIconModule],
+  host: {
+    '[class.host-mini]': "variant() === 'mini'"
+  },
   template: `
     <div
       class="media-frame"
@@ -37,6 +40,11 @@ import { resolveImageUrl } from '../../utils/image-url.utils';
       :host {
         display: block;
         width: 100%;
+      }
+
+      :host(.host-mini) {
+        width: auto;
+        flex-shrink: 0;
       }
 
       .media-frame {

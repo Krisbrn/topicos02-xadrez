@@ -1,0 +1,47 @@
+<div class="hero-coupons" aria-label="Cupons promocionais em destaque">
+  <div class="coupons-header">
+    <div class="coupons-title-group">
+      <mat-icon class="coupons-icon" aria-hidden="true">confirmation_number</mat-icon>
+      <span class="coupons-title">Cupons Exclusivos da Loja</span>
+      <span class="coupons-live-pill">Ativos no checkout</span>
+    </div>
+    <span class="coupons-hint">Copie o código e aplique ao finalizar seu pedido</span>
+  </div>
+
+  <div class="coupons-grid">
+    @for (cupom of cupons; track cupom.codigo) {
+      <article class="coupon-ticket" [ngClass]="getTicketClass(cupom.tipo)">
+        <div class="ticket-top">
+          @if (cupom.badge) {
+            <span class="ticket-badge">{{ cupom.badge }}</span>
+          }
+          <span class="ticket-validity">{{ formatarValidade(cupom.dataValidade) }}</span>
+        </div>
+
+        <div class="ticket-main">
+          <strong class="ticket-value">{{ cupom.destaqueLabel }}</strong>
+          <span class="ticket-condition">{{ cupom.condicaoLabel }}</span>
+        </div>
+
+        <div class="ticket-divider" aria-hidden="true"></div>
+
+        <div class="ticket-footer">
+          <code class="ticket-code" translate="no">{{ cupom.codigo }}</code>
+          <button
+            mat-flat-button
+            type="button"
+            class="ticket-copy-btn"
+            [class.is-copied]="copiedCode() === cupom.codigo"
+            (click)="copiarCupom(cupom)"
+            [attr.aria-label]="'Copiar cupom ' + cupom.codigo"
+          >
+            <mat-icon matButtonIcon aria-hidden="true">
+              {{ copiedCode() === cupom.codigo ? 'check' : 'content_copy' }}
+            </mat-icon>
+            <span>{{ copiedCode() === cupom.codigo ? 'Copiado' : 'Copiar' }}</span>
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+</div>

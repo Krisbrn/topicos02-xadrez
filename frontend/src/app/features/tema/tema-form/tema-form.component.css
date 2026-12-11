@@ -5,5 +5,9 @@
 .form-layout { display: flex; flex-direction: column; gap: 16px; padding-top: 8px; }
 .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .color-picker { width: 32px; height: 28px; border: none; background: transparent; cursor: pointer; margin-right: 6px; }
-.form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; }
-@media (max-width: 680px) { .form-row { grid-template-columns: 1fr; } }
+.form-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+@media (max-width: 680px) {
+  .page-container { padding: 0; }
+  .form-card { padding: 4px; }
+  .form-row { grid-template-columns: minmax(0, 1fr); }
+}

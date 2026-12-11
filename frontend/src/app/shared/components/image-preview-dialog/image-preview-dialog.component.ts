@@ -104,6 +104,11 @@ export interface ImagePreviewDialogData {
       border-bottom: 1px solid #e2e8f0;
     }
 
+    .dialog-titles {
+      min-width: 0;
+      flex: 1;
+    }
+
     .dialog-titles h2 {
       margin: 0;
       padding: 0;
@@ -111,6 +116,7 @@ export interface ImagePreviewDialogData {
       font-weight: 600;
       color: #1e293b;
       line-height: 1.3;
+      overflow-wrap: anywhere;
     }
 
     .dialog-titles h2::before {
@@ -261,6 +267,20 @@ export interface ImagePreviewDialogData {
       padding: 16px 24px 20px;
       gap: 12px;
       border-top: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 600px) {
+      .dialog-header {
+        padding: 12px 12px 8px 16px;
+      }
+
+      .dialog-body {
+        padding: 14px 16px !important;
+      }
+
+      .dialog-actions {
+        padding: 12px 16px 16px;
+      }
     }
   `]
 })
