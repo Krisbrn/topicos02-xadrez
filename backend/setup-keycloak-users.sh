@@ -304,10 +304,11 @@ desired = {
     "loginTheme": "gambito",
     "emailTheme": "gambito",
     "registrationEmailAsUsername": True,
+    "rememberMe": False,
     "loginWithEmailAllowed": True,
     "duplicateEmailsAllowed": False,
     "internationalizationEnabled": True,
-    "supportedLocales": ["pt-BR", "en"],
+    "supportedLocales": ["pt-BR"],
     "defaultLocale": "pt-BR",
 }
 for key, value in desired.items():

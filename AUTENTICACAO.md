@@ -72,7 +72,7 @@ O Keycloak sobe via Docker Compose em [`backend/docker-compose.yml`](file:///hom
 | **SSO Session Idle / Max** | `1800s` (30 min) / `36000s` (10h) | Expiração da sessão SSO por ociosidade e tempo máximo |
 | **Auto-registro e Recuperação** | Habilitados | `registrationAllowed: true`, `registrationEmailAsUsername: true`, `resetPasswordAllowed: true`, `loginWithEmailAllowed: true` (cadastro enxuto: apenas `Nome completo`, `E-mail` e `Senha`, com `firstName`/`lastName` ocultos para o usuário final) |
 | **Política de Senha** | Forte (8+ chars) | Mín. 8 caracteres, maiúscula, minúscula, dígito e especial |
-| **Tema e Idioma** | `gambito` (`pt-BR` / `en`) | `loginTheme` e `emailTheme` nativos (`parent=keycloak`) montados em `/opt/keycloak/themes/gambito`, `displayName: "Gambito Store"` e `defaultLocale: "pt-BR"` |
+| **Tema e Idioma** | `gambito` (`pt-BR` fixo) | `loginTheme` e `emailTheme` nativos (`parent=keycloak`) montados em `/opt/keycloak/themes/gambito`, `displayName: "Gambito Store"`, `supportedLocales: ["pt-BR"]` e `defaultLocale: "pt-BR"` (sem seletor de idioma) |
 | **Login Social (IdP)** | Google (`alias: google`) | Habilitado quando `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` estão definidos em `backend/.env` (com mapper `google-name-to-nome` gravando o claim `name` no atributo `nome` e confirmação explícita para vinculação de e-mail existente via MailHog) |
 
 ### 2.2. Client Confidencial Único (`backend-api`)
