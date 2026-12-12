@@ -1,0 +1,708 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+:root {
+  --gambito-bg: #f8fafc;
+  --gambito-surface: #ffffff;
+  --gambito-surface-muted: #f8fafc;
+  --gambito-primary: #1976d2;
+  --gambito-primary-hover: #1565c0;
+  --gambito-primary-active: #0d47a1;
+  --gambito-primary-soft: #e0f2fe;
+  --gambito-primary-soft-text: #0369a1;
+  --gambito-text: #0f172a;
+  --gambito-text-secondary: #475569;
+  --gambito-muted: #64748b;
+  --gambito-border: #e2e8f0;
+  --gambito-input-border: #cbd5e1;
+  --gambito-danger: #dc2626;
+  --gambito-danger-bg: #fef2f2;
+  --gambito-danger-border: #fecaca;
+  --gambito-danger-text: #991b1b;
+  --gambito-success: #16a34a;
+  --gambito-success-bg: #f0fdf4;
+  --gambito-success-border: #bbf7d0;
+  --gambito-success-text: #166534;
+  --gambito-warning: #d97706;
+  --gambito-warning-bg: #fffbeb;
+  --gambito-warning-border: #fde68a;
+  --gambito-warning-text: #92400e;
+  --gambito-info-bg: #eff6ff;
+  --gambito-info-border: #bfdbfe;
+  --gambito-info-text: #1e40af;
+  --gambito-radius-card: 16px;
+  --gambito-radius-control: 10px;
+  --gambito-shadow-card: 0 12px 32px -12px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+
+  /* Alinha variáveis PatternFly 4 do tema pai com os tokens da Gambito Store */
+  --pf-global--FontFamily--sans-serif: Roboto, "Helvetica Neue", system-ui, -apple-system, sans-serif;
+  --pf-global--primary-color--100: var(--gambito-primary);
+  --pf-global--primary-color--200: var(--gambito-primary-hover);
+  --pf-global--link--Color: var(--gambito-primary);
+  --pf-global--link--Color--hover: var(--gambito-primary-hover);
+  --pf-global--Color--100: var(--gambito-text);
+  --pf-global--Color--200: var(--gambito-text-secondary);
+  --pf-global--BorderColor--100: var(--gambito-border);
+  --pf-global--BorderColor--300: var(--gambito-input-border);
+  --pf-global--danger-color--100: var(--gambito-danger);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Fundo claro idêntico ao .store-shell do Angular */
+html.login-pf,
+.login-pf body {
+  min-height: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  font-family: Roboto, "Helvetica Neue", system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--gambito-text);
+  background-color: var(--gambito-bg);
+  background-image:
+    radial-gradient(circle at 50% -10%, rgba(25, 118, 210, 0.10), transparent 52%),
+    linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  background-attachment: fixed;
+  background-size: cover;
+  -webkit-font-smoothing: antialiased;
+}
+
+.login-pf-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 32px 16px 40px;
+}
+
+/* Cabeçalho da marca Gambito Store */
+#kc-header {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto 20px;
+  padding: 0;
+  color: var(--gambito-text);
+}
+
+#kc-header-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--gambito-text);
+}
+
+#kc-header-wrapper::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 6px;
+  background: url('../img/gambito-mark.svg') center / contain no-repeat;
+  filter: drop-shadow(0 6px 14px rgba(25, 118, 210, 0.22));
+}
+
+#kc-header-wrapper::after {
+  content: "Xadrez E-Commerce";
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--gambito-muted);
+}
+
+/* Cartão principal */
+.login-pf-page .card-pf {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 28px 32px 24px;
+  background: var(--gambito-surface);
+  border: 1px solid var(--gambito-border);
+  border-top: 4px solid var(--gambito-primary);
+  border-radius: var(--gambito-radius-card);
+  box-shadow: var(--gambito-shadow-card);
+  overflow: visible;
+}
+
+/* Header interno do card (título + seletor de idioma) */
+.login-pf-page .login-pf-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.login-pf-page .login-pf-header h1,
+#kc-page-title {
+  margin: 0;
+  text-align: left;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--gambito-text);
+}
+
+/* Seletor de idioma discreto */
+#kc-locale {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
+#kc-locale-wrapper {
+  position: relative;
+}
+
+#kc-current-locale-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--gambito-border);
+  background: var(--gambito-surface-muted);
+  color: var(--gambito-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#kc-current-locale-link:hover {
+  border-color: var(--gambito-input-border);
+  color: var(--gambito-text);
+}
+
+#kc-locale ul {
+  border-radius: 10px;
+  border: 1px solid var(--gambito-border);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  padding: 4px 0;
+  background: var(--gambito-surface);
+}
+
+#kc-locale ul li a {
+  font-size: 0.85rem;
+  color: var(--gambito-text);
+  padding: 6px 14px;
+}
+
+#kc-locale ul li a:hover {
+  background: var(--gambito-primary-soft);
+  color: var(--gambito-primary-soft-text);
+}
+
+/* Formulários e campos */
+#kc-content,
+#kc-content-wrapper {
+  margin: 0;
+}
+
+.login-pf-page .form-group,
+.pf-c-form__group {
+  margin-bottom: 16px;
+}
+
+.login-pf-page label,
+.pf-c-form__label,
+.pf-c-form__label-text {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #334155;
+}
+
+.required {
+  color: var(--gambito-danger);
+  margin-left: 2px;
+}
+
+.pf-c-form-control,
+.login-pf-page input[type="text"],
+.login-pf-page input[type="password"],
+.login-pf-page input[type="email"],
+.login-pf-page select {
+  width: 100%;
+  min-height: 44px;
+  height: 44px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--gambito-text);
+  background-color: var(--gambito-surface);
+  border: 1px solid var(--gambito-input-border);
+  border-bottom: 1px solid var(--gambito-input-border);
+  border-radius: var(--gambito-radius-control);
+  box-shadow: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.pf-c-form-control:hover,
+.login-pf-page input[type="text"]:hover,
+.login-pf-page input[type="password"]:hover,
+.login-pf-page input[type="email"]:hover {
+  border-color: #94a3b8;
+}
+
+.pf-c-form-control:focus,
+.login-pf-page input[type="text"]:focus,
+.login-pf-page input[type="password"]:focus,
+.login-pf-page input[type="email"]:focus,
+.login-pf-page select:focus {
+  outline: none;
+  border-color: var(--gambito-primary);
+  border-bottom-color: var(--gambito-primary);
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.18);
+}
+
+.pf-c-form-control[aria-invalid="true"] {
+  border-color: var(--gambito-danger);
+  background-color: #fffafa;
+}
+
+.pf-c-form-control[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+}
+
+/* Grupo de senha com botão de exibir/ocultar */
+.pf-c-input-group {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+
+.pf-c-input-group > .pf-c-form-control {
+  flex: 1 1 auto;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-right: 0;
+}
+
+.pf-c-input-group > .pf-c-button.pf-m-control {
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 12px;
+  background-color: var(--gambito-surface);
+  color: var(--gambito-muted);
+  border: 1px solid var(--gambito-input-border);
+  border-left: 1px solid var(--gambito-border);
+  border-radius: 0 var(--gambito-radius-control) var(--gambito-radius-control) 0;
+  box-shadow: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pf-c-input-group > .pf-c-button.pf-m-control::after {
+  display: none;
+}
+
+.pf-c-input-group > .pf-c-button.pf-m-control:hover {
+  background-color: #f1f5f9;
+  color: var(--gambito-text);
+}
+
+.pf-c-input-group > .pf-c-button.pf-m-control:focus-visible {
+  outline: 2px solid var(--gambito-primary);
+  outline-offset: -2px;
+}
+
+/* Mensagens de erro de campo */
+.pf-c-form__helper-text.pf-m-error,
+.kc-feedback-text,
+#input-error,
+[id^="input-error-"] {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--gambito-danger);
+}
+
+/* Linha de "Manter conectado" e "Esqueci minha senha" */
+.login-pf-settings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 4px 0 20px;
+  font-size: 0.875rem;
+}
+
+.login-pf-settings .checkbox {
+  margin: 0;
+}
+
+.login-pf-settings .checkbox label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 400;
+  color: var(--gambito-text-secondary);
+  cursor: pointer;
+}
+
+.login-pf-settings input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--gambito-primary);
+  cursor: pointer;
+}
+
+/* Links */
+.login-pf-page a {
+  color: var(--gambito-primary);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.login-pf-page a:hover {
+  color: var(--gambito-primary-hover);
+  text-decoration: underline;
+}
+
+.login-pf-page a:focus-visible {
+  outline: 2px solid var(--gambito-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Botões principais e secundários */
+#kc-form-buttons {
+  margin-top: 18px;
+}
+
+.pf-c-button.pf-m-primary,
+#kc-login,
+input[type="submit"].pf-c-button.pf-m-primary {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 20px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  background-color: var(--gambito-primary);
+  border: 1px solid var(--gambito-primary);
+  border-radius: var(--gambito-radius-control);
+  box-shadow: 0 2px 6px rgba(25, 118, 210, 0.24);
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.pf-c-button.pf-m-primary:hover,
+#kc-login:hover {
+  background-color: var(--gambito-primary-hover);
+  border-color: var(--gambito-primary-hover);
+  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.30);
+}
+
+.pf-c-button.pf-m-primary:active,
+#kc-login:active {
+  background-color: var(--gambito-primary-active);
+  transform: translateY(1px);
+}
+
+.pf-c-button.pf-m-primary:focus-visible,
+#kc-login:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.32);
+}
+
+.pf-c-button.pf-m-primary:disabled,
+#kc-login:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.pf-c-button.pf-m-default,
+.pf-c-button.pf-m-secondary {
+  min-height: 44px;
+  padding: 10px 16px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--gambito-text);
+  background-color: var(--gambito-surface);
+  border: 1px solid var(--gambito-input-border);
+  border-radius: var(--gambito-radius-control);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.pf-c-button.pf-m-default::after,
+.pf-c-button.pf-m-secondary::after {
+  display: none;
+}
+
+.pf-c-button.pf-m-default:hover,
+.pf-c-button.pf-m-secondary:hover {
+  background-color: var(--gambito-surface-muted);
+  border-color: #94a3b8;
+}
+
+/* Login Social (Google IdP) */
+#kc-social-providers {
+  margin-top: 22px;
+  padding-top: 0;
+}
+
+#kc-social-providers hr {
+  border: 0;
+  border-top: 1px solid var(--gambito-border);
+  margin: 0 0 16px;
+}
+
+#kc-social-providers h2,
+#kc-social-providers h4 {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gambito-muted);
+}
+
+#kc-social-providers ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#kc-social-providers li {
+  margin: 0;
+}
+
+.kc-social-item,
+#kc-social-providers a.pf-c-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--gambito-text);
+  background-color: var(--gambito-surface);
+  border: 1px solid var(--gambito-input-border);
+  border-radius: var(--gambito-radius-control);
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kc-social-item::after,
+#kc-social-providers a.pf-c-button::after {
+  display: none;
+}
+
+.kc-social-item:hover,
+#kc-social-providers a.pf-c-button:hover {
+  background-color: var(--gambito-surface-muted);
+  border-color: #94a3b8;
+  color: var(--gambito-text);
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+}
+
+.kc-social-provider-logo {
+  font-size: 1.1rem;
+  width: auto;
+  height: auto;
+  margin: 0;
+}
+
+.kc-social-provider-name {
+  top: 0;
+  padding: 0;
+}
+
+.kc-social-icon-text {
+  left: 0;
+}
+
+/* Rodapé de cadastro / voltar */
+.login-pf-signup,
+#kc-info {
+  margin: 22px -32px -24px;
+  padding: 0;
+}
+
+#kc-info-wrapper {
+  padding: 16px 32px;
+  font-size: 0.9rem;
+  text-align: center;
+  color: var(--gambito-text-secondary);
+  background-color: var(--gambito-surface-muted);
+  border-top: 1px solid var(--gambito-border);
+  border-radius: 0 0 var(--gambito-radius-card) var(--gambito-radius-card);
+}
+
+#kc-registration {
+  margin: 0;
+}
+
+#kc-registration a {
+  margin-left: 4px;
+  font-weight: 600;
+}
+
+/* Alertas (erro, sucesso, aviso, info) */
+.alert,
+.pf-c-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: var(--gambito-radius-control);
+  border: 1px solid var(--gambito-border);
+  box-shadow: none;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.pf-c-alert__icon {
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.pf-c-alert__title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.alert-error,
+.pf-c-alert.pf-m-danger {
+  background-color: var(--gambito-danger-bg);
+  border-color: var(--gambito-danger-border);
+  color: var(--gambito-danger-text);
+}
+
+.alert-error .pf-c-alert__icon,
+.pf-c-alert.pf-m-danger .pf-c-alert__icon {
+  color: var(--gambito-danger);
+}
+
+.alert-success,
+.pf-c-alert.pf-m-success {
+  background-color: var(--gambito-success-bg);
+  border-color: var(--gambito-success-border);
+  color: var(--gambito-success-text);
+}
+
+.alert-success .pf-c-alert__icon,
+.pf-c-alert.pf-m-success .pf-c-alert__icon {
+  color: var(--gambito-success);
+}
+
+.alert-warning,
+.pf-c-alert.pf-m-warning {
+  background-color: var(--gambito-warning-bg);
+  border-color: var(--gambito-warning-border);
+  color: var(--gambito-warning-text);
+}
+
+.alert-warning .pf-c-alert__icon,
+.pf-c-alert.pf-m-warning .pf-c-alert__icon {
+  color: var(--gambito-warning);
+}
+
+.alert-info,
+.pf-c-alert.pf-m-info {
+  background-color: var(--gambito-info-bg);
+  border-color: var(--gambito-info-border);
+  color: var(--gambito-info-text);
+}
+
+.alert-info .pf-c-alert__icon,
+.pf-c-alert.pf-m-info .pf-c-alert__icon {
+  color: var(--gambito-primary);
+}
+
+/* Textos auxiliares (esqueci senha, verificação de e-mail, erro) */
+.instruction,
+#kc-error-message p {
+  color: var(--gambito-text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+#kc-form-options {
+  margin-bottom: 14px;
+}
+
+/* Responsividade (mantém cartão limpo também em telas <= 767px) */
+@media (max-width: 767px) {
+  .login-pf-page {
+    padding: 24px 16px 32px;
+    justify-content: flex-start;
+  }
+
+  #kc-header {
+    margin-top: 8px;
+    margin-bottom: 16px;
+  }
+
+  #kc-header-wrapper {
+    font-size: 1.35rem;
+    padding: 0;
+  }
+
+  .login-pf-page .card-pf {
+    max-width: 440px;
+    padding: 24px 20px 20px;
+    border-radius: var(--gambito-radius-card);
+    border: 1px solid var(--gambito-border);
+    border-top: 4px solid var(--gambito-primary);
+    box-shadow: var(--gambito-shadow-card);
+  }
+
+  .login-pf-signup,
+  #kc-info {
+    margin: 20px -20px -20px;
+  }
+
+  #kc-info-wrapper {
+    padding: 14px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

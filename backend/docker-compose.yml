@@ -28,6 +28,7 @@ services:
     volumes:
       - ./realm-export.json:/opt/keycloak/templates/realm-export.json:ro,z
       - ./docker/keycloak/start-keycloak.sh:/opt/keycloak/bin/start-keycloak.sh:ro,z
+      - ./docker/keycloak/themes/gambito:/opt/keycloak/themes/gambito:ro,z
 
   mailhog:
     image: mailhog/mailhog:latest

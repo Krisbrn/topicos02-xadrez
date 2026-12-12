@@ -96,6 +96,7 @@ services:
     volumes:
       - ./backend/realm-export.json:/opt/keycloak/templates/realm-export.json:ro
       - ./backend/docker/keycloak/start-keycloak.sh:/opt/keycloak/bin/start-keycloak.sh:ro
+      - ./backend/docker/keycloak/themes/gambito:/opt/keycloak/themes/gambito:ro
       - keycloak_data:/opt/keycloak/data
     mem_limit: 900m
     healthcheck:

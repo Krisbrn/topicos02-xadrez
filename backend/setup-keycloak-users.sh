@@ -60,71 +60,85 @@ assign_realm_role() {
 }
 
 # 2. Configurar Usuário ADMIN
-echo "2. Configurando usuário 'admin' (Senha: admin123)..."
-EXISTING_ADMIN=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/users?username=admin" \
+echo "2. Configurando usuário 'admin@xadrez.com' (Senha: admin123)..."
+EXISTING_ADMIN=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/users?email=admin@xadrez.com&exact=true" \
   -H "Authorization: Bearer $ADMIN_TOKEN")
 
 ADMIN_ID=$(echo "$EXISTING_ADMIN" | grep -o '"id":"[^"]*' | head -1 | cut -d'"' -f4 || true)
+
+if [ -z "$ADMIN_ID" ]; then
+  EXISTING_ADMIN=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/users?username=admin" \
+    -H "Authorization: Bearer $ADMIN_TOKEN")
+  ADMIN_ID=$(echo "$EXISTING_ADMIN" | grep -o '"id":"[^"]*' | head -1 | cut -d'"' -f4 || true)
+fi
 
 if [ -z "$ADMIN_ID" ]; then
   curl -s -X POST "$KEYCLOAK_URL/admin/realms/$REALM/users" \
     -H "Authorization: Bearer $ADMIN_TOKEN" \
     -H "Content-Type: application/json" \
     -d '{
-      "username": "admin",
+      "username": "admin@xadrez.com",
       "email": "admin@xadrez.com",
       "firstName": "Administrador",
       "lastName": "Xeque-Mate",
+      "attributes": {"nome": ["Administrador Xeque-Mate"]},
       "enabled": true,
       "emailVerified": true,
       "credentials": [{"type": "password", "value": "admin123", "temporary": false}]
     }' > /dev/null
 
-  ADMIN_ID=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/users?username=admin" \
+  ADMIN_ID=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/users?email=admin@xadrez.com&exact=true" \
     -H "Authorization: Bearer $ADMIN_TOKEN" | grep -o '"id":"[^"]*' | head -1 | cut -d'"' -f4)
-  echo "  ↳ Usuário 'admin' criado (ID: $ADMIN_ID)."
+  echo "  ↳ Usuário 'admin@xadrez.com' criado (ID: $ADMIN_ID)."
 else
   # Redefinir senha para admin123
   curl -s -X PUT "$KEYCLOAK_URL/admin/realms/$REALM/users/$ADMIN_ID/reset-password" \
     -H "Authorization: Bearer $ADMIN_TOKEN" \
     -H "Content-Type: application/json" \
     -d '{"type": "password", "value": "admin123", "temporary": false}' > /dev/null
-  echo "  ↳ Usuário 'admin' já existia. Senha redefinida para 'admin123'."
+  echo "  ↳ Usuário 'admin@xadrez.com' já existia. Senha redefinida para 'admin123'."
 fi
 
 assign_realm_role "$ADMIN_ID" "ADMIN"
 
 # 3. Configurar Usuário CLIENTE
-echo "3. Configurando usuário 'cliente' (Senha: cliente123)..."
-EXISTING_CLIENTE=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/users?username=cliente" \
+echo "3. Configurando usuário 'cliente@xadrez.com' (Senha: cliente123)..."
+EXISTING_CLIENTE=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/users?email=cliente@xadrez.com&exact=true" \
   -H "Authorization: Bearer $ADMIN_TOKEN")
 
 CLIENTE_ID=$(echo "$EXISTING_CLIENTE" | grep -o '"id":"[^"]*' | head -1 | cut -d'"' -f4 || true)
+
+if [ -z "$CLIENTE_ID" ]; then
+  EXISTING_CLIENTE=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/users?username=cliente" \
+    -H "Authorization: Bearer $ADMIN_TOKEN")
+  CLIENTE_ID=$(echo "$EXISTING_CLIENTE" | grep -o '"id":"[^"]*' | head -1 | cut -d'"' -f4 || true)
+fi
 
 if [ -z "$CLIENTE_ID" ]; then
   curl -s -X POST "$KEYCLOAK_URL/admin/realms/$REALM/users" \
     -H "Authorization: Bearer $ADMIN_TOKEN" \
     -H "Content-Type: application/json" \
     -d '{
-      "username": "cliente",
+      "username": "cliente@xadrez.com",
       "email": "cliente@xadrez.com",
       "firstName": "Cliente",
       "lastName": "Xeque-Mate",
+      "attributes": {"nome": ["Cliente Xeque-Mate"]},
       "enabled": true,
       "emailVerified": true,
       "credentials": [{"type": "password", "value": "cliente123", "temporary": false}]
     }' > /dev/null
 
-  CLIENTE_ID=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/users?username=cliente" \
+  CLIENTE_ID=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/users?email=cliente@xadrez.com&exact=true" \
     -H "Authorization: Bearer $ADMIN_TOKEN" | grep -o '"id":"[^"]*' | head -1 | cut -d'"' -f4)
-  echo "  ↳ Usuário 'cliente' criado (ID: $CLIENTE_ID)."
+  echo "  ↳ Usuário 'cliente@xadrez.com' criado (ID: $CLIENTE_ID)."
 else
   # Redefinir senha para cliente123
   curl -s -X PUT "$KEYCLOAK_URL/admin/realms/$REALM/users/$CLIENTE_ID/reset-password" \
     -H "Authorization: Bearer $ADMIN_TOKEN" \
     -H "Content-Type: application/json" \
     -d '{"type": "password", "value": "cliente123", "temporary": false}' > /dev/null
-  echo "  ↳ Usuário 'cliente' já existia. Senha redefinida para 'cliente123'."
+  echo "  ↳ Usuário 'cliente@xadrez.com' já existia. Senha redefinida para 'cliente123'."
 fi
 
 assign_realm_role "$CLIENTE_ID" "CLIENTE"
@@ -268,37 +282,104 @@ else
   echo "  ℹ️ GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET não definidos (.env ou ambiente). Login tradicional permanece ativo."
 fi
 
-# 6. Garantir SMTP apontando para o serviço Docker 'mailhog' (confirmação de vínculo de conta no Linux)
-echo "6. Verificando configuração SMTP (MailHog) do realm '$REALM'..."
+# 6. Garantir SMTP (MailHog), tema customizado 'gambito' e idioma PT-BR do realm
+echo "6. Verificando SMTP, tema 'gambito' e idioma PT-BR do realm '$REALM'..."
 REALM_JSON=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM" \
   -H "Authorization: Bearer $ADMIN_TOKEN")
 
-UPDATED_REALM_SMTP=$(python3 -c '
+UPDATED_REALM_CONFIG=$(python3 -c '
 import json, sys
 realm = json.loads(sys.stdin.read())
+changed = False
+
 smtp = realm.get("smtpServer") or {}
 if smtp.get("host") in (None, "", "host.docker.internal"):
     smtp["host"] = "mailhog"
     smtp["port"] = smtp.get("port") or "1025"
     realm["smtpServer"] = smtp
+    changed = True
+
+desired = {
+    "displayName": "Gambito Store",
+    "loginTheme": "gambito",
+    "emailTheme": "gambito",
+    "registrationEmailAsUsername": True,
+    "loginWithEmailAllowed": True,
+    "duplicateEmailsAllowed": False,
+    "internationalizationEnabled": True,
+    "supportedLocales": ["pt-BR", "en"],
+    "defaultLocale": "pt-BR",
+}
+for key, value in desired.items():
+    if realm.get(key) != value:
+        realm[key] = value
+        changed = True
+
+if changed:
     print(json.dumps(realm))
 ' <<< "$REALM_JSON")
 
-if [ -n "$UPDATED_REALM_SMTP" ]; then
+if [ -n "$UPDATED_REALM_CONFIG" ]; then
   curl -s -X PUT "$KEYCLOAK_URL/admin/realms/$REALM" \
     -H "Authorization: Bearer $ADMIN_TOKEN" \
     -H "Content-Type: application/json" \
-    -d "$UPDATED_REALM_SMTP" > /dev/null
-  echo "  ↳ SMTP atualizado para host 'mailhog:1025'."
+    -d "$UPDATED_REALM_CONFIG" > /dev/null
+  echo "  ↳ Realm atualizado (e-mail como login, tema 'gambito', idioma 'pt-BR' e SMTP)."
 else
-  echo "  ↳ SMTP já configurado."
+  echo "  ↳ Realm já configurado (e-mail como login, tema 'gambito', idioma 'pt-BR' e SMTP)."
+fi
+
+# 7. Enxugar User Profile (cadastro pede apenas Nome completo + E-mail; oculta firstName/lastName do usuário final)
+echo "7. Atualizando User Profile do realm '$REALM' (apenas 'Nome completo' + 'E-mail' no cadastro)..."
+CURRENT_UP=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/users/profile" \
+  -H "Authorization: Bearer $ADMIN_TOKEN")
+
+UPDATED_UP=$(python3 -c '
+import json, sys
+up = json.loads(sys.stdin.read())
+attrs = up.get("attributes") or []
+by_name = {a.get("name"): a for a in attrs}
+
+if "firstName" in by_name:
+    by_name["firstName"]["permissions"] = {"view": ["admin"], "edit": ["admin"]}
+    by_name["firstName"].pop("required", None)
+
+if "lastName" in by_name:
+    by_name["lastName"]["permissions"] = {"view": ["admin"], "edit": ["admin"]}
+    by_name["lastName"].pop("required", None)
+
+nome_attr = by_name.get("nome") or {"name": "nome", "multivalued": False}
+nome_attr["displayName"] = "${nome}"
+nome_attr["validations"] = {"length": {"min": 2, "max": 120}}
+nome_attr["required"] = {"roles": ["user"]}
+nome_attr["permissions"] = {"view": ["admin", "user"], "edit": ["admin", "user"]}
+nome_attr.setdefault("annotations", {})
+nome_attr["multivalued"] = False
+by_name["nome"] = nome_attr
+
+ordered_names = ["username", "nome", "email", "firstName", "lastName"]
+new_attrs = [by_name[n] for n in ordered_names if n in by_name]
+for a in attrs:
+    if a.get("name") not in ordered_names:
+        new_attrs.append(a)
+
+up["attributes"] = new_attrs
+print(json.dumps(up))
+' <<< "$CURRENT_UP")
+
+if [ -n "$UPDATED_UP" ]; then
+  curl -s -X PUT "$KEYCLOAK_URL/admin/realms/$REALM/users/profile" \
+    -H "Authorization: Bearer $ADMIN_TOKEN" \
+    -H "Content-Type: application/json" \
+    -d "$UPDATED_UP" > /dev/null
+  echo "  ↳ User Profile atualizado (cadastro enxuto: Nome completo, E-mail e Senha)."
 fi
 
 echo "=========================================================="
 echo "🎉 Concluído com Sucesso!"
 echo "Usuários prontos para uso:"
-echo "1. Administrador -> Usuário: admin    | Senha: admin123"
-echo "2. Cliente       -> Usuário: cliente  | Senha: cliente123"
+echo "1. Administrador -> E-mail: admin@xadrez.com    | Senha: admin123"
+echo "2. Cliente       -> E-mail: cliente@xadrez.com  | Senha: cliente123"
 echo "3. Client BFF    -> backend-api (OIDC Authorization Code + PKCE S256)"
 echo "=========================================================="
 

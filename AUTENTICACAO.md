@@ -70,8 +70,9 @@ O Keycloak sobe via Docker Compose em [`backend/docker-compose.yml`](file:///hom
 | **Algoritmo de Assinatura** | `RS256` | Chave assimétrica (validada via JWKS pelo Quarkus) |
 | **Access Token Lifespan** | `1500s` (25 min) | Renovado automaticamente pelo Quarkus via refresh token |
 | **SSO Session Idle / Max** | `1800s` (30 min) / `36000s` (10h) | Expiração da sessão SSO por ociosidade e tempo máximo |
-| **Auto-registro e Recuperação** | Habilitados | `registrationAllowed: true`, `resetPasswordAllowed: true`, `loginWithEmailAllowed: true` |
+| **Auto-registro e Recuperação** | Habilitados | `registrationAllowed: true`, `registrationEmailAsUsername: true`, `resetPasswordAllowed: true`, `loginWithEmailAllowed: true` (cadastro enxuto: apenas `Nome completo`, `E-mail` e `Senha`, com `firstName`/`lastName` ocultos para o usuário final) |
 | **Política de Senha** | Forte (8+ chars) | Mín. 8 caracteres, maiúscula, minúscula, dígito e especial |
+| **Tema e Idioma** | `gambito` (`pt-BR` / `en`) | `loginTheme` e `emailTheme` nativos (`parent=keycloak`) montados em `/opt/keycloak/themes/gambito`, `displayName: "Gambito Store"` e `defaultLocale: "pt-BR"` |
 | **Login Social (IdP)** | Google (`alias: google`) | Habilitado quando `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` estão definidos em `backend/.env` (com mapper `google-name-to-nome` gravando o claim `name` no atributo `nome` e confirmação explícita para vinculação de e-mail existente via MailHog) |
 
 ### 2.2. Client Confidencial Único (`backend-api`)
@@ -95,12 +96,12 @@ Toda a autenticação da aplicação passa pelo client confidencial **`backend-a
 
 ### 2.4. Usuários de Desenvolvimento
 
-| Usuário | E-mail | Roles | Senha inicial (`realm-export.json`) | Senha após `./setup-keycloak-users.sh` |
-| :--- | :--- | :--- | :--- | :--- |
-| `admin` | `admin@xadrez.com` | `ADMIN` (+ `CLIENTE`) | `Fedora45@` | `admin123` |
-| `cliente` | `cliente@xadrez.com` | `CLIENTE` | `Cliente123@` | `cliente123` |
+| Login (E-mail) | Roles | Senha inicial (`realm-export.json`) | Senha após `./setup-keycloak-users.sh` |
+| :--- | :--- | :--- | :--- |
+| `admin@xadrez.com` | `ADMIN` (+ `CLIENTE`) | `Fedora45@` | `admin123` |
+| `cliente@xadrez.com` | `CLIENTE` | `Cliente123@` | `cliente123` |
 
-O script [`backend/setup-keycloak-users.sh`](backend/setup-keycloak-users.sh) configura os usuários de desenvolvimento, garante `post.logout.redirect.uris: "+"` no client `backend-api`, configura o Identity Provider `google` + mapper `google-name-to-nome` a partir de `backend/.env` e mantém o SMTP do realm apontando para `mailhog:1025`.
+O script [`backend/setup-keycloak-users.sh`](backend/setup-keycloak-users.sh) configura os usuários de desenvolvimento, garante `post.logout.redirect.uris: "+"` no client `backend-api`, configura o Identity Provider `google` + mapper `google-name-to-nome` a partir de `backend/.env`, mantém o SMTP do realm apontando para `mailhog:1025`, ativa `registrationEmailAsUsername: true` + User Profile enxuto (`Nome completo` + `E-mail`) e garante o tema `gambito` + idioma `pt-BR` no realm.
 
 ### 2.5. Configuração do Login Social com Google (Google Cloud Console + `.env`)
 
@@ -306,8 +307,9 @@ app.frontend.url=http://localhost:4200
 
 | Camada | Arquivo | Responsabilidade |
 | :--- | :--- | :--- |
-| **Infra / IdP** | [`backend/docker-compose.yml`](file:///home/leon/Unitins/topicos/chess/topicos02-xadrez/backend/docker-compose.yml) | Container Keycloak 25.0.2 (`:8180`) |
-| **Infra / IdP** | [`backend/realm-export.json`](file:///home/leon/Unitins/topicos/chess/topicos02-xadrez/backend/realm-export.json) | Realm `xadrez-e-comerce`, roles, client confidencial `backend-api` e Google IdP |
+| **Infra / IdP** | [`backend/docker-compose.yml`](file:///home/leon/Unitins/topicos/chess/topicos02-xadrez/backend/docker-compose.yml) | Container Keycloak 25.0.2 (`:8180`) + mount do tema `gambito` |
+| **Infra / IdP** | [`backend/docker/keycloak/themes/gambito/`](backend/docker/keycloak/themes/gambito/login/theme.properties) | Tema nativo Keycloak (`login` + `email`) alinhado ao visual da Gambito Store e textos em `pt-BR` |
+| **Infra / IdP** | [`backend/realm-export.json`](file:///home/leon/Unitins/topicos/chess/topicos02-xadrez/backend/realm-export.json) | Realm `xadrez-e-comerce`, tema `gambito`, `pt-BR`, roles, client confidencial `backend-api` e Google IdP |
 | **Infra / IdP** | [`backend/setup-keycloak-users.sh`](file:///home/leon/Unitins/topicos/chess/topicos02-xadrez/backend/setup-keycloak-users.sh) | Provisionamento de usuários de dev e `post.logout.redirect.uris` no `backend-api` |
 | **Backend** | [`backend/src/main/resources/application.properties`](file:///home/leon/Unitins/topicos/chess/topicos02-xadrez/backend/src/main/resources/application.properties) | Configuração Quarkus OIDC `hybrid` (BFF), PKCE, refresh automático e logout |
 | **Backend** | [`AuthResource.java`](file:///home/leon/Unitins/topicos/chess/topicos02-xadrez/backend/src/main/java/br/unitins/tp1/xadrez/e/comerce/resource/AuthResource.java) | Endpoints BFF `/auth/me` e `/auth/login` |
