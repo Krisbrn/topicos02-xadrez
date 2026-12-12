@@ -1,5 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.mapper;
 
+import br.unitins.tp1.xadrez.e.comerce.util.ImageUrlUtil;
+
 import br.unitins.tp1.xadrez.e.comerce.DTO.MaterialResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PecaClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PecaRequestDTO;
@@ -74,9 +76,9 @@ public class PecaMapper {
     }
 
     public static String toImagemUrl(Peca peca) {
-        if (peca == null || peca.getId() == null || peca.getImageKey() == null || peca.getImageKey().isBlank()) {
+        if (peca == null || peca.getId() == null) {
             return null;
         }
-        return "/cliente/peca/" + peca.getId() + "/imagem";
+        return ImageUrlUtil.versionedUrl("/cliente/peca/" + peca.getId() + "/imagem", peca.getImageKey());
     }
 }

@@ -1,5 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.mapper;
 
+import br.unitins.tp1.xadrez.e.comerce.util.ImageUrlUtil;
+
 import java.math.BigDecimal;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezClienteResponseDTO;
@@ -109,9 +111,9 @@ public class JogoXadrezMapper {
     }
 
     public static String toImagemUrl(JogoXadrez jogoXadrez) {
-        if (jogoXadrez == null || jogoXadrez.getId() == null || jogoXadrez.getImageKey() == null || jogoXadrez.getImageKey().isBlank()) {
+        if (jogoXadrez == null || jogoXadrez.getId() == null) {
             return null;
         }
-        return "/cliente/jogo-xadrez/" + jogoXadrez.getId() + "/imagem";
+        return ImageUrlUtil.versionedUrl("/cliente/jogo-xadrez/" + jogoXadrez.getId() + "/imagem", jogoXadrez.getImageKey());
     }
 }

@@ -1,5 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.resource;
 
+import br.unitins.tp1.xadrez.e.comerce.util.ImageUrlUtil;
+
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
@@ -178,7 +180,9 @@ class JogoXadrezResourceTest {
                 .then()
                 .statusCode(200)
                 .body("id", equalTo(1))
-                .body("imagemUrl", equalTo("/cliente/jogo-xadrez/1/imagem"));
+                .body("imagemUrl", equalTo(ImageUrlUtil.versionedUrl(
+                        "/cliente/jogo-xadrez/1/imagem",
+                        "products/jogo-xadrez/1/test.png")));
     }
 
     @Test

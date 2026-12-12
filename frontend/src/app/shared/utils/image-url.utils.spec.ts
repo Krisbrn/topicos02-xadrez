@@ -19,9 +19,12 @@ describe('image-url.utils', () => {
       expect(resolveImageUrl('cliente/tabuleiro/2/imagem')).toBe('/api/cliente/tabuleiro/2/imagem');
     });
 
-    it('deve anexar cacheBuster quando informado', () => {
+    it('deve anexar cacheBuster quando informado sem duplicar parâmetro v', () => {
       expect(resolveImageUrl('/cliente/jogo-xadrez/1/imagem', 12345)).toBe(
         '/api/cliente/jogo-xadrez/1/imagem?v=12345'
+      );
+      expect(resolveImageUrl('/cliente/jogo-xadrez/1/imagem?v=9f86d081884c', 12345)).toBe(
+        '/api/cliente/jogo-xadrez/1/imagem?v=9f86d081884c&cb=12345'
       );
     });
 

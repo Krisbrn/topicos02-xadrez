@@ -1,5 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.mapper;
 
+import br.unitins.tp1.xadrez.e.comerce.util.ImageUrlUtil;
+
 import br.unitins.tp1.xadrez.e.comerce.DTO.FabricanteClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.FabricanteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.RelogioAnalogicoClienteResponseDTO;
@@ -80,9 +82,9 @@ public class RelogioMapper {
     }
 
     public static String toImagemUrl(Relogio relogio) {
-        if (relogio == null || relogio.getId() == null || relogio.getImageKey() == null || relogio.getImageKey().isBlank()) {
+        if (relogio == null || relogio.getId() == null) {
             return null;
         }
-        return "/cliente/relogio/" + relogio.getId() + "/imagem";
+        return ImageUrlUtil.versionedUrl("/cliente/relogio/" + relogio.getId() + "/imagem", relogio.getImageKey());
     }
 }

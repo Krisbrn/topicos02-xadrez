@@ -1,5 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.resource;
 
+import br.unitins.tp1.xadrez.e.comerce.util.ImageUrlUtil;
+
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.mockito.ArgumentMatchers.any;
@@ -71,7 +73,9 @@ class ComponenteImagemResourceTest {
                 .patch("/admin/tabuleiro/1/imagem")
                 .then()
                 .statusCode(200)
-                .body("imagemUrl", equalTo("/cliente/tabuleiro/1/imagem"));
+                .body("imagemUrl", equalTo(ImageUrlUtil.versionedUrl(
+                        "/cliente/tabuleiro/1/imagem",
+                        "products/tabuleiro/1/a.png")));
 
         given()
                 .when()
@@ -112,7 +116,9 @@ class ComponenteImagemResourceTest {
                 .patch("/admin/kit-peca/2/imagem")
                 .then()
                 .statusCode(200)
-                .body("imagemUrl", equalTo("/cliente/kit-peca/2/imagem"));
+                .body("imagemUrl", equalTo(ImageUrlUtil.versionedUrl(
+                        "/cliente/kit-peca/2/imagem",
+                        "products/kit-peca/2/k.jpg")));
     }
 
     @Test
@@ -146,7 +152,9 @@ class ComponenteImagemResourceTest {
                 .patch("/admin/peca/3/imagem")
                 .then()
                 .statusCode(200)
-                .body("imagemUrl", equalTo("/cliente/peca/3/imagem"));
+                .body("imagemUrl", equalTo(ImageUrlUtil.versionedUrl(
+                        "/cliente/peca/3/imagem",
+                        "products/peca/3/p.png")));
     }
 
     @Test
@@ -182,7 +190,9 @@ class ComponenteImagemResourceTest {
                 .patch("/admin/relogio/4/imagem")
                 .then()
                 .statusCode(200)
-                .body("imagemUrl", equalTo("/cliente/relogio/4/imagem"));
+                .body("imagemUrl", equalTo(ImageUrlUtil.versionedUrl(
+                        "/cliente/relogio/4/imagem",
+                        "products/relogio/4/r.webp")));
     }
 
     @Test

@@ -49,4 +49,23 @@ describe('ProductImagePlaceholderComponent', () => {
     expect(fixture.nativeElement.querySelector('img')).toBeNull();
     expect(fixture.nativeElement.querySelector('.placeholder-surface')).toBeTruthy();
   });
+
+  it('deve exibir skeleton até o carregamento concluir e aplicar fade-in no load', () => {
+    fixture.componentRef.setInput('imagemUrl', '/cliente/jogo-xadrez/1/imagem?v=9f86d081884c');
+    fixture.componentRef.setInput('variant', 'detail');
+    fixture.detectChanges();
+
+    const img: HTMLImageElement = fixture.nativeElement.querySelector('img');
+    expect(fixture.nativeElement.querySelector('.media-skeleton')).toBeTruthy();
+    expect(img.classList.contains('is-loaded')).toBe(false);
+    expect(img.getAttribute('loading')).toBe('eager');
+    expect(img.getAttribute('fetchpriority')).toBe('high');
+    expect(img.getAttribute('decoding')).toBe('async');
+
+    img.dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.media-skeleton')).toBeNull();
+    expect(img.classList.contains('is-loaded')).toBe(true);
+  });
 });

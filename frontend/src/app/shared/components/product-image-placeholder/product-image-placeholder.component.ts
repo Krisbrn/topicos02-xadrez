@@ -18,11 +18,18 @@ import { resolveImageUrl } from '../../utils/image-url.utils';
       [class.variant-mini]="variant() === 'mini'"
     >
       @if (resolvedUrl() && !hasError()) {
+        @if (!isLoaded()) {
+          <div class="media-skeleton" aria-hidden="true"></div>
+        }
         <img
           [src]="resolvedUrl()!"
           [alt]="alt()"
           class="media-image"
-          loading="lazy"
+          [class.is-loaded]="isLoaded()"
+          [attr.loading]="variant() === 'detail' ? 'eager' : 'lazy'"
+          [attr.fetchpriority]="variant() === 'detail' ? 'high' : 'auto'"
+          decoding="async"
+          (load)="onImageLoad()"
           (error)="onImageError()"
         />
       } @else {
@@ -72,11 +79,46 @@ import { resolveImageUrl } from '../../utils/image-url.utils';
         border: 1px solid #e2e8f0;
       }
 
+      .media-skeleton {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+        background-size: 200% 100%;
+        animation: media-shimmer 1.3s ease-in-out infinite;
+      }
+
+      @keyframes media-shimmer {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+
       .media-image {
+        position: relative;
         width: 100%;
         height: 100%;
         object-fit: cover;
         display: block;
+        opacity: 0;
+        transition: opacity 180ms ease-out;
+      }
+
+      .media-image.is-loaded {
+        opacity: 1;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .media-skeleton {
+          animation: none;
+          background: #f1f5f9;
+        }
+
+        .media-image {
+          transition: none;
+        }
       }
 
       .placeholder-surface {
@@ -127,6 +169,7 @@ export class ProductImagePlaceholderComponent {
   readonly placeholderIcon = input<string>('image_not_supported');
 
   readonly hasError = signal(false);
+  readonly isLoaded = signal(false);
 
   readonly resolvedUrl = computed(() => resolveImageUrl(this.imagemUrl()));
 
@@ -136,12 +179,18 @@ export class ProductImagePlaceholderComponent {
 
   constructor() {
     effect(() => {
-      this.imagemUrl();
+      this.resolvedUrl();
       this.hasError.set(false);
+      this.isLoaded.set(false);
     });
   }
 
+  onImageLoad(): void {
+    this.isLoaded.set(true);
+  }
+
   onImageError(): void {
+    this.isLoaded.set(false);
     this.hasError.set(true);
   }
 }

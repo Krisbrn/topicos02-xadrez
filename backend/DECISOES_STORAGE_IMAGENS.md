@@ -60,8 +60,10 @@ Todas as rotas seguem o padrão já adotado no projeto:
 - **Exclusão da entidade (`DELETE /admin/{recurso}/{id}`):**
   - Ao excluir uma entidade que possua `imageKey`, o objeto correspondente no S3 também é removido para evitar arquivos órfãos.
 - **Leitura pública (`GET /cliente/{recurso}/{id}/imagem`):**
-  - Retorna `200 OK` com os bytes da imagem e o `Content-Type` armazenado no objeto S3.
-  - Inclui headers `ETag` (baseado na `imageKey`) e `Cache-Control: no-cache` para evitar cache obsoleto no navegador após substituição da imagem.
+  - Os DTOs expõem `imagemUrl` versionada com `?v=<hash12>` (SHA-256 curto da `imageKey` gerado por `ImageUrlUtil`), mudando automaticamente a cada novo upload.
+  - Retorna `200 OK` com os bytes da imagem, `Content-Type`, `Content-Length`, `ETag` e `X-Content-Type-Options: nosniff`.
+  - Quando `?v=` corresponde à versão atual da `imageKey` (ou em fotos imutáveis de avaliação), responde `Cache-Control: public, max-age=31536000, immutable`; sem `?v=` ou com `?v=` obsoleto, responde `Cache-Control: no-cache` para evitar cache envenenado.
+  - Avalia `If-None-Match` (`Request.evaluatePreconditions`) e retorna `304 Not Modified` sem corpo quando o `ETag` coincide.
   - Retorna `404 Not Found` (RFC 7807) se a entidade não existir, se `imageKey` for `null` ou se o objeto não for encontrado no S3.
 
 ---
@@ -82,7 +84,7 @@ Todas as rotas seguem o padrão já adotado no projeto:
 
 ## 6. Integração no Frontend Angular (Implementada)
 
-- O DTO retorna caminho relativo, ex.: `"/cliente/jogo-xadrez/1/imagem"`.
-- No Angular, com `environment.apiUrl = '/api'` (via `proxy.conf.json`), o utilitário `frontend/src/app/shared/utils/image-url.utils.ts` resolve `imagemUrl` para `/api/cliente/jogo-xadrez/1/imagem` (com suporte a cache-busting após upload).
+- O DTO retorna caminho relativo versionado, ex.: `"/cliente/jogo-xadrez/1/imagem?v=9f86d081884c"`.
+- No Angular, com `environment.apiUrl = '/api'` (via `proxy.conf.json`), o utilitário `frontend/src/app/shared/utils/image-url.utils.ts` resolve `imagemUrl` para `/api/cliente/jogo-xadrez/1/imagem?v=...` (usando `&cb=` se um cache-buster adicional for informado) e `ProductImagePlaceholderComponent` exibe skeleton shimmer + `decoding="async"` + fade-in no `(load)` (com `loading="eager"` e `fetchpriority="high"` na variante `detail`).
 - No upload administrativo, o `HttpClient` envia `FormData` com o campo `file` para `PATCH /api/admin/{recurso}/${id}/imagem`; o `authInterceptor` envia os cookies de sessão `HttpOnly` (`withCredentials: true`) e o header `X-Requested-With: XMLHttpRequest` sem interferir no boundary do `multipart/form-data`.
 - O `CORS` do backend permite `PATCH`, `DELETE`, `GET` e `POST` com credenciais (`access-control-allow-credentials=true`) a partir de `http://localhost:4200`.

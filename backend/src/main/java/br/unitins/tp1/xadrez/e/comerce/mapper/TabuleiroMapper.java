@@ -1,5 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.mapper;
 
+import br.unitins.tp1.xadrez.e.comerce.util.ImageUrlUtil;
+
 import br.unitins.tp1.xadrez.e.comerce.DTO.FabricanteClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.FabricanteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.MaterialResponseDTO;
@@ -73,9 +75,9 @@ public class TabuleiroMapper {
     }
 
     public static String toImagemUrl(Tabuleiro tabuleiro) {
-        if (tabuleiro == null || tabuleiro.getId() == null || tabuleiro.getImageKey() == null || tabuleiro.getImageKey().isBlank()) {
+        if (tabuleiro == null || tabuleiro.getId() == null) {
             return null;
         }
-        return "/cliente/tabuleiro/" + tabuleiro.getId() + "/imagem";
+        return ImageUrlUtil.versionedUrl("/cliente/tabuleiro/" + tabuleiro.getId() + "/imagem", tabuleiro.getImageKey());
     }
 }

@@ -10,7 +10,9 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Request;
 import jakarta.ws.rs.core.Response;
 
 @Path("/cliente/avaliacoes")
@@ -25,7 +27,7 @@ public class AvaliacaoClienteResource {
     @Path("/imagens/{imagemId}")
     @PermitAll
     @Produces({ "image/jpeg", "image/png", "image/webp" })
-    public Response downloadImagem(@PathParam("imagemId") Long imagemId) {
-        return ImageResponseUtil.okImmutable(avaliacaoService.downloadImagem(imagemId));
+    public Response downloadImagem(@PathParam("imagemId") Long imagemId, @Context Request request) {
+        return ImageResponseUtil.okImmutable(request, avaliacaoService.downloadImagem(imagemId));
     }
 }

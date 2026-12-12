@@ -21,6 +21,8 @@ import br.unitins.tp1.xadrez.e.comerce.model.Tabuleiro;
 import br.unitins.tp1.xadrez.e.comerce.model.TipoPeca;
 import br.unitins.tp1.xadrez.e.comerce.service.JogoXadrezService;
 import br.unitins.tp1.xadrez.e.comerce.service.StorageObject;
+import br.unitins.tp1.xadrez.e.comerce.util.ImageResponseUtil;
+import br.unitins.tp1.xadrez.e.comerce.util.ImageUrlUtil;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 
@@ -99,7 +101,53 @@ class JogoXadrezClienteResourceTest {
                 .then()
                 .statusCode(200)
                 .contentType("image/png")
-                .header("ETag", "\"etag-123\"");
+                .header("ETag", "\"etag-123\"")
+                .header("Cache-Control", ImageResponseUtil.CACHE_CONTROL_NO_CACHE)
+                .header("Content-Length", "4");
+    }
+
+    @Test
+    void shouldReturnImmutableCacheWhenVersionMatchesAndNoCacheWhenStale() {
+        byte[] bytes = new byte[] { (byte) 0x89, 0x50, 0x4E, 0x47 };
+        String version = ImageUrlUtil.versionOf("products/jogo-xadrez/1/abc.png");
+        when(service.downloadImagem(1L))
+                .thenReturn(new StorageObject(bytes, "image/png", "etag-123", version));
+
+        given()
+                .queryParam("v", version)
+                .when()
+                .get("/cliente/jogo-xadrez/1/imagem")
+                .then()
+                .statusCode(200)
+                .header("Cache-Control", ImageResponseUtil.CACHE_CONTROL_IMMUTABLE)
+                .header("ETag", "\"etag-123\"")
+                .header("Content-Length", "4");
+
+        given()
+                .queryParam("v", "versao-antiga")
+                .when()
+                .get("/cliente/jogo-xadrez/1/imagem")
+                .then()
+                .statusCode(200)
+                .header("Cache-Control", ImageResponseUtil.CACHE_CONTROL_NO_CACHE);
+    }
+
+    @Test
+    void shouldReturn304NotModifiedWhenIfNoneMatchMatchesETag() {
+        byte[] bytes = new byte[] { (byte) 0x89, 0x50, 0x4E, 0x47 };
+        String version = ImageUrlUtil.versionOf("products/jogo-xadrez/1/abc.png");
+        when(service.downloadImagem(1L))
+                .thenReturn(new StorageObject(bytes, "image/png", "etag-123", version));
+
+        given()
+                .queryParam("v", version)
+                .header("If-None-Match", "\"etag-123\"")
+                .when()
+                .get("/cliente/jogo-xadrez/1/imagem")
+                .then()
+                .statusCode(304)
+                .header("ETag", "\"etag-123\"")
+                .header("Cache-Control", ImageResponseUtil.CACHE_CONTROL_IMMUTABLE);
     }
 
     @Test

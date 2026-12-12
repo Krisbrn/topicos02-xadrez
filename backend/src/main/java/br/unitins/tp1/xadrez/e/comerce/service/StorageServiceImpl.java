@@ -12,6 +12,8 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 import org.jboss.resteasy.reactive.multipart.FileUpload;
 
+import br.unitins.tp1.xadrez.e.comerce.util.ImageUrlUtil;
+
 import io.quarkus.runtime.Startup;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -233,7 +235,11 @@ public class StorageServiceImpl implements StorageService {
                     ? rawETag.replace("\"", "")
                     : Integer.toHexString(objectKey.hashCode());
 
-            return new StorageObject(responseBytes.asByteArray(), contentType, cleanETag);
+            return new StorageObject(
+                    responseBytes.asByteArray(),
+                    contentType,
+                    cleanETag,
+                    ImageUrlUtil.versionOf(objectKey));
         } catch (NoSuchKeyException e) {
             throw new NotFoundException("Imagem não encontrada no armazenamento.");
         } catch (S3Exception e) {

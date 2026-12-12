@@ -1,5 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.mapper;
 
+import br.unitins.tp1.xadrez.e.comerce.util.ImageUrlUtil;
+
 import br.unitins.tp1.xadrez.e.comerce.DTO.TemaClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.TemaResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.TemaResumoDTO;
@@ -66,9 +68,9 @@ public class TemaMapper {
     }
 
     public static String toImagemUrl(Tema tema) {
-        if (tema == null || tema.getId() == null || tema.getImageKey() == null || tema.getImageKey().isBlank()) {
+        if (tema == null || tema.getId() == null) {
             return null;
         }
-        return "/cliente/tema/" + tema.getId() + "/imagem";
+        return ImageUrlUtil.versionedUrl("/cliente/tema/" + tema.getId() + "/imagem", tema.getImageKey());
     }
 }

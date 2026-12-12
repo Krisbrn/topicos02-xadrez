@@ -21,7 +21,10 @@ import { resolveImageUrl } from '../../utils/image-url.utils';
           [src]="resolvedUrl"
           [alt]="alt"
           class="thumb-img"
+          [class.is-loaded]="isLoaded"
           loading="lazy"
+          decoding="async"
+          (load)="isLoaded = true"
           (error)="hasError = true"
         />
       </button>
@@ -62,6 +65,18 @@ import { resolveImageUrl } from '../../utils/image-url.utils';
       height: 100%;
       object-fit: cover;
       display: block;
+      opacity: 0;
+      transition: opacity 160ms ease-out;
+    }
+
+    .thumb-img.is-loaded {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .thumb-img {
+        transition: none;
+      }
     }
 
     .thumb-placeholder {
@@ -94,10 +109,12 @@ export class ImageThumbnailComponent implements OnChanges {
 
   resolvedUrl: string | null = null;
   hasError = false;
+  isLoaded = false;
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['imagemUrl'] || changes['cacheBuster']) {
       this.hasError = false;
+      this.isLoaded = false;
       this.resolvedUrl = resolveImageUrl(this.imagemUrl, this.cacheBuster);
     }
   }

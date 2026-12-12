@@ -1,5 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.service;
 
+import br.unitins.tp1.xadrez.e.comerce.util.ImageUrlUtil;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -225,9 +227,7 @@ public class DashboardServiceImpl implements DashboardService {
             long unidades = r[4] != null ? ((Number) r[4]).longValue() : 0L;
             BigDecimal receita = r[5] != null ? MoneyUtil.scale((BigDecimal) r[5]) : MoneyUtil.scale(BigDecimal.ZERO);
 
-            String imagemUrl = (imageKey != null && !imageKey.isBlank())
-                    ? "/cliente/jogo-xadrez/" + jogoId + "/imagem"
-                    : null;
+            String imagemUrl = ImageUrlUtil.versionedUrl("/cliente/jogo-xadrez/" + jogoId + "/imagem", imageKey);
 
             result.add(new TopJogoDTO(jogoId, nome, imagemUrl, unidades, receita, estoque));
         }

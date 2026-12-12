@@ -30,8 +30,10 @@ export function resolveImageUrl(
   }
 
   if (cacheBuster && !fullUrl.startsWith('blob:') && !fullUrl.startsWith('data:')) {
+    const hasVersionParam = /[?&]v=/.test(fullUrl);
+    const paramName = hasVersionParam ? 'cb' : 'v';
     const separator = fullUrl.includes('?') ? '&' : '?';
-    return `${fullUrl}${separator}v=${cacheBuster}`;
+    return `${fullUrl}${separator}${paramName}=${cacheBuster}`;
   }
 
   return fullUrl;

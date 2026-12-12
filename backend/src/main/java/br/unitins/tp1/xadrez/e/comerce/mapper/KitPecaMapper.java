@@ -1,5 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.mapper;
 
+import br.unitins.tp1.xadrez.e.comerce.util.ImageUrlUtil;
+
 import java.util.Collections;
 import java.util.stream.Collectors;
 
@@ -81,9 +83,9 @@ public class KitPecaMapper {
     }
 
     public static String toImagemUrl(KitPeca kitPeca) {
-        if (kitPeca == null || kitPeca.getId() == null || kitPeca.getImageKey() == null || kitPeca.getImageKey().isBlank()) {
+        if (kitPeca == null || kitPeca.getId() == null) {
             return null;
         }
-        return "/cliente/kit-peca/" + kitPeca.getId() + "/imagem";
+        return ImageUrlUtil.versionedUrl("/cliente/kit-peca/" + kitPeca.getId() + "/imagem", kitPeca.getImageKey());
     }
 }
