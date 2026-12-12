@@ -96,10 +96,10 @@ Toda a autenticação da aplicação passa pelo client confidencial **`backend-a
 
 ### 2.4. Usuários de Desenvolvimento
 
-| Login (E-mail) | Roles | Senha inicial (`realm-export.json`) | Senha após `./setup-keycloak-users.sh` |
-| :--- | :--- | :--- | :--- |
-| `admin@xadrez.com` | `ADMIN` (+ `CLIENTE`) | `Fedora45@` | `admin123` |
-| `cliente@xadrez.com` | `CLIENTE` | `Cliente123@` | `cliente123` |
+| Login (E-mail) | Roles | Senha (`realm-export.json` e `./setup-keycloak-users.sh`) |
+| :--- | :--- | :--- |
+| `admin@xadrez.com` | `ADMIN` (+ `CLIENTE`) | `Admin123@` |
+| `cliente@xadrez.com` | `CLIENTE` | `Cliente123@` |
 
 O script [`backend/setup-keycloak-users.sh`](backend/setup-keycloak-users.sh) configura os usuários de desenvolvimento, garante `post.logout.redirect.uris: "+"` no client `backend-api`, configura o Identity Provider `google` + mapper `google-name-to-nome` a partir de `backend/.env`, mantém o SMTP do realm apontando para `mailhog:1025`, ativa `registrationEmailAsUsername: true` + User Profile enxuto (`Nome completo` + `E-mail`) e garante o tema `gambito` + idioma `pt-BR` no realm.
 

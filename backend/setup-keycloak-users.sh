@@ -59,8 +59,30 @@ assign_realm_role() {
   fi
 }
 
+# Função auxiliar para executar POST/PUT no Keycloak validando status 2xx
+kc_mutate() {
+  local METHOD=$1
+  local URL=$2
+  local PAYLOAD=$3
+  local DESCRIPTION=$4
+
+  local RESPONSE
+  RESPONSE=$(curl -s -w "\n%{http_code}" -X "$METHOD" "$URL" \
+    -H "Authorization: Bearer $ADMIN_TOKEN" \
+    -H "Content-Type: application/json" \
+    -d "$PAYLOAD")
+
+  local HTTP_CODE="${RESPONSE##*$'\n'}"
+  local BODY="${RESPONSE%$'\n'*}"
+
+  if [[ ! "$HTTP_CODE" =~ ^2[0-9]{2}$ ]]; then
+    echo "  ❌ Falha em $DESCRIPTION (HTTP $HTTP_CODE): $BODY"
+    exit 1
+  fi
+}
+
 # 2. Configurar Usuário ADMIN
-echo "2. Configurando usuário 'admin@xadrez.com' (Senha: admin123)..."
+echo "2. Configurando usuário 'admin@xadrez.com' (Senha: Admin123@)..."
 EXISTING_ADMIN=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/users?email=admin@xadrez.com&exact=true" \
   -H "Authorization: Bearer $ADMIN_TOKEN")
 
@@ -73,10 +95,7 @@ if [ -z "$ADMIN_ID" ]; then
 fi
 
 if [ -z "$ADMIN_ID" ]; then
-  curl -s -X POST "$KEYCLOAK_URL/admin/realms/$REALM/users" \
-    -H "Authorization: Bearer $ADMIN_TOKEN" \
-    -H "Content-Type: application/json" \
-    -d '{
+  kc_mutate POST "$KEYCLOAK_URL/admin/realms/$REALM/users" '{
       "username": "admin@xadrez.com",
       "email": "admin@xadrez.com",
       "firstName": "Administrador",
@@ -84,25 +103,24 @@ if [ -z "$ADMIN_ID" ]; then
       "attributes": {"nome": ["Administrador Xeque-Mate"]},
       "enabled": true,
       "emailVerified": true,
-      "credentials": [{"type": "password", "value": "admin123", "temporary": false}]
-    }' > /dev/null
+      "credentials": [{"type": "password", "value": "Admin123@", "temporary": false}]
+    }' "criação do usuário admin@xadrez.com"
 
   ADMIN_ID=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/users?email=admin@xadrez.com&exact=true" \
     -H "Authorization: Bearer $ADMIN_TOKEN" | grep -o '"id":"[^"]*' | head -1 | cut -d'"' -f4)
   echo "  ↳ Usuário 'admin@xadrez.com' criado (ID: $ADMIN_ID)."
 else
-  # Redefinir senha para admin123
-  curl -s -X PUT "$KEYCLOAK_URL/admin/realms/$REALM/users/$ADMIN_ID/reset-password" \
-    -H "Authorization: Bearer $ADMIN_TOKEN" \
-    -H "Content-Type: application/json" \
-    -d '{"type": "password", "value": "admin123", "temporary": false}' > /dev/null
-  echo "  ↳ Usuário 'admin@xadrez.com' já existia. Senha redefinida para 'admin123'."
+  # Redefinir senha conforme passwordPolicy do realm (8+ chars, maiúscula, minúscula, dígito e especial)
+  kc_mutate PUT "$KEYCLOAK_URL/admin/realms/$REALM/users/$ADMIN_ID/reset-password" \
+    '{"type": "password", "value": "Admin123@", "temporary": false}' \
+    "redefinição de senha de admin@xadrez.com"
+  echo "  ↳ Usuário 'admin@xadrez.com' já existia. Senha redefinida para 'Admin123@'."
 fi
 
 assign_realm_role "$ADMIN_ID" "ADMIN"
 
 # 3. Configurar Usuário CLIENTE
-echo "3. Configurando usuário 'cliente@xadrez.com' (Senha: cliente123)..."
+echo "3. Configurando usuário 'cliente@xadrez.com' (Senha: Cliente123@)..."
 EXISTING_CLIENTE=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/users?email=cliente@xadrez.com&exact=true" \
   -H "Authorization: Bearer $ADMIN_TOKEN")
 
@@ -115,10 +133,7 @@ if [ -z "$CLIENTE_ID" ]; then
 fi
 
 if [ -z "$CLIENTE_ID" ]; then
-  curl -s -X POST "$KEYCLOAK_URL/admin/realms/$REALM/users" \
-    -H "Authorization: Bearer $ADMIN_TOKEN" \
-    -H "Content-Type: application/json" \
-    -d '{
+  kc_mutate POST "$KEYCLOAK_URL/admin/realms/$REALM/users" '{
       "username": "cliente@xadrez.com",
       "email": "cliente@xadrez.com",
       "firstName": "Cliente",
@@ -126,19 +141,18 @@ if [ -z "$CLIENTE_ID" ]; then
       "attributes": {"nome": ["Cliente Xeque-Mate"]},
       "enabled": true,
       "emailVerified": true,
-      "credentials": [{"type": "password", "value": "cliente123", "temporary": false}]
-    }' > /dev/null
+      "credentials": [{"type": "password", "value": "Cliente123@", "temporary": false}]
+    }' "criação do usuário cliente@xadrez.com"
 
   CLIENTE_ID=$(curl -s -X GET "$KEYCLOAK_URL/admin/realms/$REALM/users?email=cliente@xadrez.com&exact=true" \
     -H "Authorization: Bearer $ADMIN_TOKEN" | grep -o '"id":"[^"]*' | head -1 | cut -d'"' -f4)
   echo "  ↳ Usuário 'cliente@xadrez.com' criado (ID: $CLIENTE_ID)."
 else
-  # Redefinir senha para cliente123
-  curl -s -X PUT "$KEYCLOAK_URL/admin/realms/$REALM/users/$CLIENTE_ID/reset-password" \
-    -H "Authorization: Bearer $ADMIN_TOKEN" \
-    -H "Content-Type: application/json" \
-    -d '{"type": "password", "value": "cliente123", "temporary": false}' > /dev/null
-  echo "  ↳ Usuário 'cliente@xadrez.com' já existia. Senha redefinida para 'cliente123'."
+  # Redefinir senha conforme passwordPolicy do realm
+  kc_mutate PUT "$KEYCLOAK_URL/admin/realms/$REALM/users/$CLIENTE_ID/reset-password" \
+    '{"type": "password", "value": "Cliente123@", "temporary": false}' \
+    "redefinição de senha de cliente@xadrez.com"
+  echo "  ↳ Usuário 'cliente@xadrez.com' já existia. Senha redefinida para 'Cliente123@'."
 fi
 
 assign_realm_role "$CLIENTE_ID" "CLIENTE"
@@ -379,8 +393,8 @@ fi
 echo "=========================================================="
 echo "🎉 Concluído com Sucesso!"
 echo "Usuários prontos para uso:"
-echo "1. Administrador -> E-mail: admin@xadrez.com    | Senha: admin123"
-echo "2. Cliente       -> E-mail: cliente@xadrez.com  | Senha: cliente123"
+echo "1. Administrador -> E-mail: admin@xadrez.com    | Senha: Admin123@"
+echo "2. Cliente       -> E-mail: cliente@xadrez.com  | Senha: Cliente123@"
 echo "3. Client BFF    -> backend-api (OIDC Authorization Code + PKCE S256)"
 echo "=========================================================="
 

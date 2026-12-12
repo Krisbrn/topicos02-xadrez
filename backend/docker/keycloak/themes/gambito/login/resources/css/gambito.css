@@ -312,18 +312,31 @@ span.pf-v5-c-form-control {
 }
 
 .pf-c-form-control[aria-invalid="true"],
+.pf-c-form-control.pf-m-error,
 .pf-v5-c-form-control[aria-invalid="true"],
+.pf-v5-c-form-control.pf-m-error,
 .pf-v5-c-form-control > input[aria-invalid="true"] {
   border-color: var(--mat-sys-error);
   border-bottom-color: var(--mat-sys-error);
   background-color: var(--mat-sys-surface-container-lowest);
+  background-image: none !important;
+  --pf-c-form-control--invalid--BackgroundUrl: none;
+  --pf-v5-c-form-control--m-error--BackgroundUrl: none;
+  padding-right: 16px;
+}
+
+.pf-v5-c-form-control__icon.pf-m-status {
+  display: none !important;
 }
 
 .pf-c-form-control[aria-invalid="true"]:focus,
+.pf-c-form-control.pf-m-error:focus,
 .pf-v5-c-form-control[aria-invalid="true"]:focus,
+.pf-v5-c-form-control.pf-m-error:focus,
 .pf-v5-c-form-control > input[aria-invalid="true"]:focus {
   border-color: var(--mat-sys-error);
   box-shadow: inset 0 0 0 1px var(--mat-sys-error) !important;
+  background-image: none !important;
 }
 
 /* Grupo de senha com botão de exibir/ocultar integrado (M3 Suffix Icon Button) */

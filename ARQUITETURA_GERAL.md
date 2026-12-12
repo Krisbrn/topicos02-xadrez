@@ -145,8 +145,8 @@ cd backend
 ./setup-keycloak-users.sh
 ```
 Isso configura `post.logout.redirect.uris` no client `backend-api` e garante os usuários de desenvolvimento no realm `xadrez-e-comerce`:
-- **Administrador**: usuário `admin` | senha `admin123` (Role `ADMIN` + `CLIENTE`)
-- **Cliente**: usuário `cliente` | senha `cliente123` (Role `CLIENTE`)
+- **Administrador**: e-mail `admin@xadrez.com` | senha `Admin123@` (Role `ADMIN` + `CLIENTE`)
+- **Cliente**: e-mail `cliente@xadrez.com` | senha `Cliente123@` (Role `CLIENTE`)
 
 ### Passo 3: Iniciar o Backend (Quarkus)
 ```bash

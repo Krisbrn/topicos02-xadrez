@@ -35,7 +35,7 @@ Para habilitar o **login com Google**, copie [`.env.example`](.env.example) para
 ./setup-keycloak-users.sh
 ```
 
-Isso garante os usuários de desenvolvimento (`admin`/`admin123` e `cliente`/`cliente123`), `post.logout.redirect.uris` no client `backend-api`, a configuração do Identity Provider `google` + mapper `google-name-to-nome` e o host SMTP `mailhog`.
+Isso garante os usuários de desenvolvimento (`admin@xadrez.com`/`Admin123@` e `cliente@xadrez.com`/`Cliente123@`), `post.logout.redirect.uris` no client `backend-api`, a configuração do Identity Provider `google` + mapper `google-name-to-nome`, o tema `gambito` (`pt-BR`) e o host SMTP `mailhog`.
 
 ---
 
