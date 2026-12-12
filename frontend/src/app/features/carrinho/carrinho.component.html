@@ -258,11 +258,7 @@
 
             <div class="summary-rows">
               <div class="summary-row">
-                <span>Itens distintos</span>
-                <strong>{{ carrinhoService.totalItensDistintos() }}</strong>
-              </div>
-              <div class="summary-row">
-                <span>Total de unidades</span>
+                <span>Quantidade de itens</span>
                 <strong>{{ carrinhoService.totalQuantidade() }}</strong>
               </div>
               <mat-divider></mat-divider>
@@ -270,18 +266,6 @@
                 <span>Subtotal</span>
                 <strong>{{ formatPrice(carrinhoService.subtotal()) }}</strong>
               </div>
-            </div>
-
-            <div class="sync-note">
-              <mat-icon>cloud_done</mat-icon>
-              <span>
-                Carrinho salvo na sua conta
-                @if (formatarValidadeDias(); as dias) {
-                  (retido por até {{ dias }} dias de inatividade).
-                } @else {
-                  e sincronizado entre PC e celular.
-                }
-              </span>
             </div>
 
             <div class="summary-actions">

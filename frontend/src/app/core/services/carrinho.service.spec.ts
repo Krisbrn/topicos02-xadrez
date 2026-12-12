@@ -8,6 +8,7 @@ import { vi } from 'vitest';
 
 import { CarrinhoService } from './carrinho.service';
 import { AuthService } from './auth.service';
+import { PendingActionService } from './pending-action.service';
 import { CarrinhoResponseDTO } from '../models/carrinho.model';
 
 const SAMPLE_CART: CarrinhoResponseDTO = {
@@ -44,6 +45,7 @@ describe('CarrinhoService', () => {
   let snackBarOpenSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
+    window.sessionStorage.clear();
     snackBarOpenSpy = vi.fn().mockReturnValue({ onAction: () => EMPTY });
 
     TestBed.configureTestingModule({
@@ -65,6 +67,7 @@ describe('CarrinhoService', () => {
 
   afterEach(() => {
     httpMock.verify();
+    window.sessionStorage.clear();
   });
 
   it('deve carregar carrinho do backend quando usuário estiver autenticado', async () => {
@@ -84,16 +87,22 @@ describe('CarrinhoService', () => {
     expect(service.vazio()).toBe(false);
   });
 
-  it('deve iniciar login direto no Keycloak ao tentar adicionar item sem autenticação', () => {
+  it('deve salvar intenção pendente e iniciar login direto no Keycloak ao tentar adicionar item sem autenticação', () => {
     authService.clearSession();
     const loginSpy = vi.spyOn(authService, 'login').mockImplementation(() => {});
+    const pendingActionService = TestBed.inject(PendingActionService);
 
     let emitted: CarrinhoResponseDTO | null | undefined;
-    service.adicionarItem(1, 1).subscribe((res) => (emitted = res));
+    service.adicionarItem(1, 2).subscribe((res) => (emitted = res));
 
     expect(emitted).toBeNull();
     expect(loginSpy).toHaveBeenCalledTimes(1);
     expect(snackBarOpenSpy).toHaveBeenCalled();
+    expect(pendingActionService.consume()).toEqual({
+      type: 'ADD_TO_CART',
+      jogoId: 1,
+      quantidade: 2
+    });
   });
 
   it('deve adicionar item via POST /api/me/carrinho/itens e atualizar signals', () => {

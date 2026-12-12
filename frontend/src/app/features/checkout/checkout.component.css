@@ -7,7 +7,6 @@
 .brand-copy { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-name { font-size: 1.05rem; font-weight: 700; }
 .brand-tagline { font-size: 0.75rem; color: #6b7280; }
-.secure-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; color: #15803d; }
 .checkout-main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 28px 16px 48px; flex: 1; }
 .page-heading { margin-bottom: 24px; }
 .page-title { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 1.65rem; font-weight: 700; color: #111827; }
@@ -36,12 +35,11 @@
 .address-option.selected { border-color: #1976d2; background: #eff6ff; }
 .address-copy { font-size: 0.9rem; color: #111827; min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .address-sub { font-size: 0.8rem; color: #6b7280; margin-top: 2px; }
-.payment-methods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.payment-methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
 .payment-tab { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; cursor: pointer; font-weight: 600; color: #374151; }
 .payment-tab.active { border-color: #1976d2; background: #eff6ff; color: #1976d2; }
 .payment-info-box { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; color: #334155; }
 .payment-info-box p { margin: 4px 0 0; font-size: 0.86rem; }
-.security-note { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.8rem; color: #15803d; }
 .summary-title { margin: 0 0 12px; font-size: 1.15rem; font-weight: 700; }
 .mini-items { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; max-height: 200px; overflow-y: auto; }
 .mini-item-row { display: flex; justify-content: space-between; gap: 10px; font-size: 0.86rem; color: #374151; }
@@ -61,7 +59,7 @@
 @media (max-width: 960px) { .checkout-grid { grid-template-columns: minmax(0, 1fr); } .summary-card { position: static; } }
 @media (max-width: 600px) {
   .form-grid, .saved-summary { grid-template-columns: minmax(0, 1fr); }
-  .payment-methods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .payment-methods { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .brand-tagline { display: none; }
 }
 @media (max-width: 480px) {

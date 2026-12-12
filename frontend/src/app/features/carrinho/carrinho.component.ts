@@ -131,12 +131,4 @@ export class CarrinhoComponent implements OnInit {
   isProcessando(jogoId: number): boolean {
     return this.carrinhoService.processandoJogoId() === jogoId;
   }
-
-  formatarValidadeDias(): number | null {
-    const segs = this.carrinhoService.carrinho().expiraEmSegundos;
-    if (!segs || segs <= 0) {
-      return null;
-    }
-    return Math.max(1, Math.ceil(segs / 86400));
-  }
 }

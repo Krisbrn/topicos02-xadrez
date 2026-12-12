@@ -103,7 +103,7 @@ describe('CarrinhoComponent', () => {
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain('Marvel vs DC — Batalha em Asgard');
     expect(text).toContain('Resumo do Carrinho');
-    expect(text).toContain('30 dias');
+    expect(text).not.toContain('30 dias');
   });
 
   it('deve incrementar e decrementar quantidade chamando CarrinhoService', () => {

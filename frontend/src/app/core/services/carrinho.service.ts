@@ -11,6 +11,7 @@ import {
   CarrinhoResponseDTO
 } from '../models/carrinho.model';
 import { AuthService } from './auth.service';
+import { PendingActionService } from './pending-action.service';
 
 const CARRINHO_VAZIO: CarrinhoResponseDTO = {
   itens: [],
@@ -27,6 +28,7 @@ const CARRINHO_VAZIO: CarrinhoResponseDTO = {
 export class CarrinhoService {
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
+  private readonly pendingActionService = inject(PendingActionService);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
 
@@ -82,13 +84,22 @@ export class CarrinhoService {
     }
   }
 
-  adicionarItem(jogoId: number, quantidade = 1): Observable<CarrinhoResponseDTO | null> {
+  adicionarItem(
+    jogoId: number,
+    quantidade = 1,
+    exibirAcaoVerCarrinho = true
+  ): Observable<CarrinhoResponseDTO | null> {
     if (this.authService.isAdmin()) {
       this.limparEstadoLocal();
       return of(null);
     }
 
     if (!this.authService.isAuthenticated()) {
+      this.pendingActionService.save({
+        type: 'ADD_TO_CART',
+        jogoId,
+        quantidade
+      });
       this.snackBar.open('Faça login para adicionar produtos ao carrinho.', 'Entrar', {
         duration: 4000,
         horizontalPosition: 'end',
@@ -104,14 +115,17 @@ export class CarrinhoService {
     return this.http.post<CarrinhoResponseDTO>(`${this.baseUrl}/itens`, payload).pipe(
       tap((response) => {
         this.carrinhoState.set(this.normalize(response));
-        const ref = this.snackBar.open('Produto adicionado ao carrinho!', 'Ver carrinho', {
+        const actionLabel = exibirAcaoVerCarrinho ? 'Ver carrinho' : 'Fechar';
+        const ref = this.snackBar.open('Produto adicionado ao carrinho!', actionLabel, {
           duration: 3500,
           horizontalPosition: 'end',
           verticalPosition: 'top'
         });
-        ref.onAction().subscribe(() => {
-          this.router.navigate(['/carrinho']);
-        });
+        if (exibirAcaoVerCarrinho) {
+          ref.onAction().subscribe(() => {
+            this.router.navigate(['/carrinho']);
+          });
+        }
       }),
       catchError(() => of(null)),
       finalize(() => this.processandoJogoIdState.set(null))

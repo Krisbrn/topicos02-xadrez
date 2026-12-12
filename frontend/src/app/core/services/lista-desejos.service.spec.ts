@@ -8,6 +8,7 @@ import { vi } from 'vitest';
 
 import { ListaDesejosService } from './lista-desejos.service';
 import { AuthService } from './auth.service';
+import { PendingActionService } from './pending-action.service';
 import { ListaDesejosResponseDTO } from '../models/lista-desejos.model';
 
 const SAMPLE_WISHLIST: ListaDesejosResponseDTO = {
@@ -33,6 +34,7 @@ describe('ListaDesejosService', () => {
   let snackBarOpenSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
+    window.sessionStorage.clear();
     snackBarOpenSpy = vi.fn().mockReturnValue({ onAction: () => EMPTY });
 
     TestBed.configureTestingModule({
@@ -54,6 +56,7 @@ describe('ListaDesejosService', () => {
 
   afterEach(() => {
     httpMock.verify();
+    window.sessionStorage.clear();
   });
 
   it('deve carregar lista de desejos para cliente autenticado', async () => {
@@ -72,9 +75,10 @@ describe('ListaDesejosService', () => {
     expect(service.isFavorito(99)).toBe(false);
   });
 
-  it('deve iniciar login direto no Keycloak ao tentar favoritar sem autenticação', () => {
+  it('deve salvar intenção pendente e iniciar login direto no Keycloak ao tentar favoritar sem autenticação', () => {
     authService.clearSession();
     const loginSpy = vi.spyOn(authService, 'login').mockImplementation(() => {});
+    const pendingActionService = TestBed.inject(PendingActionService);
 
     let resultado: boolean | undefined;
     service.adicionar(1).subscribe((ok) => (resultado = ok));
@@ -82,6 +86,10 @@ describe('ListaDesejosService', () => {
     expect(resultado).toBe(false);
     expect(loginSpy).toHaveBeenCalledTimes(1);
     expect(snackBarOpenSpy).toHaveBeenCalled();
+    expect(pendingActionService.consume()).toEqual({
+      type: 'ADD_TO_WISHLIST',
+      jogoId: 1
+    });
   });
 
   it('deve adicionar e remover item da lista de desejos', () => {

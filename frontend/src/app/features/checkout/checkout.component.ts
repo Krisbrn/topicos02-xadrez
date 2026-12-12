@@ -32,7 +32,7 @@ import { cpfValidator } from '../../shared/validators/cpf.validator';
 import { MaskDirective } from '../../shared/directives/mask.directive';
 import { applyServerValidationErrors } from '../../shared/utils/form-error.utils';
 
-export type MetodoPagamento = 'PIX' | 'BOLETO' | 'CARTAO_CREDITO' | 'CARTAO_DEBITO';
+export type MetodoPagamento = 'PIX' | 'BOLETO' | 'CARTAO_CREDITO';
 
 @Component({
   selector: 'app-checkout',
@@ -115,13 +115,6 @@ export class CheckoutComponent implements OnInit {
   readonly cartaoCreditoForm = this.fb.nonNullable.group({
     bandeira: ['VISA', [Validators.required]],
     parcelas: [1, [Validators.required, Validators.min(1)]],
-    nomeTitular: ['', [Validators.required, Validators.maxLength(100)]],
-    numeroCartao: ['', [Validators.required, Validators.pattern(/^[\d\s]{13,23}$/)]],
-    cvv: ['', [Validators.required, Validators.pattern(/^\d{3,4}$/)]]
-  });
-
-  readonly cartaoDebitoForm = this.fb.nonNullable.group({
-    banco: ['', [Validators.required, Validators.maxLength(80)]],
     nomeTitular: ['', [Validators.required, Validators.maxLength(100)]],
     numeroCartao: ['', [Validators.required, Validators.pattern(/^[\d\s]{13,23}$/)]],
     cvv: ['', [Validators.required, Validators.pattern(/^\d{3,4}$/)]]
@@ -398,43 +391,23 @@ export class CheckoutComponent implements OnInit {
       return { tipo: 'BOLETO' };
     }
 
-    if (metodo === 'CARTAO_CREDITO') {
-      if (this.cartaoCreditoForm.invalid) {
-        this.cartaoCreditoForm.markAllAsTouched();
-        return null;
-      }
-      const v = this.cartaoCreditoForm.getRawValue();
-      const numeroLimpo = v.numeroCartao.replace(/\D/g, '');
-      if (numeroLimpo.length < 13 || numeroLimpo.length > 19) {
-        this.cartaoCreditoForm.controls.numeroCartao.setErrors({ pattern: true });
-        return null;
-      }
-      return {
-        tipo: 'CARTAO_CREDITO',
-        bandeira: v.bandeira,
-        parcelas: Number(v.parcelas),
-        nomeTitular: v.nomeTitular.trim(),
-        numeroCartao: numeroLimpo,
-        cvv: v.cvv.trim()
-      };
-    }
-
-    if (this.cartaoDebitoForm.invalid) {
-      this.cartaoDebitoForm.markAllAsTouched();
+    if (this.cartaoCreditoForm.invalid) {
+      this.cartaoCreditoForm.markAllAsTouched();
       return null;
     }
-    const d = this.cartaoDebitoForm.getRawValue();
-    const numeroLimpo = d.numeroCartao.replace(/\D/g, '');
+    const v = this.cartaoCreditoForm.getRawValue();
+    const numeroLimpo = v.numeroCartao.replace(/\D/g, '');
     if (numeroLimpo.length < 13 || numeroLimpo.length > 19) {
-      this.cartaoDebitoForm.controls.numeroCartao.setErrors({ pattern: true });
+      this.cartaoCreditoForm.controls.numeroCartao.setErrors({ pattern: true });
       return null;
     }
     return {
-      tipo: 'CARTAO_DEBITO',
-      banco: d.banco.trim(),
-      nomeTitular: d.nomeTitular.trim(),
+      tipo: 'CARTAO_CREDITO',
+      bandeira: v.bandeira,
+      parcelas: Number(v.parcelas),
+      nomeTitular: v.nomeTitular.trim(),
       numeroCartao: numeroLimpo,
-      cvv: d.cvv.trim()
+      cvv: v.cvv.trim()
     };
   }
 

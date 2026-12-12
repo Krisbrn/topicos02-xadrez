@@ -6,6 +6,7 @@ import { Observable, catchError, finalize, firstValueFrom, map, of, switchMap, t
 import { environment } from '../../../environments/environment';
 import { JogoDesejoDTO, ListaDesejosResponseDTO } from '../models/lista-desejos.model';
 import { AuthService } from './auth.service';
+import { PendingActionService } from './pending-action.service';
 
 const LISTA_VAZIA: ListaDesejosResponseDTO = {
   id: null,
@@ -21,6 +22,7 @@ const LISTA_VAZIA: ListaDesejosResponseDTO = {
 export class ListaDesejosService {
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
+  private readonly pendingActionService = inject(PendingActionService);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
 
@@ -78,13 +80,17 @@ export class ListaDesejosService {
     }
   }
 
-  adicionar(jogoId: number): Observable<boolean> {
+  adicionar(jogoId: number, exibirAcaoVerFavoritos = true): Observable<boolean> {
     if (this.authService.isAdmin()) {
       this.limparEstadoLocal();
       return of(false);
     }
 
     if (!this.authService.isAuthenticated()) {
+      this.pendingActionService.save({
+        type: 'ADD_TO_WISHLIST',
+        jogoId
+      });
       this.snackBar.open('Faça login para salvar produtos na sua lista de desejos.', 'Entrar', {
         duration: 4000,
         horizontalPosition: 'end',
@@ -100,14 +106,17 @@ export class ListaDesejosService {
       switchMap(() => this.http.get<ListaDesejosResponseDTO>(this.baseUrl)),
       tap((response) => {
         this.listaState.set(this.normalize(response));
-        const ref = this.snackBar.open('Produto salvo na sua lista de desejos!', 'Ver favoritos', {
+        const actionLabel = exibirAcaoVerFavoritos ? 'Ver favoritos' : 'Fechar';
+        const ref = this.snackBar.open('Produto salvo na sua lista de desejos!', actionLabel, {
           duration: 3500,
           horizontalPosition: 'end',
           verticalPosition: 'top'
         });
-        ref.onAction().subscribe(() => {
-          this.router.navigate(['/lista-desejos']);
-        });
+        if (exibirAcaoVerFavoritos) {
+          ref.onAction().subscribe(() => {
+            this.router.navigate(['/lista-desejos']);
+          });
+        }
       }),
       map(() => true),
       catchError(() => of(false)),

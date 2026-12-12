@@ -34,7 +34,7 @@
 .stock-ok { color: #15803d; }
 .stock-alert-warn { color: #b45309; }
 .stock-alert-error { color: #b91c1c; }
-.stock-ok mat-icon, .stock-alert mat-icon, .sync-note mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.stock-ok mat-icon, .stock-alert mat-icon { font-size: 18px; width: 18px; height: 18px; }
 .item-bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 4px; }
 .qty-controls { display: inline-flex; align-items: center; border: 1px solid #d1d5db; border-radius: 8px; background: #f9fafb; }
 .qty-value { min-width: 36px; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; color: #111827; }
@@ -46,7 +46,6 @@
 .summary-rows { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
 .summary-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.94rem; color: #374151; }
 .summary-total { font-size: 1.18rem; color: #111827; }
-.sync-note { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #eff6ff; color: #1d4ed8; font-size: 0.82rem; line-height: 1.4; margin-bottom: 16px; }
 .summary-actions { display: flex; flex-direction: column; gap: 10px; }
 .checkout-btn, .continue-btn { width: 100%; min-height: 44px; }
 @media (max-width: 900px) { .cart-grid { grid-template-columns: minmax(0, 1fr); } .summary-card { position: static; } }
