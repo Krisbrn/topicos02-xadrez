@@ -281,6 +281,7 @@ import { resolveImageUrl } from '../../../../shared/utils/image-url.utils';
       display: flex;
       flex-direction: column;
       gap: 20px;
+      scroll-margin-top: 88px;
     }
 
     .section-top {

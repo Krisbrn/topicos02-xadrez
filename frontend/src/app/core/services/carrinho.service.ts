@@ -132,6 +132,40 @@ export class CarrinhoService {
     );
   }
 
+  comprarAgora(jogoId: number, quantidade = 1): Observable<CarrinhoResponseDTO | null> {
+    if (this.authService.isAdmin()) {
+      this.limparEstadoLocal();
+      return of(null);
+    }
+
+    if (!this.authService.isAuthenticated()) {
+      this.pendingActionService.save({
+        type: 'BUY_NOW',
+        jogoId,
+        quantidade
+      });
+      this.snackBar.open('Faça login para finalizar sua compra.', 'Entrar', {
+        duration: 4000,
+        horizontalPosition: 'end',
+        verticalPosition: 'top'
+      });
+      this.authService.login();
+      return of(null);
+    }
+
+    const payload: CarrinhoItemRequestDTO = { jogoId, quantidade };
+    this.processandoJogoIdState.set(jogoId);
+
+    return this.http.post<CarrinhoResponseDTO>(`${this.baseUrl}/itens`, payload).pipe(
+      tap((response) => {
+        this.carrinhoState.set(this.normalize(response));
+        void this.router.navigate(['/checkout']);
+      }),
+      catchError(() => of(null)),
+      finalize(() => this.processandoJogoIdState.set(null))
+    );
+  }
+
   atualizarQuantidade(jogoId: number, quantidade: number): Observable<CarrinhoResponseDTO | null> {
     if (this.authService.isAdmin()) {
       this.limparEstadoLocal();

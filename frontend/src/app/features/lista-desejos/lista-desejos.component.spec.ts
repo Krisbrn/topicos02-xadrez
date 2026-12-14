@@ -31,11 +31,19 @@ describe('ListaDesejosComponent', () => {
     totalQuantidade: ReturnType<typeof signal<number>>;
     processandoJogoId: ReturnType<typeof signal<number | null>>;
     adicionarItem: ReturnType<typeof vi.fn>;
+    comprarAgora: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
     jogosSignal = signal<JogoDesejoDTO[]>([
-      { id: 1, nome: 'Jogo Staunton Oficial', preco: 599.9, imagemUrl: null }
+      {
+        id: 1,
+        nome: 'Jogo Staunton Oficial',
+        preco: 599.9,
+        imagemUrl: null,
+        mediaAvaliacoes: 4.8,
+        totalAvaliacoes: 5
+      }
     ]);
     carregandoSignal = signal<boolean>(false);
     erroSignal = signal<string | null>(null);
@@ -54,7 +62,8 @@ describe('ListaDesejosComponent', () => {
     carrinhoServiceMock = {
       totalQuantidade: signal<number>(0),
       processandoJogoId: signal<number | null>(null),
-      adicionarItem: vi.fn().mockReturnValue(of(null))
+      adicionarItem: vi.fn().mockReturnValue(of(null)),
+      comprarAgora: vi.fn().mockReturnValue(of(null))
     };
 
     await TestBed.configureTestingModule({
@@ -77,11 +86,17 @@ describe('ListaDesejosComponent', () => {
     fixture.detectChanges();
   });
 
-  it('deve carregar e exibir os jogos salvos na lista de desejos', () => {
+  it('deve carregar e exibir os jogos salvos na lista de desejos com card clicável e sem botão Ver detalhes', () => {
     expect(listaServiceMock.carregarLista).toHaveBeenCalledTimes(1);
     const text = fixture.nativeElement.textContent as string;
+    const card = fixture.nativeElement.querySelector('.wishlist-card.product-card-clickable.mat-ripple');
+    const cardLink: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a.product-card-link');
+
     expect(text).toContain('Lista de Desejos');
     expect(text).toContain('Jogo Staunton Oficial');
+    expect(text).not.toContain('Ver detalhes');
+    expect(card).toBeTruthy();
+    expect(cardLink?.getAttribute('href')).toBe('/produtos/1');
   });
 
   it('deve exibir estado vazio quando não houver favoritos', () => {
@@ -91,8 +106,32 @@ describe('ListaDesejosComponent', () => {
     expect(text).toContain('Sua lista de desejos está vazia');
   });
 
-  it('deve adicionar item ao carrinho e remover item da lista', () => {
+  it('deve exibir estrelas de avaliação clicáveis nos cards da lista de desejos', () => {
+    const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a.product-rating-link');
+    expect(link).toBeTruthy();
+    expect(link?.getAttribute('href')).toBe('/produtos/1#avaliacoes');
+    expect(link?.textContent).toContain('4.8');
+    expect(link?.textContent).toContain('(5)');
+
+    jogosSignal.set([{ id: 2, nome: 'Jogo Novo', preco: 299.9, imagemUrl: null, mediaAvaliacoes: 0, totalAvaliacoes: 0 }]);
+    fixture.detectChanges();
+
+    const emptyLink: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a.product-rating-link');
+    expect(emptyLink?.getAttribute('href')).toBe('/produtos/2#avaliacoes');
+    expect(emptyLink?.textContent).toContain('Sem avaliações');
+  });
+
+  it('deve comprar agora, adicionar item ao carrinho e remover item da lista', () => {
     const jogo = jogosSignal()[0];
+    const text = fixture.nativeElement.textContent as string;
+    const cartIconBtn: HTMLButtonElement | null = fixture.nativeElement.querySelector('button.card-cart-icon-btn');
+
+    expect(text).toContain('Comprar');
+    expect(cartIconBtn?.getAttribute('aria-label')).toContain('Adicionar Jogo Staunton Oficial ao carrinho');
+
+    fixture.componentInstance.comprarAgora(jogo);
+    expect(carrinhoServiceMock.comprarAgora).toHaveBeenCalledWith(1, 1);
+
     fixture.componentInstance.adicionarAoCarrinho(jogo);
     expect(carrinhoServiceMock.adicionarItem).toHaveBeenCalledWith(1, 1);
 

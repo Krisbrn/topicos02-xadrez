@@ -60,16 +60,18 @@
 }
 
 .card-footer-buttons {
+  position: relative;
+  z-index: 2;
+  width: 100%;
   display: flex;
-  align-items: stretch;
+  align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .card-footer-buttons > a,
-.card-footer-buttons > button {
+.card-footer-buttons > button:not(.card-cart-icon-btn) {
   white-space: nowrap;
-  min-width: 120px;
-  flex: 1 0 auto;
+  flex: 1 1 auto;
 }

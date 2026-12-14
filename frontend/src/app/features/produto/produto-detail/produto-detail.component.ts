@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -64,11 +65,15 @@ import { AvaliacoesSectionComponent } from '../../avaliacoes/components/avaliaco
 export class ProdutoDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly catalogoService = inject(CatalogoClienteService);
   private readonly dialog = inject(MatDialog);
   readonly authService = inject(AuthService);
   readonly carrinhoService = inject(CarrinhoService);
   readonly loadingService = inject(LoadingService);
+
+  private pendenteScrollAvaliacoes = false;
+  private scrollTimerId: ReturnType<typeof setTimeout> | null = null;
 
   private readonly priceFormatter = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -131,15 +136,37 @@ export class ProdutoDetailComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe((params) => {
-      const id = Number(params.get('id'));
-      if (!id || Number.isNaN(id)) {
-        this.erro.set('Produto inválido.');
-        this.carregando.set(false);
-        return;
+    this.destroyRef.onDestroy(() => {
+      if (this.scrollTimerId !== null) {
+        clearTimeout(this.scrollTimerId);
+        this.scrollTimerId = null;
       }
-      this.carregarProduto(id);
     });
+
+    this.route.fragment
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((fragment) => {
+        if (fragment !== 'avaliacoes') {
+          return;
+        }
+        if (!this.carregando() && this.jogo()) {
+          this.agendarRolagemAvaliacoes();
+        } else {
+          this.pendenteScrollAvaliacoes = true;
+        }
+      });
+
+    this.route.paramMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const id = Number(params.get('id'));
+        if (!id || Number.isNaN(id)) {
+          this.erro.set('Produto inválido.');
+          this.carregando.set(false);
+          return;
+        }
+        this.carregarProduto(id);
+      });
   }
 
   carregarProduto(id: number): void {
@@ -155,6 +182,10 @@ export class ProdutoDetailComponent implements OnInit {
           this.jogo.set(dados);
           this.mediaAtual.set(dados.mediaAvaliacoes ?? 0);
           this.totalAvaliacoesAtual.set(dados.totalAvaliacoes ?? 0);
+          if (this.pendenteScrollAvaliacoes) {
+            this.pendenteScrollAvaliacoes = false;
+            this.agendarRolagemAvaliacoes();
+          }
         },
         error: () => {
           this.erro.set('Produto não encontrado ou indisponível no momento.');
@@ -178,6 +209,14 @@ export class ProdutoDetailComponent implements OnInit {
     if (this.quantidade() > 1) {
       this.quantidade.update((q) => q - 1);
     }
+  }
+
+  comprarAgora(): void {
+    const j = this.jogo();
+    if (!j || this.estaEsgotado() || this.authService.isAdmin()) {
+      return;
+    }
+    this.carrinhoService.comprarAgora(j.id, this.quantidade()).subscribe();
   }
 
   adicionarAoCarrinho(): void {
@@ -209,9 +248,28 @@ export class ProdutoDetailComponent implements OnInit {
   }
 
   rolarParaAvaliacoes(): void {
-    if (typeof document !== 'undefined') {
-      document.getElementById('avaliacoes')?.scrollIntoView({ behavior: 'smooth' });
+    if (typeof document === 'undefined') {
+      return;
     }
+    const target = document.getElementById('avaliacoes');
+    if (!target || typeof target.scrollIntoView !== 'function') {
+      return;
+    }
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  }
+
+  private agendarRolagemAvaliacoes(): void {
+    if (this.scrollTimerId !== null) {
+      clearTimeout(this.scrollTimerId);
+    }
+    this.scrollTimerId = setTimeout(() => {
+      this.scrollTimerId = null;
+      this.rolarParaAvaliacoes();
+    }, 0);
   }
 
   formatPrice(value: number): string {

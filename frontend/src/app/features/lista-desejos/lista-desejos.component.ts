@@ -8,6 +8,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatRippleModule } from '@angular/material/core';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { AuthService } from '../../core/services/auth.service';
 import { CarrinhoService } from '../../core/services/carrinho.service';
@@ -16,6 +18,7 @@ import { LoadingService } from '../../core/services/loading.service';
 import { JogoDesejoDTO } from '../../core/models/lista-desejos.model';
 import { CartButtonComponent } from '../../shared/components/cart-button/cart-button.component';
 import { ProductImagePlaceholderComponent } from '../../shared/components/product-image-placeholder/product-image-placeholder.component';
+import { ProductRatingLinkComponent } from '../../shared/components/product-rating-link/product-rating-link.component';
 
 @Component({
   selector: 'app-lista-desejos',
@@ -30,8 +33,11 @@ import { ProductImagePlaceholderComponent } from '../../shared/components/produc
     MatMenuModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
+    MatRippleModule,
+    MatTooltipModule,
     CartButtonComponent,
-    ProductImagePlaceholderComponent
+    ProductImagePlaceholderComponent,
+    ProductRatingLinkComponent
   ],
   templateUrl: './lista-desejos.component.html',
   styleUrls: ['./lista-desejos.component.css']
@@ -53,6 +59,10 @@ export class ListaDesejosComponent implements OnInit {
 
   recarregar(): void {
     void this.listaDesejosService.carregarLista();
+  }
+
+  comprarAgora(jogo: JogoDesejoDTO): void {
+    this.carrinhoService.comprarAgora(jogo.id, 1).subscribe();
   }
 
   adicionarAoCarrinho(jogo: JogoDesejoDTO): void {

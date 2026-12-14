@@ -70,12 +70,16 @@ const RATING_LABELS: Record<number, string> = {
         }
       </div>
 
-      @if (readonly && showValue) {
-        <span class="rating-number">{{ currentValue() | number: '1.1-1' }}</span>
-      }
+      @if (isEmptyState) {
+        <span class="rating-empty">{{ emptyText }}</span>
+      } @else {
+        @if (readonly && showValue) {
+          <span class="rating-number">{{ currentValue() | number: '1.1-1' }}</span>
+        }
 
-      @if (readonly && count !== null && count !== undefined) {
-        <span class="rating-count">({{ count }})</span>
+        @if (readonly && count !== null && count !== undefined) {
+          <span class="rating-count">({{ count }})</span>
+        }
       }
 
       @if (!readonly && showDescriptiveLabel) {
@@ -166,6 +170,7 @@ const RATING_LABELS: Record<number, string> = {
       font-weight: 700;
       color: #1e293b;
       font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
     }
 
     .size-sm .rating-number {
@@ -173,11 +178,24 @@ const RATING_LABELS: Record<number, string> = {
     }
 
     .rating-count {
-      color: #64748b;
+      color: var(--star-rating-meta-color, #64748b);
+      text-decoration: var(--star-rating-meta-decoration, none);
       font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
     }
 
     .size-sm .rating-count {
+      font-size: 0.76rem;
+    }
+
+    .rating-empty {
+      color: var(--star-rating-meta-color, #64748b);
+      text-decoration: var(--star-rating-meta-decoration, none);
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .size-sm .rating-empty {
       font-size: 0.76rem;
     }
 
@@ -192,6 +210,13 @@ const RATING_LABELS: Record<number, string> = {
       font-weight: 400;
       color: #64748b;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .star-btn,
+      .star-icon {
+        transition: none;
+      }
+    }
   `]
 })
 export class StarRatingComponent implements ControlValueAccessor {
@@ -202,6 +227,7 @@ export class StarRatingComponent implements ControlValueAccessor {
   @Input() showValue = false;
   @Input() showDescriptiveLabel = true;
   @Input() count: number | null = null;
+  @Input() emptyText: string | null = null;
 
   @Input()
   set value(val: number | null | undefined) {
@@ -219,12 +245,26 @@ export class StarRatingComponent implements ControlValueAccessor {
     return this.hoveredValue() > 0 ? this.hoveredValue() : this.currentValue();
   }
 
+  get isEmptyState(): boolean {
+    return (
+      this.readonly &&
+      Boolean(this.emptyText) &&
+      (this.count ?? 0) === 0 &&
+      this.currentValue() === 0
+    );
+  }
+
   get ariaLabelText(): string {
+    if (this.isEmptyState) {
+      return this.emptyText!;
+    }
     if (this.readonly) {
       const nota = this.currentValue().toFixed(1);
-      return this.count !== null && this.count !== undefined
-        ? `Nota ${nota} de 5 baseada em ${this.count} avaliações`
-        : `Nota ${nota} de 5 estrelas`;
+      if (this.count !== null && this.count !== undefined) {
+        const sufixo = this.count === 1 ? 'avaliação' : 'avaliações';
+        return `Nota ${nota} de 5 baseada em ${this.count} ${sufixo}`;
+      }
+      return `Nota ${nota} de 5 estrelas`;
     }
     return 'Selecione uma avaliação de 1 a 5 estrelas';
   }

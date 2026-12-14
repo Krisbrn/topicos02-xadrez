@@ -119,6 +119,52 @@ describe('CarrinhoService', () => {
     expect(service.quantidadeNoCarrinho(1)).toBe(2);
   });
 
+  it('deve adicionar item e navegar para /checkout ao chamar comprarAgora autenticado', () => {
+    authService.authenticatedSignal.set(true);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    service.comprarAgora(1, 2).subscribe();
+
+    const req = httpMock.expectOne('/api/me/carrinho/itens');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ jogoId: 1, quantidade: 2 });
+    req.flush(SAMPLE_CART);
+
+    expect(service.totalQuantidade()).toBe(2);
+    expect(navigateSpy).toHaveBeenCalledWith(['/checkout']);
+  });
+
+  it('não deve navegar para /checkout quando comprarAgora falhar no backend', () => {
+    authService.authenticatedSignal.set(true);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    let result: CarrinhoResponseDTO | null | undefined;
+    service.comprarAgora(1, 1).subscribe((res) => (result = res));
+
+    const req = httpMock.expectOne('/api/me/carrinho/itens');
+    req.flush({ detail: 'Estoque insuficiente' }, { status: 400, statusText: 'Bad Request' });
+
+    expect(result).toBeNull();
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
+
+  it('deve salvar ação pendente BUY_NOW e iniciar login ao chamar comprarAgora sem autenticação', () => {
+    authService.clearSession();
+    const loginSpy = vi.spyOn(authService, 'login').mockImplementation(() => {});
+    const pendingActionService = TestBed.inject(PendingActionService);
+
+    let emitted: CarrinhoResponseDTO | null | undefined;
+    service.comprarAgora(4, 1).subscribe((res) => (emitted = res));
+
+    expect(emitted).toBeNull();
+    expect(loginSpy).toHaveBeenCalledTimes(1);
+    expect(pendingActionService.consume()).toEqual({
+      type: 'BUY_NOW',
+      jogoId: 4,
+      quantidade: 1
+    });
+  });
+
   it('deve atualizar quantidade via PUT e remover item via DELETE', () => {
     authService.authenticatedSignal.set(true);
 
@@ -168,6 +214,10 @@ describe('CarrinhoService', () => {
     let addResult: CarrinhoResponseDTO | null | undefined;
     service.adicionarItem(1, 1).subscribe((res) => (addResult = res));
     expect(addResult).toBeNull();
+
+    let buyResult: CarrinhoResponseDTO | null | undefined;
+    service.comprarAgora(1, 1).subscribe((res) => (buyResult = res));
+    expect(buyResult).toBeNull();
 
     let updResult: CarrinhoResponseDTO | null | undefined;
     service.atualizarQuantidade(1, 2).subscribe((res) => (updResult = res));

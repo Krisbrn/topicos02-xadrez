@@ -695,3 +695,45 @@ insert into jogo_xadrez (nome, preco, descricao, estoque_disponivel, id_kit_peca
 ('Marvel vs DC — Edição Multiverso', 989.90, 'Confronto colecionável na Arena Multiverso reunindo as 32 peças temáticas Marvel e DC Batfamília em acabamento premium.', 10, 33, 35, null, 1, 430.00, true, '2026-04-15 09:31:00'),
 ('DC Batfamília — Defesa da Batcaverna', 1099.90, 'Tabuleiro Batcaverna em granito negro com Batman, Robin e Alfred frente à galeria de vilões de Gotham e relógio analógico.', 6, 34, 36, 28, 2, 495.00, true, '2026-04-15 09:32:00'),
 ('DC Batfamília — Edição Essencial Gotham', 849.90, 'Conjunto completo da Batfamília contra os vilões de Gotham no tabuleiro Batcaverna, ideal para partidas casuais e coleção.', 12, 34, 36, null, 2, 430.00, true, '2026-04-15 09:33:00');
+
+-- ==========================================================
+-- 24. PEDIDOS ENTREGUES E AVALIAÇÕES DE EXEMPLO (Compra Verificada)
+-- Pedidos IDs 7 a 9 para vincular avaliações reais aos jogos em destaque
+-- (Outros jogos permanecem sem avaliação para demonstrar o estado vazio)
+-- ==========================================================
+insert into pedido (usuario_id, status, subtotal, desconto, frete, taxas, valortotal, cupom_id, rua, numero, complemento, bairro, cidade, estado, cep, data_cadastro, data_atualizacao) values
+-- Pedido 7: ENTREGUE (Cliente 1 — jogos 1, 34, 35)
+(1, 'ENTREGUE', 2639.70, 0.00, 0.00, 0.00, 2639.70, null, 'Quadra 104 Sul, Alameda 8', '15', 'Apto 302', 'Plano Diretor Sul', 'Palmas', 'TO', '77020-082', '2026-04-16 10:00:00', '2026-04-20 14:30:00'),
+-- Pedido 8: ENTREGUE (Cliente 2 — jogos 1, 2, 34, 35, 36)
+(2, 'ENTREGUE', 4639.50, 0.00, 0.00, 0.00, 4639.50, null, 'Avenida Paulista', '1578', 'Conjunto 1201', 'Bela Vista', 'São Paulo', 'SP', '01310-200', '2026-04-17 11:20:00', '2026-04-21 16:00:00'),
+-- Pedido 9: ENTREGUE (Cliente 3 — jogo 35)
+(3, 'ENTREGUE', 989.90, 0.00, 0.00, 0.00, 989.90, null, 'Avenida Atlântica', '1702', 'Cobertura', 'Copacabana', 'Rio de Janeiro', 'RJ', '22021-001', '2026-04-18 09:15:00', '2026-04-22 18:10:00');
+
+insert into pedido_item (pedido_id, jogo_id, quantidade, precounitario, data_cadastro) values
+(7, 1, 1, 449.90, '2026-04-16 10:00:00'),
+(7, 34, 1, 1199.90, '2026-04-16 10:00:00'),
+(7, 35, 1, 989.90, '2026-04-16 10:00:00'),
+(8, 1, 1, 449.90, '2026-04-17 11:20:00'),
+(8, 2, 1, 899.90, '2026-04-17 11:20:00'),
+(8, 34, 1, 1199.90, '2026-04-17 11:20:00'),
+(8, 35, 1, 989.90, '2026-04-17 11:20:00'),
+(8, 36, 1, 1099.90, '2026-04-17 11:20:00'),
+(9, 35, 1, 989.90, '2026-04-18 09:15:00');
+
+insert into avaliacoes (jogo_id, usuario_id, pedido_id, nota, titulo, comentario, compra_verificada, acessivel_frontend, data_cadastro, data_atualizacao) values
+-- Jogo 35 (Marvel vs DC — Edição Multiverso): notas 5, 5, 4 -> média 4.7 (3 avaliações)
+(35, 1, 7, 5, 'Acabamento colecionável impecável', 'As 32 peças temáticas têm peso excelente e o tabuleiro Arena Multiverso chama muita atenção na sala.', true, true, '2026-04-21 10:15:00', '2026-04-21 10:15:00'),
+(35, 2, 8, 5, 'Equilíbrio ótimo para jogar e exibir', 'Mesmo sendo um conjunto temático, a leitura das peças durante a partida é super confortável.', true, true, '2026-04-22 15:40:00', '2026-04-22 15:40:00'),
+(35, 3, 9, 4, 'Muito bonito, só senti falta de relógio', 'Qualidade das peças excelente e embalagem reforçada. Como não inclui relógio, comprei separado.', true, true, '2026-04-23 19:05:00', '2026-04-23 19:05:00'),
+-- Jogo 34 (Marvel vs DC — Batalha em Asgard): notas 5, 4 -> média 4.5 (2 avaliações)
+(34, 1, 7, 5, 'Relógio digital e tabuleiro incríveis', 'Conjunto completo com relógio preciso e peças muito bem esculpidas. Entrega rápida.', true, true, '2026-04-21 10:20:00', '2026-04-21 10:20:00'),
+(34, 2, 8, 4, 'Ótimo conjunto premium', 'Tabuleiro Asgard com ótimo acabamento; o incremento do relógio digital funciona perfeitamente.', true, true, '2026-04-22 15:45:00', '2026-04-22 15:45:00'),
+-- Jogo 36 (DC Batfamília — Defesa da Batcaverna): nota 5 -> média 5.0 (1 avaliação)
+(36, 2, 8, 5, 'Tabuleiro em granito espetacular', 'Visual sombrio perfeito para o tema Gotham e o relógio analógico complementa muito bem o kit.', true, true, '2026-04-22 15:50:00', '2026-04-22 15:50:00'),
+-- Jogo 1 (Clássico Madeira): notas 5, 4 -> média 4.5 (2 avaliações)
+(1, 1, 7, 5, 'Clássico confiável para treino diário', 'Madeira bem acabada e peças com base firme. Excelente custo-benefício.', true, true, '2026-04-21 10:25:00', '2026-04-21 10:25:00'),
+(1, 2, 8, 4, 'Bom padrão clássico', 'Ótimo para partidas rápidas e estudo de aberturas em casa.', true, true, '2026-04-22 15:55:00', '2026-04-22 15:55:00'),
+-- Jogo 2 (Premium Mármore): nota 4 -> média 4.0 (1 avaliação)
+(2, 2, 8, 4, 'Presença elegante no ambiente', 'O mármore dá um visual único para exposição; peças pesadas e estáveis.', true, true, '2026-04-22 16:00:00', '2026-04-22 16:00:00'),
+-- Jogo 5 (Pedido 4 já ENTREGUE): nota 5 -> média 5.0 (1 avaliação)
+(5, 1, 4, 5, 'Ideal para iniciar com relógio', 'Conjunto prático, resistente e já vem pronto para partidas cronometradas.', true, true, '2026-04-10 12:00:00', '2026-04-10 12:00:00');

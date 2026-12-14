@@ -127,7 +127,12 @@
       } @else {
         <div class="products-grid">
           @for (jogo of jogosFiltrados(); track jogo.id) {
-            <mat-card class="product-card" appearance="outlined">
+            <mat-card
+              class="product-card product-card-clickable"
+              appearance="outlined"
+              matRipple
+              [matRippleTrigger]="cardLink"
+            >
               <app-wishlist-button
                 class="card-wishlist-btn"
                 [jogoId]="jogo.id"
@@ -154,39 +159,53 @@
                 </div>
 
                 <h3 class="product-title">
-                  <a [routerLink]="['/produtos', jogo.id]" style="color: inherit; text-decoration: none;">
+                  <a #cardLink class="product-card-link" [routerLink]="['/produtos', jogo.id]">
                     {{ jogo.nome }}
                   </a>
                 </h3>
-                @if ((jogo.totalAvaliacoes ?? 0) > 0) {
-                  <app-star-rating
-                    [value]="jogo.mediaAvaliacoes ?? 0"
-                    [readonly]="true"
-                    [showValue]="true"
-                    [count]="jogo.totalAvaliacoes ?? 0"
-                    size="sm"
-                  ></app-star-rating>
-                }
+                <app-product-rating-link
+                  [jogoId]="jogo.id"
+                  [jogoNome]="jogo.nome"
+                  [media]="jogo.mediaAvaliacoes"
+                  [total]="jogo.totalAvaliacoes"
+                ></app-product-rating-link>
                 <p class="product-description">{{ jogo.descricao }}</p>
               </mat-card-content>
 
               <mat-card-actions class="card-footer">
                 <span class="product-price">{{ formatPrice(jogo.preco) }}</span>
                 <div class="card-footer-buttons">
-                  <button mat-stroked-button color="primary" type="button" (click)="abrirDetalhes(jogo)">
-                    Ver detalhes
-                  </button>
                   @if (!authService.isAdmin()) {
-                    <button
-                      mat-flat-button
-                      color="primary"
-                      type="button"
-                      [disabled]="estaEsgotado(jogo) || carrinhoService.processandoJogoId() === jogo.id"
-                      (click)="adicionarAoCarrinho(jogo)"
-                    >
-                      <mat-icon matButtonIcon>add_shopping_cart</mat-icon>
-                      <span>{{ estaEsgotado(jogo) ? 'Esgotado' : 'Adicionar' }}</span>
-                    </button>
+                    @if (!estaEsgotado(jogo)) {
+                      <button
+                        mat-flat-button
+                        color="primary"
+                        type="button"
+                        class="card-buy-btn"
+                        [disabled]="carrinhoService.processandoJogoId() === jogo.id"
+                        (click)="comprarAgora(jogo)"
+                      >
+                        <mat-icon matButtonIcon>shopping_bag</mat-icon>
+                        <span>Comprar</span>
+                      </button>
+                      <button
+                        mat-icon-button
+                        color="primary"
+                        type="button"
+                        class="card-cart-icon-btn"
+                        matTooltip="Adicionar ao carrinho"
+                        [attr.aria-label]="'Adicionar ' + jogo.nome + ' ao carrinho'"
+                        [disabled]="carrinhoService.processandoJogoId() === jogo.id"
+                        (click)="adicionarAoCarrinho(jogo)"
+                      >
+                        <mat-icon>add_shopping_cart</mat-icon>
+                      </button>
+                    } @else {
+                      <button mat-flat-button color="primary" type="button" disabled>
+                        <mat-icon matButtonIcon>remove_shopping_cart</mat-icon>
+                        <span>Esgotado</span>
+                      </button>
+                    }
                   } @else {
                     <a
                       mat-flat-button

@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { MatDialog } from '@angular/material/dialog';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
@@ -26,7 +25,9 @@ const MOCK_JOGOS: JogoXadrezClienteDTO[] = [
       imagemUrl: null
     },
     kitPeca: { id: 1, fabricante: { id: 1, nome: 'Xadrez Sports' }, itens: [], imagemUrl: null },
-    relogio: null
+    relogio: null,
+    mediaAvaliacoes: 4.5,
+    totalAvaliacoes: 8
   },
   {
     id: 2,
@@ -42,7 +43,9 @@ const MOCK_JOGOS: JogoXadrezClienteDTO[] = [
       imagemUrl: null
     },
     kitPeca: { id: 2, fabricante: { id: 2, nome: 'Xadrez Brasil' }, itens: [], imagemUrl: null },
-    relogio: null
+    relogio: null,
+    mediaAvaliacoes: 0,
+    totalAvaliacoes: 0
   }
 ];
 
@@ -54,7 +57,6 @@ describe('HomeComponent', () => {
     findAllJogos: ReturnType<typeof vi.fn>;
     findAllTemas: ReturnType<typeof vi.fn>;
   };
-  let dialogOpenSpy: ReturnType<typeof vi.fn>;
   let authService: AuthService;
 
   beforeEach(async () => {
@@ -62,7 +64,6 @@ describe('HomeComponent', () => {
       findAllJogos: vi.fn().mockReturnValue(of(MOCK_JOGOS)),
       findAllTemas: vi.fn().mockReturnValue(of([]))
     };
-    dialogOpenSpy = vi.fn();
 
     await TestBed.configureTestingModule({
       imports: [HomeComponent],
@@ -73,9 +74,7 @@ describe('HomeComponent', () => {
         { provide: CatalogoClienteService, useValue: catalogoServiceMock },
         AuthService
       ]
-    })
-      .overrideProvider(MatDialog, { useValue: { open: dialogOpenSpy } })
-      .compileComponents();
+    }).compileComponents();
 
     router = TestBed.inject(Router);
     authService = TestBed.inject(AuthService);
@@ -129,10 +128,22 @@ describe('HomeComponent', () => {
     });
   });
 
-  it('deve abrir o modal de detalhes ao clicar em ver detalhes', () => {
-    component.abrirDetalhes(MOCK_JOGOS[0]);
-    expect(dialogOpenSpy).toHaveBeenCalledTimes(1);
-    expect(dialogOpenSpy.mock.calls[0][1].data).toEqual(MOCK_JOGOS[0]);
+  it('deve tornar o card clicável para a página do produto com botões Comprar e ícone de carrinho (sem Ver detalhes)', () => {
+    const cards = fixture.nativeElement.querySelectorAll('.product-card.product-card-clickable.mat-ripple');
+    const cardLinks = fixture.nativeElement.querySelectorAll(
+      'a.product-card-link'
+    ) as NodeListOf<HTMLAnchorElement>;
+    const cartIconBtns = fixture.nativeElement.querySelectorAll(
+      'button.card-cart-icon-btn'
+    ) as NodeListOf<HTMLButtonElement>;
+
+    expect(cards.length).toBeGreaterThanOrEqual(2);
+    expect(cardLinks[0].getAttribute('href')).toBe('/produtos/1');
+    expect(cardLinks[1].getAttribute('href')).toBe('/produtos/2');
+    expect(fixture.nativeElement.textContent).not.toContain('Ver detalhes');
+    expect(fixture.nativeElement.textContent).toContain('Comprar');
+    expect(cartIconBtns.length).toBeGreaterThanOrEqual(2);
+    expect(cartIconBtns[0].getAttribute('aria-label')).toContain('Adicionar Jogo Clássico Madeira ao carrinho');
   });
 
   it('deve exibir botão Entrar para anônimo e Painel Admin para usuário ADMIN', () => {
@@ -162,6 +173,18 @@ describe('HomeComponent', () => {
     expect(heroCoupons?.textContent).toContain('DESC_PERC_20');
     expect(heroCoupons?.textContent).toContain('DESC_FIXO_50');
     expect(heroCoupons?.textContent).toContain('CUPOM_FRETE');
+  });
+
+  it('deve exibir estrelas clicáveis nos cards com nota e no estado sem avaliações', () => {
+    const ratingLinks = fixture.nativeElement.querySelectorAll('a.product-rating-link') as NodeListOf<HTMLAnchorElement>;
+    expect(ratingLinks.length).toBeGreaterThanOrEqual(2);
+
+    expect(ratingLinks[0].getAttribute('href')).toBe('/produtos/1#avaliacoes');
+    expect(ratingLinks[0].textContent).toContain('4.5');
+    expect(ratingLinks[0].textContent).toContain('(8)');
+
+    expect(ratingLinks[1].getAttribute('href')).toBe('/produtos/2#avaliacoes');
+    expect(ratingLinks[1].textContent).toContain('Sem avaliações');
   });
 
   it('deve exibir mensagem de erro amigável caso o carregamento falhe', () => {

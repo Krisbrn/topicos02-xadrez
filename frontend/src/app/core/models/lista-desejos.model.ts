@@ -3,6 +3,8 @@ export interface JogoDesejoDTO {
   nome: string;
   preco: number;
   imagemUrl?: string | null;
+  mediaAvaliacoes?: number;
+  totalAvaliacoes?: number;
 }
 
 export interface ListaDesejosResponseDTO {

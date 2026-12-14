@@ -2,6 +2,7 @@ package br.unitins.tp1.xadrez.e.comerce.resource;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.is;
+import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.reset;
@@ -9,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,8 @@ import org.junit.jupiter.api.Test;
 import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
 import br.unitins.tp1.xadrez.e.comerce.model.ListaDesejos;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
+import br.unitins.tp1.xadrez.e.comerce.repository.AvaliacaoRepository.JogoAvaliacaoStats;
+import br.unitins.tp1.xadrez.e.comerce.service.AvaliacaoService;
 import br.unitins.tp1.xadrez.e.comerce.service.ListaDesejosService;
 
 import io.quarkus.test.InjectMock;
@@ -32,14 +36,19 @@ class MeListaDesejosResourceTest {
     @InjectMock
     ListaDesejosService listaService;
 
+    @InjectMock
+    AvaliacaoService avaliacaoService;
+
     @BeforeEach
     void setUp() {
-        reset(listaService);
+        reset(listaService, avaliacaoService);
     }
 
     @Test
     void shouldReturnMyLista() {
         when(listaService.findMyLista()).thenReturn(buildLista(1L, 1L));
+        when(avaliacaoService.obterEstatisticasPorJogos(anyCollection()))
+                .thenReturn(Map.of(1L, new JogoAvaliacaoStats(4.7, 3L)));
 
         given()
                 .when()
@@ -50,7 +59,9 @@ class MeListaDesejosResourceTest {
                 .body("jogos.size()", is(1))
                 .body("jogos[0].id", is(1))
                 .body("jogos[0].nome", is("Jogo 1"))
-                .body("jogos[0].preco", Matchers.comparesEqualTo(100.0f));
+                .body("jogos[0].preco", Matchers.comparesEqualTo(100.0f))
+                .body("jogos[0].mediaAvaliacoes", Matchers.comparesEqualTo(4.7f))
+                .body("jogos[0].totalAvaliacoes", is(3));
     }
 
     @Test

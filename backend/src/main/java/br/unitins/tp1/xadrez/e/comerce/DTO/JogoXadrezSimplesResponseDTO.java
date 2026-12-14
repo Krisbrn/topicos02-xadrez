@@ -4,5 +4,7 @@ public record JogoXadrezSimplesResponseDTO(
         Long id,
         String nome,
         Double preco,
-        String imagemUrl) {
+        String imagemUrl,
+        double mediaAvaliacoes,
+        long totalAvaliacoes) {
 }

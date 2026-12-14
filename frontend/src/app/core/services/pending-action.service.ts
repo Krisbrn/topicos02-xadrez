@@ -7,6 +7,11 @@ export type PendingAuthAction =
       quantidade: number;
     }
   | {
+      type: 'BUY_NOW';
+      jogoId: number;
+      quantidade: number;
+    }
+  | {
       type: 'ADD_TO_WISHLIST';
       jogoId: number;
     };
@@ -68,7 +73,7 @@ export class PendingActionService {
         return null;
       }
 
-      if (parsed.type === 'ADD_TO_CART') {
+      if (parsed.type === 'ADD_TO_CART' || parsed.type === 'BUY_NOW') {
         const quantidade =
           typeof parsed.quantidade === 'number' &&
           Number.isInteger(parsed.quantidade) &&
@@ -76,7 +81,7 @@ export class PendingActionService {
             ? parsed.quantidade
             : 1;
         return {
-          type: 'ADD_TO_CART',
+          type: parsed.type,
           jogoId: parsed.jogoId,
           quantidade
         };

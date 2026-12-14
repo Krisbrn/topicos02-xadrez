@@ -103,6 +103,40 @@ describe('PendingActionService e retomada pós-login', () => {
     expect(pendingActionService.consume()).toBeNull();
   });
 
+  it('deve adicionar item pendente de BUY_NOW e direcionar para /checkout após login de CLIENTE', async () => {
+    pendingActionService.save({ type: 'BUY_NOW', jogoId: 9, quantidade: 1 });
+
+    const initPromise = TestBed.runInInjectionContext(() => initializeAppSession());
+
+    httpMock.expectOne('/api/auth/me').flush({
+      authenticated: true,
+      user: { id: 'sub-1', username: 'cliente@xadrez.com', email: 'cliente@xadrez.com', nome: 'Cliente', roles: ['CLIENTE'] }
+    });
+
+    await flushMicrotasks();
+
+    const cartPost = httpMock.expectOne('/api/me/carrinho/itens');
+    expect(cartPost.request.method).toBe('POST');
+    expect(cartPost.request.body).toEqual({ jogoId: 9, quantidade: 1 });
+    cartPost.flush({
+      itens: [],
+      totalItensDistintos: 1,
+      totalQuantidade: 1,
+      subtotal: 499.9,
+      temIndisponiveis: false,
+      expiraEmSegundos: 3600
+    });
+
+    const wishlistGet = httpMock.expectOne('/api/me/lista-desejos');
+    expect(wishlistGet.request.method).toBe('GET');
+    wishlistGet.flush({ id: 1, usuarioId: 1, usuarioEmail: 'cliente@xadrez.com', jogos: [], dataCadastro: null });
+
+    await initPromise;
+
+    expect(replaceStateSpy).toHaveBeenCalledWith('/checkout');
+    expect(pendingActionService.consume()).toBeNull();
+  });
+
   it('deve favoritar item pendente e direcionar para /lista-desejos após login de CLIENTE', async () => {
     pendingActionService.save({ type: 'ADD_TO_WISHLIST', jogoId: 12 });
 

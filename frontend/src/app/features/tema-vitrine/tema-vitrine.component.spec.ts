@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { MatDialog } from '@angular/material/dialog';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
@@ -91,9 +90,7 @@ describe('TemaVitrineComponent', () => {
         },
         AuthService
       ]
-    })
-      .overrideProvider(MatDialog, { useValue: { open: vi.fn() } })
-      .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(TemaVitrineComponent);
     component = fixture.componentInstance;
@@ -111,6 +108,15 @@ describe('TemaVitrineComponent', () => {
 
     component.searchTerm.set('inexistente');
     expect(component.jogosFiltrados().length).toBe(0);
+  });
+
+  it('deve tornar o card da vitrine clicável para /produtos/:id sem botão Ver detalhes', () => {
+    const card = fixture.nativeElement.querySelector('.product-card.product-card-clickable');
+    const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a.product-card-link');
+
+    expect(card).toBeTruthy();
+    expect(link?.getAttribute('href')).toBe('/produtos/34');
+    expect(fixture.nativeElement.textContent).not.toContain('Ver detalhes');
   });
 
   it('deve exibir estado de vitrine não encontrada quando o tema retornar 404 (soft delete)', () => {

@@ -1,7 +1,13 @@
 package br.unitins.tp1.xadrez.e.comerce.resource;
 
+import java.util.List;
+import java.util.Map;
+
 import br.unitins.tp1.xadrez.e.comerce.mapper.ListaDesejosMapper;
+import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
 import br.unitins.tp1.xadrez.e.comerce.model.ListaDesejos;
+import br.unitins.tp1.xadrez.e.comerce.repository.AvaliacaoRepository.JogoAvaliacaoStats;
+import br.unitins.tp1.xadrez.e.comerce.service.AvaliacaoService;
 import br.unitins.tp1.xadrez.e.comerce.service.ListaDesejosService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -26,10 +32,20 @@ public class MeListaDesejosResource {
     @Inject
     ListaDesejosService listaDesejosService;
 
+    @Inject
+    AvaliacaoService avaliacaoService;
+
     @GET
     public Response getMyLista() {
         ListaDesejos lista = listaDesejosService.findMyLista();
-        return Response.ok(ListaDesejosMapper.toResponseDTO(lista)).build();
+        List<Long> jogoIds = lista.getJogos() != null
+                ? lista.getJogos().stream()
+                        .map(JogoXadrez::getId)
+                        .filter(id -> id != null)
+                        .toList()
+                : List.of();
+        Map<Long, JogoAvaliacaoStats> stats = avaliacaoService.obterEstatisticasPorJogos(jogoIds);
+        return Response.ok(ListaDesejosMapper.toResponseDTO(lista, stats)).build();
     }
 
     @POST

@@ -53,6 +53,22 @@ export async function initializeAppSession(): Promise<void> {
     return;
   }
 
+  if (pendingAction?.type === 'BUY_NOW') {
+    const [added] = await Promise.all([
+      firstValueFrom(
+        carrinhoService.adicionarItem(pendingAction.jogoId, pendingAction.quantidade, false)
+      ),
+      listaDesejosService.carregarLista()
+    ]);
+
+    if (added) {
+      location.replaceState('/checkout');
+    } else {
+      await carrinhoService.carregarCarrinho();
+    }
+    return;
+  }
+
   if (pendingAction?.type === 'ADD_TO_WISHLIST') {
     const [added] = await Promise.all([
       firstValueFrom(listaDesejosService.adicionar(pendingAction.jogoId, false)),

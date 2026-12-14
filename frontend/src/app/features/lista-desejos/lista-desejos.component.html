@@ -102,19 +102,28 @@
     } @else {
       <div class="wishlist-grid">
         @for (jogo of listaDesejosService.jogos(); track jogo.id) {
-          <mat-card class="wishlist-card" appearance="outlined">
-            <a class="card-media-link" [routerLink]="['/produtos', jogo.id]">
-              <app-product-image-placeholder
-                [imagemUrl]="jogo.imagemUrl"
-                [alt]="jogo.nome"
-                variant="card"
-              ></app-product-image-placeholder>
-            </a>
+          <mat-card
+            class="wishlist-card product-card-clickable"
+            appearance="outlined"
+            matRipple
+            [matRippleTrigger]="cardLink"
+          >
+            <app-product-image-placeholder
+              [imagemUrl]="jogo.imagemUrl"
+              [alt]="jogo.nome"
+              variant="card"
+            ></app-product-image-placeholder>
 
             <mat-card-content class="card-body">
               <h2 class="product-title">
-                <a [routerLink]="['/produtos', jogo.id]">{{ jogo.nome }}</a>
+                <a #cardLink class="product-card-link" [routerLink]="['/produtos', jogo.id]">{{ jogo.nome }}</a>
               </h2>
+              <app-product-rating-link
+                [jogoId]="jogo.id"
+                [jogoNome]="jogo.nome"
+                [media]="jogo.mediaAvaliacoes"
+                [total]="jogo.totalAvaliacoes"
+              ></app-product-rating-link>
               <div class="product-price">{{ formatPrice(jogo.preco) }}</div>
             </mat-card-content>
 
@@ -125,27 +134,36 @@
                 type="button"
                 class="cart-action"
                 [disabled]="carrinhoService.processandoJogoId() === jogo.id"
-                (click)="adicionarAoCarrinho(jogo)"
+                (click)="comprarAgora(jogo)"
               >
-                <mat-icon matButtonIcon>add_shopping_cart</mat-icon>
-                <span>Adicionar ao carrinho</span>
+                <mat-icon matButtonIcon>shopping_bag</mat-icon>
+                <span>Comprar</span>
               </button>
 
-              <div class="secondary-actions">
-                <a mat-stroked-button [routerLink]="['/produtos', jogo.id]">
-                  Ver detalhes
-                </a>
-                <button
-                  mat-icon-button
-                  color="warn"
-                  type="button"
-                  [disabled]="listaDesejosService.processandoJogoId() === jogo.id"
-                  (click)="remover(jogo)"
-                  [attr.aria-label]="'Remover ' + jogo.nome + ' da lista de desejos'"
-                >
-                  <mat-icon>delete_outline</mat-icon>
-                </button>
-              </div>
+              <button
+                mat-icon-button
+                color="primary"
+                type="button"
+                class="card-cart-icon-btn"
+                matTooltip="Adicionar ao carrinho"
+                [attr.aria-label]="'Adicionar ' + jogo.nome + ' ao carrinho'"
+                [disabled]="carrinhoService.processandoJogoId() === jogo.id"
+                (click)="adicionarAoCarrinho(jogo)"
+              >
+                <mat-icon>add_shopping_cart</mat-icon>
+              </button>
+
+              <button
+                mat-icon-button
+                color="warn"
+                type="button"
+                matTooltip="Remover dos favoritos"
+                [disabled]="listaDesejosService.processandoJogoId() === jogo.id"
+                (click)="remover(jogo)"
+                [attr.aria-label]="'Remover ' + jogo.nome + ' da lista de desejos'"
+              >
+                <mat-icon>delete_outline</mat-icon>
+              </button>
             </mat-card-actions>
           </mat-card>
         }

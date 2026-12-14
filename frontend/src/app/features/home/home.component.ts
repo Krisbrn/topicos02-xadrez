@@ -10,7 +10,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatRippleModule } from '@angular/material/core';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 
 import { JogoXadrezClienteDTO } from '../../core/models/catalogo-cliente.model';
@@ -22,8 +23,7 @@ import { LoadingService } from '../../core/services/loading.service';
 import { ProductImagePlaceholderComponent } from '../../shared/components/product-image-placeholder/product-image-placeholder.component';
 import { CartButtonComponent } from '../../shared/components/cart-button/cart-button.component';
 import { WishlistButtonComponent } from '../../shared/components/wishlist-button/wishlist-button.component';
-import { StarRatingComponent } from '../../shared/components/star-rating/star-rating.component';
-import { JogoDetalheDialogComponent } from './jogo-detalhe-dialog/jogo-detalhe-dialog.component';
+import { ProductRatingLinkComponent } from '../../shared/components/product-rating-link/product-rating-link.component';
 import { HeroCouponsComponent } from './hero-coupons/hero-coupons.component';
 
 export interface PrateleiraTema {
@@ -46,11 +46,12 @@ export interface PrateleiraTema {
     MatProgressBarModule,
     MatProgressSpinnerModule,
     MatMenuModule,
-    MatDialogModule,
+    MatRippleModule,
+    MatTooltipModule,
     ProductImagePlaceholderComponent,
     CartButtonComponent,
     WishlistButtonComponent,
-    StarRatingComponent,
+    ProductRatingLinkComponent,
     HeroCouponsComponent
   ],
   templateUrl: './home.component.html',
@@ -59,7 +60,6 @@ export interface PrateleiraTema {
 export class HomeComponent implements OnInit {
   private readonly catalogoService = inject(CatalogoClienteService);
   private readonly router = inject(Router);
-  private readonly dialog = inject(MatDialog);
   readonly authService = inject(AuthService);
   readonly carrinhoService = inject(CarrinhoService);
   readonly loadingService = inject(LoadingService);
@@ -130,14 +130,11 @@ export class HomeComponent implements OnInit {
     }
   }
 
-  abrirDetalhes(jogo: JogoXadrezClienteDTO): void {
-    this.dialog.open(JogoDetalheDialogComponent, {
-      data: jogo,
-      width: '780px',
-      maxWidth: '95vw',
-      maxHeight: '90vh',
-      autoFocus: false
-    });
+  comprarAgora(jogo: JogoXadrezClienteDTO): void {
+    if (this.estaEsgotado(jogo) || this.authService.isAdmin()) {
+      return;
+    }
+    this.carrinhoService.comprarAgora(jogo.id, 1).subscribe();
   }
 
   adicionarAoCarrinho(jogo: JogoXadrezClienteDTO): void {

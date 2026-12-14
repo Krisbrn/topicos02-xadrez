@@ -15,7 +15,8 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatRippleModule } from '@angular/material/core';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 
 import { JogoXadrezClienteDTO } from '../../core/models/catalogo-cliente.model';
@@ -28,8 +29,7 @@ import { normalizeText } from '../../shared/utils/string.utils';
 import { ProductImagePlaceholderComponent } from '../../shared/components/product-image-placeholder/product-image-placeholder.component';
 import { CartButtonComponent } from '../../shared/components/cart-button/cart-button.component';
 import { WishlistButtonComponent } from '../../shared/components/wishlist-button/wishlist-button.component';
-import { StarRatingComponent } from '../../shared/components/star-rating/star-rating.component';
-import { JogoDetalheDialogComponent } from '../home/jogo-detalhe-dialog/jogo-detalhe-dialog.component';
+import { ProductRatingLinkComponent } from '../../shared/components/product-rating-link/product-rating-link.component';
 
 export type RelogioFilter = 'TODOS' | 'DIGITAL' | 'ANALOGICO' | 'SEM_RELOGIO';
 export type FaixaPrecoFilter = 'TODAS' | 'ATE_500' | '500_A_800' | 'ACIMA_800';
@@ -55,11 +55,12 @@ export type SortOption = 'DESTAQUE' | 'MENOR_PRECO' | 'MAIOR_PRECO' | 'NOME_ASC'
     MatProgressBarModule,
     MatProgressSpinnerModule,
     MatMenuModule,
-    MatDialogModule,
+    MatRippleModule,
+    MatTooltipModule,
     ProductImagePlaceholderComponent,
     CartButtonComponent,
     WishlistButtonComponent,
-    StarRatingComponent
+    ProductRatingLinkComponent
   ],
   templateUrl: './pesquisa.component.html',
   styleUrls: ['./pesquisa.component.css']
@@ -68,7 +69,6 @@ export class PesquisaComponent implements OnInit {
   private readonly catalogoService = inject(CatalogoClienteService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly dialog = inject(MatDialog);
   readonly authService = inject(AuthService);
   readonly carrinhoService = inject(CarrinhoService);
   readonly loadingService = inject(LoadingService);
@@ -375,18 +375,15 @@ export class PesquisaComponent implements OnInit {
     this.pageSize.set(event.pageSize);
   }
 
-  abrirDetalhes(jogo: JogoXadrezClienteDTO): void {
-    this.dialog.open(JogoDetalheDialogComponent, {
-      data: jogo,
-      width: '780px',
-      maxWidth: '95vw',
-      maxHeight: '90vh',
-      autoFocus: false
-    });
-  }
-
   logout(): void {
     this.authService.logout();
+  }
+
+  comprarAgora(jogo: JogoXadrezClienteDTO): void {
+    if (this.estaEsgotado(jogo) || this.authService.isAdmin()) {
+      return;
+    }
+    this.carrinhoService.comprarAgora(jogo.id, 1).subscribe();
   }
 
   adicionarAoCarrinho(jogo: JogoXadrezClienteDTO): void {

@@ -213,17 +213,36 @@
                   </div>
                 }
 
-                <button
-                  mat-flat-button
-                  color="primary"
-                  type="button"
-                  class="buy-btn"
-                  [disabled]="estaEsgotado() || carrinhoService.processandoJogoId() === j.id"
-                  (click)="adicionarAoCarrinho()"
-                >
-                  <mat-icon matButtonIcon>add_shopping_cart</mat-icon>
-                  <span>{{ estaEsgotado() ? 'Esgotado' : 'Adicionar ao carrinho' }}</span>
-                </button>
+                @if (!estaEsgotado()) {
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="button"
+                    class="buy-btn"
+                    [disabled]="carrinhoService.processandoJogoId() === j.id"
+                    (click)="comprarAgora()"
+                  >
+                    <mat-icon matButtonIcon>shopping_bag</mat-icon>
+                    <span>Comprar agora</span>
+                  </button>
+
+                  <button
+                    mat-stroked-button
+                    color="primary"
+                    type="button"
+                    class="buy-btn"
+                    [disabled]="carrinhoService.processandoJogoId() === j.id"
+                    (click)="adicionarAoCarrinho()"
+                  >
+                    <mat-icon matButtonIcon>add_shopping_cart</mat-icon>
+                    <span>Adicionar ao carrinho</span>
+                  </button>
+                } @else {
+                  <button mat-flat-button color="primary" type="button" class="buy-btn" disabled>
+                    <mat-icon matButtonIcon>remove_shopping_cart</mat-icon>
+                    <span>Esgotado</span>
+                  </button>
+                }
 
                 <app-wishlist-button
                   [jogoId]="j.id"

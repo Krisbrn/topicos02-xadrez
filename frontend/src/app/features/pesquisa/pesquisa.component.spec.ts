@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 
@@ -91,11 +90,8 @@ const MOCK_JOGOS: JogoXadrezClienteDTO[] = [
 describe('PesquisaComponent', () => {
   let fixture: ComponentFixture<PesquisaComponent>;
   let component: PesquisaComponent;
-  let dialogOpenSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
-    dialogOpenSpy = vi.fn();
-
     await TestBed.configureTestingModule({
       imports: [PesquisaComponent],
       providers: [
@@ -117,9 +113,7 @@ describe('PesquisaComponent', () => {
         },
         AuthService
       ]
-    })
-      .overrideProvider(MatDialog, { useValue: { open: dialogOpenSpy } })
-      .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(PesquisaComponent);
     component = fixture.componentInstance;
@@ -152,9 +146,12 @@ describe('PesquisaComponent', () => {
     expect(component.selectedTema()).toBe('TODOS');
   });
 
-  it('deve abrir o modal de detalhes do produto encontrado', () => {
-    component.abrirDetalhes(MOCK_JOGOS[0]);
-    expect(dialogOpenSpy).toHaveBeenCalledTimes(1);
-    expect(dialogOpenSpy.mock.calls[0][1].data).toEqual(MOCK_JOGOS[0]);
+  it('deve tornar o card do resultado clicável para /produtos/:id sem botão Ver detalhes', () => {
+    const card = fixture.nativeElement.querySelector('.product-card.product-card-clickable');
+    const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a.product-card-link');
+
+    expect(card).toBeTruthy();
+    expect(link?.getAttribute('href')).toBe('/produtos/34');
+    expect(fixture.nativeElement.textContent).not.toContain('Ver detalhes');
   });
 });
