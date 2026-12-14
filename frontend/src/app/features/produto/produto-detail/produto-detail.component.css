@@ -153,6 +153,18 @@
   min-width: 0;
 }
 
+.info-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.detail-wishlist-btn {
+  margin-left: auto;
+}
+
 .tema-badge {
   align-self: flex-start;
   display: inline-flex;

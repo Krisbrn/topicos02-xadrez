@@ -8,169 +8,185 @@
         </a>
       </div>
       <h1>{{ isEditMode ? 'Editar Jogo de Xadrez #' + jogoId : 'Cadastrar Jogo de Xadrez' }}</h1>
-      <p class="subtitle">Cadastre o conjunto comercial completo associando Kit de Peças, Tabuleiro e Relógio opcional.</p>
+      <p class="subtitle">Cadastre o conjunto comercial completo associando Kit de Peças, Tabuleiro, Relógio opcional e o enquadramento da imagem.</p>
     </div>
   </div>
 
-  <mat-card class="form-card">
-    @if (isLoading || isSubmitting) {
-      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-    }
+  <div class="editor-page-grid">
+    <mat-card class="form-card">
+      @if (isLoading() || isSubmitting()) {
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      }
 
-    <mat-card-content class="card-content">
-      <form [formGroup]="form" (ngSubmit)="salvar()" class="form-layout">
-        <!-- Nome -->
-        <mat-form-field appearance="outline" class="w-100">
-          <mat-label>Nome Comercial do Jogo</mat-label>
-          <input matInput formControlName="nome" placeholder="Ex: Conjunto Clássico Torneio Oficial Staunton">
-          <mat-icon matSuffix>sports_esports</mat-icon>
-          @if (form.get('nome')?.hasError('required')) {
-            <mat-error>O nome é obrigatório.</mat-error>
-          }
-          @if (form.get('nome')?.hasError('maxlength')) {
-            <mat-error>Máximo de 100 caracteres.</mat-error>
-          }
-          @if (form.get('nome')?.hasError('serverError')) {
-            <mat-error>{{ form.get('nome')?.getError('serverError') }}</mat-error>
-          }
-        </mat-form-field>
-
-        <!-- Preço e Estoque -->
-        <div class="form-row">
-          <mat-form-field appearance="outline" class="col-half">
-            <mat-label>Preço de Venda (R$)</mat-label>
-            <input matInput type="number" step="0.01" formControlName="preco" placeholder="0.00" min="0.01">
-            <mat-icon matSuffix>attach_money</mat-icon>
-            @if (form.get('preco')?.hasError('required')) {
-              <mat-error>O preço de venda é obrigatório.</mat-error>
+      <mat-card-content class="card-content">
+        <form [formGroup]="form" (ngSubmit)="salvar()" class="form-layout">
+          <!-- Nome -->
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Nome Comercial do Jogo</mat-label>
+            <input matInput formControlName="nome" placeholder="Ex: Conjunto Clássico Torneio Oficial Staunton">
+            <mat-icon matSuffix>sports_esports</mat-icon>
+            @if (form.get('nome')?.hasError('required')) {
+              <mat-error>O nome é obrigatório.</mat-error>
             }
-            @if (form.get('preco')?.hasError('min')) {
-              <mat-error>O preço deve ser maior que zero.</mat-error>
+            @if (form.get('nome')?.hasError('maxlength')) {
+              <mat-error>Máximo de 100 caracteres.</mat-error>
             }
-            @if (form.get('preco')?.hasError('serverError')) {
-              <mat-error>{{ form.get('preco')?.getError('serverError') }}</mat-error>
+            @if (form.get('nome')?.hasError('serverError')) {
+              <mat-error>{{ form.get('nome')?.getError('serverError') }}</mat-error>
             }
           </mat-form-field>
 
-          <mat-form-field appearance="outline" class="col-half">
-            <mat-label>Estoque Disponível</mat-label>
-            <input matInput type="number" formControlName="estoqueDisponivel" placeholder="1" min="1">
-            <mat-icon matSuffix>inventory_2</mat-icon>
-            @if (form.get('estoqueDisponivel')?.hasError('required')) {
-              <mat-error>O estoque disponível é obrigatório.</mat-error>
-            }
-            @if (form.get('estoqueDisponivel')?.hasError('min')) {
-              <mat-error>O estoque deve ser no mínimo 1.</mat-error>
-            }
-            @if (form.get('estoqueDisponivel')?.hasError('serverError')) {
-              <mat-error>{{ form.get('estoqueDisponivel')?.getError('serverError') }}</mat-error>
-            }
-          </mat-form-field>
-        </div>
+          <!-- Preço e Estoque -->
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="col-half">
+              <mat-label>Preço de Venda (R$)</mat-label>
+              <input matInput type="number" step="0.01" formControlName="preco" placeholder="0.00" min="0.01">
+              <mat-icon matSuffix>attach_money</mat-icon>
+              @if (form.get('preco')?.hasError('required')) {
+                <mat-error>O preço de venda é obrigatório.</mat-error>
+              }
+              @if (form.get('preco')?.hasError('min')) {
+                <mat-error>O preço deve ser maior que zero.</mat-error>
+              }
+              @if (form.get('preco')?.hasError('serverError')) {
+                <mat-error>{{ form.get('preco')?.getError('serverError') }}</mat-error>
+              }
+            </mat-form-field>
 
-        <!-- Componentes do Kit de Xadrez -->
-        <div class="form-row">
-          <!-- Kit de Peças -->
-          <mat-form-field appearance="outline" class="col-third">
-            <mat-label>Kit de Peças</mat-label>
-            <mat-select formControlName="kitPecaId" [panelWidth]="null" panelClass="select-panel-auto-width">
-              @for (k of kits; track k.id) {
-                <mat-option [value]="k.id">
-                  {{ formatKitLabel(k) }}
-                </mat-option>
+            <mat-form-field appearance="outline" class="col-half">
+              <mat-label>Estoque Disponível</mat-label>
+              <input matInput type="number" formControlName="estoqueDisponivel" placeholder="1" min="1">
+              <mat-icon matSuffix>inventory_2</mat-icon>
+              @if (form.get('estoqueDisponivel')?.hasError('required')) {
+                <mat-error>O estoque disponível é obrigatório.</mat-error>
+              }
+              @if (form.get('estoqueDisponivel')?.hasError('min')) {
+                <mat-error>O estoque deve ser no mínimo 1.</mat-error>
+              }
+              @if (form.get('estoqueDisponivel')?.hasError('serverError')) {
+                <mat-error>{{ form.get('estoqueDisponivel')?.getError('serverError') }}</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <!-- Componentes do Kit de Xadrez -->
+          <div class="form-row">
+            <!-- Kit de Peças -->
+            <mat-form-field appearance="outline" class="col-third">
+              <mat-label>Kit de Peças</mat-label>
+              <mat-select formControlName="kitPecaId" [panelWidth]="null" panelClass="select-panel-auto-width">
+                @for (k of kits(); track k.id) {
+                  <mat-option [value]="k.id">
+                    {{ formatKitLabel(k) }}
+                  </mat-option>
+                }
+              </mat-select>
+              <mat-icon matSuffix>category</mat-icon>
+              @if (form.get('kitPecaId')?.hasError('required')) {
+                <mat-error>Selecione um kit de peças.</mat-error>
+              }
+              @if (form.get('kitPecaId')?.hasError('serverError')) {
+                <mat-error>{{ form.get('kitPecaId')?.getError('serverError') }}</mat-error>
+              }
+            </mat-form-field>
+
+            <!-- Tabuleiro -->
+            <mat-form-field appearance="outline" class="col-third">
+              <mat-label>Tabuleiro</mat-label>
+              <mat-select formControlName="tabuleiroId" [panelWidth]="null" panelClass="select-panel-auto-width">
+                @for (tab of tabuleiros(); track tab.id) {
+                  <mat-option [value]="tab.id">
+                    {{ formatTabuleiroLabel(tab) }}
+                  </mat-option>
+                }
+              </mat-select>
+              <mat-icon matSuffix>grid_view</mat-icon>
+              @if (form.get('tabuleiroId')?.hasError('required')) {
+                <mat-error>Selecione um tabuleiro.</mat-error>
+              }
+              @if (form.get('tabuleiroId')?.hasError('serverError')) {
+                <mat-error>{{ form.get('tabuleiroId')?.getError('serverError') }}</mat-error>
+              }
+            </mat-form-field>
+
+            <!-- Relógio (Opcional) -->
+            <mat-form-field appearance="outline" class="col-third">
+              <mat-label>Relógio (Opcional)</mat-label>
+              <mat-select formControlName="relogioId" [panelWidth]="null" panelClass="select-panel-auto-width">
+                <mat-option [value]="null">-- Nenhum Relógio --</mat-option>
+                @for (rel of relogios(); track rel.id) {
+                  <mat-option [value]="rel.id">
+                    Relógio #{{ rel.id }} - {{ rel.modelo }} ({{ rel.relogioDigital ? 'Digital' : 'Analógico' }})
+                  </mat-option>
+                }
+              </mat-select>
+              <mat-icon matSuffix>timer</mat-icon>
+              @if (form.get('relogioId')?.hasError('serverError')) {
+                <mat-error>{{ form.get('relogioId')?.getError('serverError') }}</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <!-- Tema / Vitrine (Opcional) -->
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Tema / Vitrine (Opcional)</mat-label>
+            <mat-select formControlName="temaId">
+              <mat-option [value]="null">-- Sem tema específico --</mat-option>
+              @for (tema of temas(); track tema.id) {
+                <mat-option [value]="tema.id">{{ tema.nome }} (/temas/{{ tema.slug }})</mat-option>
               }
             </mat-select>
-            <mat-icon matSuffix>category</mat-icon>
-            @if (form.get('kitPecaId')?.hasError('required')) {
-              <mat-error>Selecione um kit de peças.</mat-error>
+            <mat-icon matSuffix>auto_awesome</mat-icon>
+          </mat-form-field>
+
+          <!-- Descrição -->
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Descrição Completa do Jogo</mat-label>
+            <textarea matInput formControlName="descricao" rows="4" placeholder="Detalhes, especificações e acabamento…"></textarea>
+            @if (form.get('descricao')?.hasError('required')) {
+              <mat-error>A descrição é obrigatória.</mat-error>
             }
-            @if (form.get('kitPecaId')?.hasError('serverError')) {
-              <mat-error>{{ form.get('kitPecaId')?.getError('serverError') }}</mat-error>
+            @if (form.get('descricao')?.hasError('maxlength')) {
+              <mat-error>Máximo de 255 caracteres.</mat-error>
+            }
+            @if (form.get('descricao')?.hasError('serverError')) {
+              <mat-error>{{ form.get('descricao')?.getError('serverError') }}</mat-error>
             }
           </mat-form-field>
 
-          <!-- Tabuleiro -->
-          <mat-form-field appearance="outline" class="col-third">
-            <mat-label>Tabuleiro</mat-label>
-            <mat-select formControlName="tabuleiroId" [panelWidth]="null" panelClass="select-panel-auto-width">
-              @for (tab of tabuleiros; track tab.id) {
-                <mat-option [value]="tab.id">
-                  {{ formatTabuleiroLabel(tab) }}
-                </mat-option>
-              }
-            </mat-select>
-            <mat-icon matSuffix>grid_view</mat-icon>
-            @if (form.get('tabuleiroId')?.hasError('required')) {
-              <mat-error>Selecione um tabuleiro.</mat-error>
-            }
-            @if (form.get('tabuleiroId')?.hasError('serverError')) {
-              <mat-error>{{ form.get('tabuleiroId')?.getError('serverError') }}</mat-error>
-            }
-          </mat-form-field>
+          <!-- Mini Editor de Imagem 16:10 -->
+          <app-jogo-image-editor
+            label="Imagem Principal do Jogo"
+            [existingImageUrl]="existingImageUrl()"
+            [disabled]="isSubmitting()"
+            (previewChange)="onImagePreviewChanged($event)"
+            (removeChanged)="onImageRemoveChanged($event)"
+          ></app-jogo-image-editor>
 
-          <!-- Relógio (Opcional) -->
-          <mat-form-field appearance="outline" class="col-third">
-            <mat-label>Relógio (Opcional)</mat-label>
-            <mat-select formControlName="relogioId" [panelWidth]="null" panelClass="select-panel-auto-width">
-              <mat-option [value]="null">-- Nenhum Relógio --</mat-option>
-              @for (rel of relogios; track rel.id) {
-                <mat-option [value]="rel.id">
-                  Relógio #{{ rel.id }} - {{ rel.modelo }} ({{ rel.relogioDigital ? 'Digital' : 'Analógico' }})
-                </mat-option>
-              }
-            </mat-select>
-            <mat-icon matSuffix>timer</mat-icon>
-            @if (form.get('relogioId')?.hasError('serverError')) {
-              <mat-error>{{ form.get('relogioId')?.getError('serverError') }}</mat-error>
-            }
-          </mat-form-field>
-        </div>
+          <!-- Ações -->
+          <div class="form-actions">
+            <button mat-button type="button" routerLink="/admin/jogo-xadrez">Cancelar</button>
+            <button mat-flat-button color="primary" type="submit" [disabled]="isSubmitting()">
+              <mat-icon matButtonIcon>save</mat-icon>
+              <span>{{ isEditMode ? 'Atualizar Jogo' : 'Salvar Jogo' }}</span>
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
 
-        <!-- Tema / Vitrine (Opcional) -->
-        <mat-form-field appearance="outline" class="w-100">
-          <mat-label>Tema / Vitrine (Opcional)</mat-label>
-          <mat-select formControlName="temaId">
-            <mat-option [value]="null">-- Sem tema específico --</mat-option>
-            @for (tema of temas; track tema.id) {
-              <mat-option [value]="tema.id">{{ tema.nome }} (/temas/{{ tema.slug }})</mat-option>
-            }
-          </mat-select>
-          <mat-icon matSuffix>auto_awesome</mat-icon>
-        </mat-form-field>
-
-        <!-- Descrição -->
-        <mat-form-field appearance="outline" class="w-100">
-          <mat-label>Descrição Completa do Jogo</mat-label>
-          <textarea matInput formControlName="descricao" rows="4" placeholder="Detalhes, especificações e acabamento..."></textarea>
-          @if (form.get('descricao')?.hasError('required')) {
-            <mat-error>A descrição é obrigatória.</mat-error>
-          }
-          @if (form.get('descricao')?.hasError('maxlength')) {
-            <mat-error>Máximo de 255 caracteres.</mat-error>
-          }
-          @if (form.get('descricao')?.hasError('serverError')) {
-            <mat-error>{{ form.get('descricao')?.getError('serverError') }}</mat-error>
-          }
-        </mat-form-field>
-
-        <!-- Imagem Principal do Jogo -->
-        <app-image-upload
-          label="Imagem Principal do Jogo"
-          [existingImageUrl]="existingImageUrl"
-          [disabled]="isSubmitting"
-          (fileSelected)="onImageSelected($event)"
-          (removeChanged)="onImageRemoveChanged($event)"
-        ></app-image-upload>
-
-        <!-- Ações -->
-        <div class="form-actions">
-          <button mat-button type="button" routerLink="/admin/jogo-xadrez">Cancelar</button>
-          <button mat-flat-button color="primary" type="submit" [disabled]="isSubmitting">
-            <mat-icon matButtonIcon>save</mat-icon>
-            <span>{{ isEditMode ? 'Atualizar Jogo' : 'Salvar Jogo' }}</span>
-          </button>
-        </div>
-      </form>
-    </mat-card-content>
-  </mat-card>
+    <aside class="preview-aside">
+      <app-jogo-card-preview
+        [nome]="formSnapshot().nome"
+        [preco]="formSnapshot().preco"
+        [descricao]="formSnapshot().descricao"
+        [estoqueDisponivel]="formSnapshot().estoqueDisponivel"
+        [tema]="temaSelecionado()"
+        [tabuleiro]="tabuleiroSelecionado()"
+        [kitPeca]="kitSelecionado()"
+        [relogio]="relogioSelecionado()"
+        [imagePreview]="imagePreviewState()"
+      ></app-jogo-card-preview>
+    </aside>
+  </div>
 </div>

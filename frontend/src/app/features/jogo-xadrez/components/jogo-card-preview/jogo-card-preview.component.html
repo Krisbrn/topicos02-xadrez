@@ -1,0 +1,107 @@
+<section class="preview-panel" aria-label="Prévia do card do produto na vitrine">
+  <div class="preview-panel-header">
+    <div class="preview-title-row">
+      <mat-icon aria-hidden="true">visibility</mat-icon>
+      <h2>Prévia na Vitrine</h2>
+    </div>
+    <p class="preview-subtitle">Card 16:10 atualizado em tempo real</p>
+  </div>
+
+  <mat-card class="preview-product-card" appearance="outlined">
+    <span class="preview-wishlist-badge" aria-hidden="true">
+      <mat-icon>favorite_border</mat-icon>
+    </span>
+
+    <div class="preview-media-frame">
+      @if (imageUrl(); as url) {
+        <img
+          [src]="url"
+          [alt]="displayName()"
+          class="preview-media-image"
+          [class.preview-media-positioned]="!!cropCss()"
+          [style.width.%]="cropCss()?.widthPct ?? null"
+          [style.height.%]="cropCss()?.heightPct ?? null"
+          [style.left.%]="cropCss()?.leftPct ?? null"
+          [style.top.%]="cropCss()?.topPct ?? null"
+          draggable="false"
+        />
+      } @else {
+        <div class="preview-placeholder" role="img" aria-label="Sem imagem selecionada">
+          <mat-icon class="placeholder-icon" aria-hidden="true">image_not_supported</mat-icon>
+          <span class="placeholder-label">Sem imagem</span>
+        </div>
+      }
+    </div>
+
+    <mat-card-content class="card-body">
+      <div class="card-chips">
+        @if (tema(); as temaAtual) {
+          <span
+            class="pill pill-theme"
+            [style.background-color]="temaAtual.corDestaque || '#1976d2'"
+          >
+            {{ temaAtual.nome }}
+          </span>
+        }
+        @if (tabuleiro()?.nomeTematico) {
+          <span class="pill">{{ tabuleiro()!.nomeTematico }}</span>
+        } @else if (tabuleiro()?.material?.nome) {
+          <span class="pill">{{ tabuleiro()!.material!.nome | titlecase }}</span>
+        }
+        <span class="pill pill-muted">{{ relogioBadge() }}</span>
+      </div>
+
+      <h3 class="product-title" [class.is-placeholder]="!nome().trim()">
+        {{ displayName() }}
+      </h3>
+
+      <div class="rating-preview" aria-hidden="true">
+        <app-star-rating
+          [value]="0"
+          [readonly]="true"
+          [showValue]="false"
+          [count]="0"
+          emptyText="Sem avaliações"
+          size="sm"
+        ></app-star-rating>
+      </div>
+
+      <p class="product-brand">{{ fabricantePrincipal() }}</p>
+      <p class="product-description" [class.is-placeholder]="!descricao().trim()">
+        {{ displayDescription() }}
+      </p>
+    </mat-card-content>
+
+    <mat-card-actions class="card-footer">
+      <span class="product-price">{{ formattedPrice() }}</span>
+
+      <div class="card-footer-buttons" aria-hidden="true">
+        @if (!esgotado()) {
+          <button mat-flat-button color="primary" type="button" tabindex="-1" class="preview-inert-btn">
+            <mat-icon matButtonIcon>shopping_bag</mat-icon>
+            <span>Comprar</span>
+          </button>
+          <button
+            mat-icon-button
+            color="primary"
+            type="button"
+            tabindex="-1"
+            class="card-cart-icon-btn preview-inert-btn"
+            aria-label="Adicionar ao carrinho (prévia)"
+          >
+            <mat-icon>add_shopping_cart</mat-icon>
+          </button>
+        } @else {
+          <button mat-flat-button color="primary" type="button" disabled tabindex="-1">
+            <mat-icon matButtonIcon>remove_shopping_cart</mat-icon>
+            <span>Esgotado</span>
+          </button>
+        }
+      </div>
+    </mat-card-actions>
+  </mat-card>
+
+  <p class="preview-note">
+    Visualização ilustrativa de como o card aparecerá na Home e na Pesquisa.
+  </p>
+</section>

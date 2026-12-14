@@ -24,7 +24,7 @@ import { ListaDesejosService } from '../../../core/services/lista-desejos.servic
           (click)="onToggle($event)"
         >
           <mat-icon matButtonIcon>{{ favorito() ? 'favorite' : 'favorite_border' }}</mat-icon>
-          <span>{{ favorito() ? 'Salvo nos favoritos' : 'Salvar nos favoritos' }}</span>
+          <span>{{ favorito() ? 'Salvo na lista de desejos' : 'Salvar na lista de desejos' }}</span>
         </button>
       } @else {
         <button
@@ -92,7 +92,7 @@ export class WishlistButtonComponent {
 
   readonly tooltipText = computed(() => {
     if (!this.authService.isAuthenticated()) {
-      return 'Entre para salvar nos favoritos';
+      return 'Entre para salvar na lista de desejos';
     }
     return this.favorito() ? 'Remover da lista de desejos' : 'Adicionar à lista de desejos';
   });

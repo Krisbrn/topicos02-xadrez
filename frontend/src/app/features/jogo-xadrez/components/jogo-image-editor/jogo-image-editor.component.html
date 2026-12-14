@@ -1,0 +1,230 @@
+<div class="editor-section">
+  <div class="editor-header">
+    <span class="editor-label">{{ label() }}</span>
+    <span class="editor-hint">JPEG, PNG ou WEBP • máx. 5 MB • Recorte 16:10</span>
+  </div>
+
+  <div
+    class="dropzone"
+    [class.drag-over]="isDragOver()"
+    [class.has-image]="!!displayUrl()"
+    [class.has-error]="!!errorMessage()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+  >
+    <input
+      #fileInput
+      type="file"
+      class="hidden-input"
+      [accept]="accept"
+      (change)="onFileInputChange($event)"
+    />
+
+    @if (displayUrl(); as imgUrl) {
+      <div class="editor-workspace">
+        <div
+          #cropStage
+          class="crop-stage"
+          [class.can-pan]="canPan()"
+          [class.is-dragging]="isDragging()"
+          tabindex="0"
+          role="group"
+          aria-label="Enquadramento da imagem 16 por 10. Arraste com o mouse ou use as setas do teclado para ajustar."
+          (pointerdown)="onPointerDown($event)"
+          (pointermove)="onPointerMove($event)"
+          (pointerup)="onPointerUp($event)"
+          (pointercancel)="onPointerUp($event)"
+          (keydown)="onStageKeyDown($event)"
+        >
+          <img
+            #cropImage
+            [src]="imgUrl"
+            [alt]="label()"
+            class="crop-image"
+            [class.crop-image-positioned]="!!cropCss()"
+            [style.width.%]="cropCss()?.widthPct ?? null"
+            [style.height.%]="cropCss()?.heightPct ?? null"
+            [style.left.%]="cropCss()?.leftPct ?? null"
+            [style.top.%]="cropCss()?.topPct ?? null"
+            draggable="false"
+            (load)="onImageLoaded($event)"
+            (error)="onImageLoadError()"
+          />
+
+          <div class="rule-of-thirds" aria-hidden="true">
+            <span class="grid-line grid-v1"></span>
+            <span class="grid-line grid-v2"></span>
+            <span class="grid-line grid-h1"></span>
+            <span class="grid-line grid-h2"></span>
+          </div>
+
+          <div class="stage-badge" aria-hidden="true">
+            <mat-icon>{{ canPan() ? 'open_with' : 'zoom_in' }}</mat-icon>
+            <span>
+              {{ canPan() ? 'Arraste ou use as setas' : 'Aumente o zoom para reposicionar' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <!-- Grade 3x3 de alinhamento rápido -->
+          <div class="control-group">
+            <span class="control-title">Alinhamento rápido</span>
+            <div class="align-grid" role="group" aria-label="Grade de alinhamento rápido 3 por 3">
+              @for (preset of alignmentPresets; track preset.id) {
+                <button
+                  type="button"
+                  class="align-cell"
+                  [class.is-active]="isPresetActive(preset)"
+                  [disabled]="disabled()"
+                  [matTooltip]="preset.label"
+                  [attr.aria-label]="preset.label"
+                  [attr.aria-pressed]="isPresetActive(preset)"
+                  (click)="aplicarAlinhamento(preset)"
+                >
+                  <span class="align-dot" [class.align-dot-center]="preset.id === 'cc'"></span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Zoom + Meta + Ações -->
+          <div class="control-group control-group-grow">
+            <div class="zoom-header">
+              <span class="control-title">Zoom</span>
+              <span class="zoom-value">{{ zoomPercent() }}%</span>
+            </div>
+
+            <div class="zoom-row">
+              <button
+                mat-icon-button
+                type="button"
+                (click)="ajustarZoom(-0.15)"
+                [disabled]="disabled() || cropState().zoom <= minZoom"
+                matTooltip="Diminuir zoom"
+                aria-label="Diminuir zoom"
+              >
+                <mat-icon>zoom_out</mat-icon>
+              </button>
+
+              <mat-slider
+                class="zoom-slider"
+                [min]="minZoom"
+                [max]="maxZoom"
+                [step]="0.05"
+                [disabled]="disabled()"
+              >
+                <input
+                  matSliderThumb
+                  [value]="cropState().zoom"
+                  (valueChange)="definirZoom($event)"
+                  aria-label="Zoom do enquadramento"
+                />
+              </mat-slider>
+
+              <button
+                mat-icon-button
+                type="button"
+                (click)="ajustarZoom(0.15)"
+                [disabled]="disabled() || cropState().zoom >= maxZoom"
+                matTooltip="Aumentar zoom"
+                aria-label="Aumentar zoom"
+              >
+                <mat-icon>zoom_in</mat-icon>
+              </button>
+            </div>
+
+            <div class="file-meta-row">
+              @if (selectedFile(); as file) {
+                <span class="file-name">{{ file.name }}</span>
+                <span class="file-meta">Nova imagem • {{ formatSize(file.size) }}</span>
+              } @else {
+                <span class="file-name">Imagem atual cadastrada</span>
+                <span class="file-meta">
+                  {{ hasEditedExistingCrop() ? 'Enquadramento ajustado (será atualizado ao salvar)' : 'Salva no servidor' }}
+                </span>
+              }
+            </div>
+
+            <div class="editor-actions">
+              <button
+                mat-stroked-button
+                type="button"
+                (click)="resetarEnquadramento()"
+                [disabled]="disabled() || isDefaultCrop()"
+              >
+                <mat-icon matButtonIcon>center_focus_strong</mat-icon>
+                <span>Resetar</span>
+              </button>
+
+              <button
+                mat-stroked-button
+                color="primary"
+                type="button"
+                (click)="fileInput.click()"
+                [disabled]="disabled()"
+              >
+                <mat-icon matButtonIcon>photo_camera</mat-icon>
+                <span>Trocar</span>
+              </button>
+
+              <button
+                mat-stroked-button
+                color="warn"
+                type="button"
+                (click)="removerImagem(fileInput)"
+                [disabled]="disabled()"
+              >
+                <mat-icon matButtonIcon>delete_outline</mat-icon>
+                <span>Remover</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <mat-icon class="empty-icon" aria-hidden="true">add_photo_alternate</mat-icon>
+        <p class="empty-title">
+          @if (markedForRemoval()) {
+            Imagem marcada para remoção ao salvar
+          } @else {
+            Arraste uma imagem aqui ou selecione um arquivo para enquadrar
+          }
+        </p>
+        <div class="empty-actions">
+          <button
+            mat-stroked-button
+            color="primary"
+            type="button"
+            (click)="fileInput.click()"
+            [disabled]="disabled()"
+          >
+            <mat-icon matButtonIcon>upload_file</mat-icon>
+            <span>Selecionar arquivo</span>
+          </button>
+
+          @if (markedForRemoval() && existingImageUrl()) {
+            <button
+              mat-button
+              type="button"
+              (click)="desfazerRemocao()"
+              [disabled]="disabled()"
+            >
+              <mat-icon matButtonIcon>undo</mat-icon>
+              <span>Desfazer remoção</span>
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (errorMessage(); as error) {
+    <div class="upload-error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <span>{{ error }}</span>
+    </div>
+  }
+</div>

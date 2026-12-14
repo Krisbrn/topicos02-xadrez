@@ -106,15 +106,26 @@
           </div>
 
           <div class="info-col">
-            @if (j.tema; as tema) {
-              <a
-                class="tema-badge"
-                [routerLink]="['/temas', tema.slug]"
-                [style.background-color]="tema.corDestaque || '#0284c7'"
-              >
-                <mat-icon>auto_awesome</mat-icon>
-                <span>{{ tema.nome }}</span>
-              </a>
+            @if (j.tema || !authService.isAdmin()) {
+              <div class="info-top-row">
+                @if (j.tema; as tema) {
+                  <a
+                    class="tema-badge"
+                    [routerLink]="['/temas', tema.slug]"
+                    [style.background-color]="tema.corDestaque || '#0284c7'"
+                  >
+                    <mat-icon>auto_awesome</mat-icon>
+                    <span>{{ tema.nome }}</span>
+                  </a>
+                }
+
+                <app-wishlist-button
+                  class="detail-wishlist-btn"
+                  [jogoId]="j.id"
+                  [jogoNome]="j.nome"
+                  variant="button"
+                ></app-wishlist-button>
+              </div>
             }
 
             <h1 class="product-title">{{ j.nome }}</h1>
@@ -243,12 +254,6 @@
                     <span>Esgotado</span>
                   </button>
                 }
-
-                <app-wishlist-button
-                  [jogoId]="j.id"
-                  [jogoNome]="j.nome"
-                  variant="button"
-                ></app-wishlist-button>
               </div>
             } @else {
               <button mat-flat-button color="primary" type="button" (click)="irParaEdicaoAdmin()">
