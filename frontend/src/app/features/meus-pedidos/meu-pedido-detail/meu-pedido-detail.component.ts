@@ -22,6 +22,7 @@ import {
   ConfirmDialogComponent,
   ConfirmDialogData
 } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { OrderTrackerComponent } from '../../../shared/components/order-tracker/order-tracker.component';
 import {
   AvaliacaoFormDialogComponent,
   AvaliacaoFormDialogData
@@ -40,7 +41,8 @@ import {
     MatDividerModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
-    MatDialogModule
+    MatDialogModule,
+    OrderTrackerComponent
   ],
   templateUrl: './meu-pedido-detail.component.html',
   styleUrls: ['./meu-pedido-detail.component.css']

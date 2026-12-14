@@ -82,7 +82,16 @@ describe('MeuPedidoDetailComponent', () => {
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain('Pedido #77 realizado com sucesso!');
     expect(text).toContain('chave-pix-uuid-77');
+    expect(text).toContain('Pagamento ainda não confirmado.');
+    expect(text).not.toContain('ambiente de demonstração');
     expect(text).toContain('Jogo Clássico Madeira');
     expect(text).toContain('Cancelar pedido');
+
+    const tracker = fixture.nativeElement.querySelector('app-order-tracker');
+    const currentStep: HTMLLIElement | null = fixture.nativeElement.querySelector(
+      'app-order-tracker li.tracker-step[aria-current="step"]'
+    );
+    expect(tracker).toBeTruthy();
+    expect(currentStep?.textContent).toContain('Pedido realizado');
   });
 });

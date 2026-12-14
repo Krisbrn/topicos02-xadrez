@@ -69,6 +69,13 @@
         }
       </div>
 
+      <app-order-tracker
+        class="order-tracker-block"
+        [status]="pedido()!.status"
+        [dataCadastro]="pedido()!.dataCadastro"
+        [dataConfirmacaoPagamento]="pagamento()?.dataConfirmacao"
+      ></app-order-tracker>
+
       <div class="detail-grid">
         <section class="left-col">
           <!-- Pagamento -->
@@ -135,12 +142,9 @@
               }
 
               @if (pag.status === 'PENDENTE') {
-                <p class="demo-hint">
-                  <mat-icon>info_outline</mat-icon>
-                  <span>
-                    Pagamento aguardando confirmação (em ambiente de demonstração, um administrador
-                    pode simular a aprovação no painel Admin).
-                  </span>
+                <p class="payment-pending-hint">
+                  <mat-icon aria-hidden="true">info_outline</mat-icon>
+                  <span>Pagamento ainda não confirmado.</span>
                 </p>
               }
             </mat-card>
