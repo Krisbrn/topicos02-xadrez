@@ -8,8 +8,6 @@ import { MatCardModule } from '@angular/material/card';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { AuthService } from '../../core/services/auth.service';
 import { CarrinhoService } from '../../core/services/carrinho.service';
@@ -17,8 +15,11 @@ import { ListaDesejosService } from '../../core/services/lista-desejos.service';
 import { LoadingService } from '../../core/services/loading.service';
 import { JogoDesejoDTO } from '../../core/models/lista-desejos.model';
 import { CartButtonComponent } from '../../shared/components/cart-button/cart-button.component';
-import { ProductImagePlaceholderComponent } from '../../shared/components/product-image-placeholder/product-image-placeholder.component';
-import { ProductRatingLinkComponent } from '../../shared/components/product-rating-link/product-rating-link.component';
+import { ProductCardSpartanComponent } from '../../shared/components/product-card-spartan/product-card-spartan.component';
+import {
+  ProductCardItem,
+  mapDesejoToProductCard
+} from '../../shared/components/product-card/product-card.model';
 
 @Component({
   selector: 'app-lista-desejos',
@@ -33,11 +34,8 @@ import { ProductRatingLinkComponent } from '../../shared/components/product-rati
     MatMenuModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
-    MatRippleModule,
-    MatTooltipModule,
     CartButtonComponent,
-    ProductImagePlaceholderComponent,
-    ProductRatingLinkComponent
+    ProductCardSpartanComponent
   ],
   templateUrl: './lista-desejos.component.html',
   styleUrls: ['./lista-desejos.component.css']
@@ -79,5 +77,9 @@ export class ListaDesejosComponent implements OnInit {
 
   logout(): void {
     this.authService.logout();
+  }
+
+  toCardItem(jogo: JogoDesejoDTO): ProductCardItem {
+    return mapDesejoToProductCard(jogo);
   }
 }

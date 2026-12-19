@@ -15,8 +15,6 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 
 import { JogoXadrezClienteDTO } from '../../core/models/catalogo-cliente.model';
@@ -26,10 +24,12 @@ import { AuthService } from '../../core/services/auth.service';
 import { CarrinhoService } from '../../core/services/carrinho.service';
 import { LoadingService } from '../../core/services/loading.service';
 import { normalizeText } from '../../shared/utils/string.utils';
-import { ProductImagePlaceholderComponent } from '../../shared/components/product-image-placeholder/product-image-placeholder.component';
 import { CartButtonComponent } from '../../shared/components/cart-button/cart-button.component';
-import { WishlistButtonComponent } from '../../shared/components/wishlist-button/wishlist-button.component';
-import { ProductRatingLinkComponent } from '../../shared/components/product-rating-link/product-rating-link.component';
+import { ProductCardSpartanComponent } from '../../shared/components/product-card-spartan/product-card-spartan.component';
+import {
+  ProductCardItem,
+  mapJogoToProductCard
+} from '../../shared/components/product-card/product-card.model';
 
 export type RelogioFilter = 'TODOS' | 'DIGITAL' | 'ANALOGICO' | 'SEM_RELOGIO';
 export type FaixaPrecoFilter = 'TODAS' | 'ATE_500' | '500_A_800' | 'ACIMA_800';
@@ -55,12 +55,8 @@ export type SortOption = 'DESTAQUE' | 'MENOR_PRECO' | 'MAIOR_PRECO' | 'NOME_ASC'
     MatProgressBarModule,
     MatProgressSpinnerModule,
     MatMenuModule,
-    MatRippleModule,
-    MatTooltipModule,
-    ProductImagePlaceholderComponent,
     CartButtonComponent,
-    WishlistButtonComponent,
-    ProductRatingLinkComponent
+    ProductCardSpartanComponent
   ],
   templateUrl: './pesquisa.component.html',
   styleUrls: ['./pesquisa.component.css']
@@ -414,6 +410,15 @@ export class PesquisaComponent implements OnInit {
       jogo.kitPeca?.fabricante?.nome ||
       'Gambito Store'
     );
+  }
+
+  toCardItem(jogo: JogoXadrezClienteDTO): ProductCardItem {
+    return mapJogoToProductCard(jogo, {
+      showThemeBadge: true,
+      showBoardBadge: true,
+      showClockBadge: true,
+      showBrand: true
+    });
   }
 
   private sincronizarUrl(): void {

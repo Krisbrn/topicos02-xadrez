@@ -1,0 +1,85 @@
+<mat-card class="hero-card classic-banner" appearance="outlined">
+  <div class="banner-accent-bar" [style.background-color]="corDestaque()" aria-hidden="true"></div>
+
+  <div class="banner-grid">
+    <div class="banner-copy">
+      <div class="banner-badges">
+        <span class="kicker-pill" [style.background-color]="corDestaque()">
+          <mat-icon aria-hidden="true">workspace_premium</mat-icon>
+          <span>Linha Clássica</span>
+        </span>
+        @if (menorPrecoFormatado(); as menorPreco) {
+          <span class="meta-pill">A partir de {{ menorPreco }}</span>
+        }
+        @if (totalJogos() > 0) {
+          <span class="meta-pill meta-pill-soft">{{ totalJogos() }} conjuntos</span>
+        }
+      </div>
+
+      <h1 class="banner-title">Tradição e precisão em cada lance</h1>
+      <p class="banner-description">{{ descricao() }}</p>
+
+      <ul class="banner-highlights" aria-label="Diferenciais da Linha Clássica">
+        <li>
+          <mat-icon aria-hidden="true">verified</mat-icon>
+          <span>Madeira nobre &amp; mármore</span>
+        </li>
+        <li>
+          <mat-icon aria-hidden="true">emoji_events</mat-icon>
+          <span>Padrão torneio e coleção</span>
+        </li>
+        <li>
+          <mat-icon aria-hidden="true">handyman</mat-icon>
+          <span>Acabamento artesanal</span>
+        </li>
+      </ul>
+
+      <div class="banner-actions">
+        <a mat-flat-button color="primary" [routerLink]="['/temas', temaSlug()]" class="cta-primary">
+          <span>Explorar Linha Clássica</span>
+          <mat-icon matButtonIcon iconPositionEnd>arrow_forward</mat-icon>
+        </a>
+      </div>
+    </div>
+
+    <div class="banner-showcase">
+      @if (showcaseImageUrl(); as imgUrl) {
+        <div class="showcase-media">
+          <img
+            [src]="imgUrl"
+            [alt]="jogoComImagem()?.nome || 'Coleção Linha Clássica'"
+            class="showcase-image"
+          />
+          @if (jogoComImagem(); as destaque) {
+            <a class="showcase-caption" [routerLink]="['/produtos', destaque.id]">
+              <span class="caption-name">{{ destaque.nome }}</span>
+              <span class="caption-price">{{ formatPrice(destaque.preco) }}</span>
+            </a>
+          }
+        </div>
+      } @else {
+        <div class="showcase-board">
+          <div class="board-header">
+            <span class="board-kicker">Seleção Clássica</span>
+            <mat-icon class="board-icon" aria-hidden="true">grid_on</mat-icon>
+          </div>
+
+          @if (jogosDestaque().length > 0) {
+            <div class="featured-list">
+              @for (jogo of jogosDestaque(); track jogo.id) {
+                <a class="featured-item" [routerLink]="['/produtos', jogo.id]">
+                  <span class="featured-name">{{ jogo.nome }}</span>
+                  <span class="featured-price">{{ formatPrice(jogo.preco) }}</span>
+                </a>
+              }
+            </div>
+          } @else {
+            <div class="board-fallback">
+              <p class="board-quote">Peças Staunton, tabuleiros em madeira e mármore para partidas memoráveis.</p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</mat-card>

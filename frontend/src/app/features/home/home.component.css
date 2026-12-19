@@ -15,12 +15,6 @@
 .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .user-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .store-main { flex: 1; padding: 18px 16px 48px; display: flex; flex-direction: column; gap: 28px; }
-.hero-card { padding: 18px 24px 20px; border-radius: 16px; background: #fff; }
-.hero-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.hero-copy { min-width: 0; }
-.hero-kicker { display: block; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #1976d2; margin-bottom: 4px; }
-.hero-title { margin: 0; font-size: 1.42rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
-.hero-cta { flex-shrink: 0; white-space: nowrap; }
 .card-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .temas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .content-section { display: flex; flex-direction: column; gap: 16px; }
@@ -54,8 +48,6 @@
 }
 @media (max-width: 540px) {
   .store-main { padding: 14px 12px 36px; gap: 24px; }
-  .hero-card { padding: 14px 16px 16px; }
-  .hero-title { font-size: 1.22rem; }
   .products-grid { grid-template-columns: minmax(0, 1fr); }
 }
 

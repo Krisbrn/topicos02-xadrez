@@ -89,29 +89,12 @@
   </mat-toolbar>
 
   <main class="store-main">
-    <!-- Hero Banner -->
+    <!-- Hero Banner: Anúncio Linha Clássica -->
     <section class="hero-section">
-      <mat-card class="hero-card" appearance="outlined">
-        <div class="hero-top">
-          <div class="hero-copy">
-            <span class="hero-kicker">Coleção Gambito Store</span>
-            <h1 class="hero-title">Jogos de Xadrez Temáticos e Clássicos</h1>
-          </div>
-
-          <button
-            mat-flat-button
-            color="primary"
-            type="button"
-            class="hero-cta"
-            (click)="irParaSecao('vitrines-temas')"
-          >
-            <mat-icon matButtonIcon>auto_awesome</mat-icon>
-            <span>Explorar Vitrines Temáticas</span>
-          </button>
-        </div>
-
-        <app-hero-coupons></app-hero-coupons>
-      </mat-card>
+      <app-hero-classic-banner
+        [tema]="temaClassico()"
+        [jogosClassicos]="jogosClassicos()"
+      ></app-hero-classic-banner>
     </section>
 
     @if (carregando()) {
@@ -179,101 +162,13 @@
 
           <div class="products-grid">
             @for (jogo of prateleira.jogos.slice(0, 4); track jogo.id) {
-              <mat-card
-                class="product-card product-card-clickable"
-                appearance="outlined"
-                matRipple
-                [matRippleTrigger]="cardLink"
-              >
-                <app-wishlist-button
-                  class="card-wishlist-btn"
-                  [jogoId]="jogo.id"
-                  [jogoNome]="jogo.nome"
-                ></app-wishlist-button>
-                <app-product-image-placeholder
-                  [imagemUrl]="jogo.imagemUrl"
-                  [alt]="jogo.nome"
-                  variant="card"
-                ></app-product-image-placeholder>
-
-                <mat-card-content class="card-body">
-                  <div class="card-chips">
-                    <span
-                      class="pill pill-theme"
-                      [style.background-color]="prateleira.tema.corDestaque || '#1976d2'"
-                    >
-                      {{ prateleira.tema.nome }}
-                    </span>
-                    @if (jogo.tabuleiro?.nomeTematico) {
-                      <span class="pill">{{ jogo.tabuleiro?.nomeTematico }}</span>
-                    } @else if (jogo.tabuleiro?.material?.nome) {
-                      <span class="pill">{{ jogo.tabuleiro?.material?.nome | titlecase }}</span>
-                    }
-                  </div>
-
-                  <h3 class="product-title">
-                    <a #cardLink class="product-card-link" [routerLink]="['/produtos', jogo.id]">
-                      {{ jogo.nome }}
-                    </a>
-                  </h3>
-                  <app-product-rating-link
-                    [jogoId]="jogo.id"
-                    [jogoNome]="jogo.nome"
-                    [media]="jogo.mediaAvaliacoes"
-                    [total]="jogo.totalAvaliacoes"
-                  ></app-product-rating-link>
-                  <p class="product-brand">{{ getFabricantePrincipal(jogo) }}</p>
-                  <p class="product-description">{{ jogo.descricao }}</p>
-                </mat-card-content>
-
-                <mat-card-actions class="card-footer">
-                  <span class="product-price">{{ formatPrice(jogo.preco) }}</span>
-                  <div class="card-footer-buttons">
-                    @if (!authService.isAdmin()) {
-                      @if (!estaEsgotado(jogo)) {
-                        <button
-                          mat-flat-button
-                          color="primary"
-                          type="button"
-                          class="card-buy-btn"
-                          [disabled]="carrinhoService.processandoJogoId() === jogo.id"
-                          (click)="comprarAgora(jogo)"
-                        >
-                          <mat-icon matButtonIcon>shopping_bag</mat-icon>
-                          <span>Comprar</span>
-                        </button>
-                        <button
-                          mat-icon-button
-                          color="primary"
-                          type="button"
-                          class="card-cart-icon-btn"
-                          matTooltip="Adicionar ao carrinho"
-                          [attr.aria-label]="'Adicionar ' + jogo.nome + ' ao carrinho'"
-                          [disabled]="carrinhoService.processandoJogoId() === jogo.id"
-                          (click)="adicionarAoCarrinho(jogo)"
-                        >
-                          <mat-icon>add_shopping_cart</mat-icon>
-                        </button>
-                      } @else {
-                        <button mat-flat-button color="primary" type="button" disabled>
-                          <mat-icon matButtonIcon>remove_shopping_cart</mat-icon>
-                          <span>Esgotado</span>
-                        </button>
-                      }
-                    } @else {
-                      <a
-                        mat-flat-button
-                        color="primary"
-                        [routerLink]="['/admin/jogo-xadrez/editar', jogo.id]"
-                        aria-label="Editar produto"
-                      >
-                        <mat-icon matButtonIcon>edit</mat-icon>
-                        <span>Editar</span>
-                      </a>
-                    }
-                  </div>
-                </mat-card-actions>
-              </mat-card>
+              <app-product-card-spartan
+                [item]="toPrateleiraCardItem(jogo, prateleira.tema)"
+                [isAdmin]="authService.isAdmin()"
+                [processando]="carrinhoService.processandoJogoId() === jogo.id"
+                (comprar)="comprarAgora(jogo)"
+                (adicionarAoCarrinho)="adicionarAoCarrinho(jogo)"
+              ></app-product-card-spartan>
             }
           </div>
         </section>
@@ -297,94 +192,13 @@
 
           <div class="products-grid">
             @for (jogo of catalogoPreview(); track jogo.id) {
-              <mat-card
-                class="product-card product-card-clickable"
-                appearance="outlined"
-                matRipple
-                [matRippleTrigger]="cardLink"
-              >
-                <app-wishlist-button
-                  class="card-wishlist-btn"
-                  [jogoId]="jogo.id"
-                  [jogoNome]="jogo.nome"
-                ></app-wishlist-button>
-                <app-product-image-placeholder
-                  [imagemUrl]="jogo.imagemUrl"
-                  [alt]="jogo.nome"
-                  variant="card"
-                ></app-product-image-placeholder>
-
-                <mat-card-content class="card-body">
-                  <div class="card-chips">
-                    @if (jogo.tabuleiro?.material?.nome) {
-                      <span class="pill">{{ jogo.tabuleiro?.material?.nome | titlecase }}</span>
-                    }
-                    <span class="pill pill-muted">{{ getRelogioBadge(jogo) }}</span>
-                  </div>
-
-                  <h3 class="product-title">
-                    <a #cardLink class="product-card-link" [routerLink]="['/produtos', jogo.id]">
-                      {{ jogo.nome }}
-                    </a>
-                  </h3>
-                  <app-product-rating-link
-                    [jogoId]="jogo.id"
-                    [jogoNome]="jogo.nome"
-                    [media]="jogo.mediaAvaliacoes"
-                    [total]="jogo.totalAvaliacoes"
-                  ></app-product-rating-link>
-                  <p class="product-brand">{{ getFabricantePrincipal(jogo) }}</p>
-                  <p class="product-description">{{ jogo.descricao }}</p>
-                </mat-card-content>
-
-                <mat-card-actions class="card-footer">
-                  <span class="product-price">{{ formatPrice(jogo.preco) }}</span>
-                  <div class="card-footer-buttons">
-                    @if (!authService.isAdmin()) {
-                      @if (!estaEsgotado(jogo)) {
-                        <button
-                          mat-flat-button
-                          color="primary"
-                          type="button"
-                          class="card-buy-btn"
-                          [disabled]="carrinhoService.processandoJogoId() === jogo.id"
-                          (click)="comprarAgora(jogo)"
-                        >
-                          <mat-icon matButtonIcon>shopping_bag</mat-icon>
-                          <span>Comprar</span>
-                        </button>
-                        <button
-                          mat-icon-button
-                          color="primary"
-                          type="button"
-                          class="card-cart-icon-btn"
-                          matTooltip="Adicionar ao carrinho"
-                          [attr.aria-label]="'Adicionar ' + jogo.nome + ' ao carrinho'"
-                          [disabled]="carrinhoService.processandoJogoId() === jogo.id"
-                          (click)="adicionarAoCarrinho(jogo)"
-                        >
-                          <mat-icon>add_shopping_cart</mat-icon>
-                        </button>
-                      } @else {
-                        <button mat-flat-button color="primary" type="button" disabled>
-                          <mat-icon matButtonIcon>remove_shopping_cart</mat-icon>
-                          <span>Esgotado</span>
-                        </button>
-                      }
-                    } @else {
-                      <a
-                        mat-flat-button
-                        color="primary"
-                        [routerLink]="['/admin/jogo-xadrez/editar', jogo.id]"
-                        aria-label="Editar produto"
-                      >
-                        <mat-icon matButtonIcon>edit</mat-icon>
-                        <span>Editar</span>
-                      </a>
-                    }
-                  </div>
-                </mat-card-actions>
-              </mat-card>
+              <app-product-card-spartan
+                [item]="toCatalogoCardItem(jogo)"
+                [isAdmin]="authService.isAdmin()"
+                [processando]="carrinhoService.processandoJogoId() === jogo.id"
+                (comprar)="comprarAgora(jogo)"
+                (adicionarAoCarrinho)="adicionarAoCarrinho(jogo)"
+              ></app-product-card-spartan>
             }
           </div>
         </section>

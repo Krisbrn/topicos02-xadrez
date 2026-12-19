@@ -129,7 +129,7 @@ describe('HomeComponent', () => {
   });
 
   it('deve tornar o card clicável para a página do produto com botões Comprar e ícone de carrinho (sem Ver detalhes)', () => {
-    const cards = fixture.nativeElement.querySelectorAll('.product-card.product-card-clickable.mat-ripple');
+    const cards = fixture.nativeElement.querySelectorAll('[data-slot="card"].product-card.product-card-clickable');
     const cardLinks = fixture.nativeElement.querySelectorAll(
       'a.product-card-link'
     ) as NodeListOf<HTMLAnchorElement>;
@@ -157,22 +157,16 @@ describe('HomeComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Painel Admin');
   });
 
-  it('deve exibir cabeçalho compacto no Hero Banner com cupons promocionais e sem elementos redundantes', () => {
-    const heroCard: HTMLElement | null = fixture.nativeElement.querySelector('.hero-card');
-    const heroCoupons = heroCard?.querySelector('app-hero-coupons');
+  it('deve exibir anúncio da Linha Clássica no Hero Banner com link direto para a vitrine clássica', () => {
+    const heroBanner: HTMLElement | null = fixture.nativeElement.querySelector('app-hero-classic-banner');
+    const heroCard: HTMLElement | null = heroBanner?.querySelector('.hero-card') ?? null;
+    const ctaLink = heroCard?.querySelector('a.cta-primary') as HTMLAnchorElement | null;
 
+    expect(heroBanner).toBeTruthy();
     expect(heroCard).toBeTruthy();
-    expect(heroCard?.querySelector('.hero-top')).toBeTruthy();
-    expect(heroCard?.querySelector('.hero-stats')).toBeNull();
-    expect(heroCard?.querySelector('.hero-subtitle')).toBeNull();
-    expect(heroCard?.textContent).not.toContain('Pesquisar no Catálogo');
-    expect(heroCard?.textContent).toContain('Coleção Gambito Store');
-    expect(heroCard?.textContent).toContain('Explorar Vitrines Temáticas');
-
-    expect(heroCoupons).toBeTruthy();
-    expect(heroCoupons?.textContent).toContain('DESC_PERC_20');
-    expect(heroCoupons?.textContent).toContain('DESC_FIXO_50');
-    expect(heroCoupons?.textContent).toContain('CUPOM_FRETE');
+    expect(heroCard?.textContent).toContain('Linha Clássica');
+    expect(heroCard?.textContent).toContain('Explorar Linha Clássica');
+    expect(ctaLink?.getAttribute('href')).toBe('/temas/classico');
   });
 
   it('deve exibir estrelas clicáveis nos cards com nota e no estado sem avaliações', () => {

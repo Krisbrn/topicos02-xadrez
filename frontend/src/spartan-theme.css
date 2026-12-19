@@ -1,0 +1,167 @@
+/* Spartan UI (Neutral editorial theme + Nova component tokens for Tailwind CSS v4) */
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.965 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.965 0 0);
+  --muted-foreground: oklch(0.51 0 0);
+  --accent: oklch(0.955 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.905 0 0);
+  --input: oklch(0.905 0 0);
+  --ring: oklch(0.55 0 0);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer components {
+  /* Badge */
+  .spartan-badge {
+    @apply inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all;
+  }
+
+  .spartan-badge-variant-default {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  .spartan-badge-variant-secondary {
+    @apply bg-secondary text-secondary-foreground;
+  }
+
+  .spartan-badge-variant-outline {
+    @apply border-border text-foreground bg-background;
+  }
+
+  .spartan-badge-variant-destructive {
+    @apply bg-destructive/10 text-destructive border-destructive/20;
+  }
+
+  .spartan-badge-variant-ghost {
+    @apply text-muted-foreground hover:bg-muted hover:text-foreground;
+  }
+
+  .spartan-badge-variant-link {
+    @apply text-primary underline-offset-4 hover:underline;
+  }
+
+  /* Button */
+  .spartan-button {
+    @apply focus-visible:border-ring focus-visible:ring-ring/40 inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 active:translate-y-px disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .spartan-button-variant-default {
+    @apply bg-primary text-primary-foreground hover:bg-primary/85;
+  }
+
+  .spartan-button-variant-outline {
+    @apply border-border bg-background text-foreground hover:bg-muted;
+  }
+
+  .spartan-button-variant-secondary {
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80;
+  }
+
+  .spartan-button-variant-ghost {
+    @apply text-foreground hover:bg-muted;
+  }
+
+  .spartan-button-variant-destructive {
+    @apply bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:ring-destructive/25;
+  }
+
+  .spartan-button-variant-link {
+    @apply text-primary underline-offset-4 hover:underline;
+  }
+
+  .spartan-button-size-xs {
+    @apply h-6 gap-1 rounded-md px-2 text-xs;
+  }
+
+  .spartan-button-size-sm {
+    @apply h-8 gap-1.5 rounded-lg px-2.5 text-xs;
+  }
+
+  .spartan-button-size-default {
+    @apply h-9 gap-1.5 px-3.5 text-sm;
+  }
+
+  .spartan-button-size-lg {
+    @apply h-10 gap-2 px-4 text-sm;
+  }
+
+  .spartan-button-size-icon-xs {
+    @apply size-6 rounded-md;
+  }
+
+  .spartan-button-size-icon-sm {
+    @apply size-8 rounded-lg;
+  }
+
+  .spartan-button-size-icon {
+    @apply size-9 rounded-lg;
+  }
+
+  .spartan-button-size-icon-lg {
+    @apply size-10 rounded-lg;
+  }
+
+  /* Card */
+  .spartan-card {
+    @apply bg-card text-card-foreground ring-foreground/10 flex flex-col overflow-hidden rounded-xl text-sm ring-1;
+  }
+
+  .spartan-card-header {
+    @apply flex flex-col gap-1 px-4 pt-4;
+  }
+
+  .spartan-card-title {
+    @apply text-base leading-snug font-semibold tracking-tight;
+  }
+
+  .spartan-card-description {
+    @apply text-muted-foreground text-sm;
+  }
+
+  .spartan-card-content {
+    @apply px-4 pt-3.5 pb-2.5;
+  }
+
+  .spartan-card-footer {
+    @apply bg-muted/40 border-border/80 flex items-center border-t px-4 py-3;
+  }
+}

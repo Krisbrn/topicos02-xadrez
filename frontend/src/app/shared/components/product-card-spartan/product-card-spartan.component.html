@@ -1,0 +1,166 @@
+<article
+  hlmCard
+  class="spartan-product-card product-card-clickable h-full bg-card text-card-foreground"
+  [class.product-card]="variant() === 'catalog'"
+  [class.wishlist-card]="variant() === 'wishlist'"
+>
+  @if (showWishlist() && !isAdmin()) {
+    <button
+      hlmBtn
+      variant="outline"
+      size="icon"
+      type="button"
+      class="card-wishlist-btn spartan-wishlist-btn rounded-full bg-white/95 shadow-xs backdrop-blur-xs"
+      [class.is-favorito]="favorito()"
+      [disabled]="processandoWishlist()"
+      [attr.aria-pressed]="favorito()"
+      [attr.aria-label]="wishlistAriaLabel()"
+      [attr.title]="wishlistTitle()"
+      (click)="toggleWishlist($event)"
+    >
+      <ng-icon
+        [name]="favorito() ? 'tablerHeartFill' : 'tablerHeartPlus'"
+        size="20"
+        strokeWidth="1.8"
+        aria-hidden="true"
+      ></ng-icon>
+    </button>
+  }
+
+  <div class="spartan-card-media overflow-hidden border-b border-border/80 bg-muted/40">
+    <app-product-image-placeholder
+      [imagemUrl]="item().imagemUrl"
+      [alt]="item().nome"
+      variant="card"
+    ></app-product-image-placeholder>
+  </div>
+
+  <div hlmCardContent class="spartan-card-body flex flex-1 flex-col gap-1.5">
+    @if (item().badges && item().badges!.length > 0) {
+      <div class="flex flex-wrap gap-1.5 pb-0.5">
+        @for (badge of item().badges!; track badge.label) {
+          @if (badge.tone === 'theme') {
+            <span
+              hlmBadge
+              variant="default"
+              class="spartan-theme-badge border-transparent text-white"
+              [style.background-color]="badge.accentColor || '#18181b'"
+            >
+              {{ badge.label }}
+            </span>
+          } @else if (badge.tone === 'muted') {
+            <span hlmBadge variant="secondary" class="text-muted-foreground">
+              {{ badge.label }}
+            </span>
+          } @else {
+            <span hlmBadge variant="outline" class="text-foreground/80">
+              {{ badge.label }}
+            </span>
+          }
+        }
+      </div>
+    }
+
+    <h3 hlmCardTitle class="product-title text-[0.98rem] font-semibold tracking-tight text-foreground">
+      <a class="product-card-link" [routerLink]="['/produtos', item().id]">
+        {{ item().nome }}
+      </a>
+    </h3>
+
+    <app-product-rating-link
+      [jogoId]="item().id"
+      [jogoNome]="item().nome"
+      [media]="item().mediaAvaliacoes"
+      [total]="item().totalAvaliacoes"
+    ></app-product-rating-link>
+
+    @if (item().fabricante) {
+      <p class="m-0 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {{ item().fabricante }}
+      </p>
+    }
+
+    @if (item().descricao) {
+      <p class="spartan-product-description m-0 mt-1 text-[0.84rem] leading-relaxed text-muted-foreground">
+        {{ item().descricao }}
+      </p>
+    }
+  </div>
+
+  <div hlmCardFooter class="spartan-card-footer-wrap flex flex-col items-stretch gap-2.5">
+    <div class="flex items-baseline justify-between gap-2">
+      <span class="text-[1.12rem] font-bold tracking-tight text-foreground tabular-nums">
+        {{ precoFormatado() }}
+      </span>
+      @if (esgotado()) {
+        <span hlmBadge variant="destructive">Esgotado</span>
+      }
+    </div>
+
+    <div class="card-footer-buttons flex w-full items-center gap-2">
+      @if (!isAdmin()) {
+        @if (!esgotado()) {
+          <button
+            hlmBtn
+            variant="default"
+            size="default"
+            type="button"
+            class="card-buy-btn flex-1 gap-1.5"
+            [disabled]="processando()"
+            (click)="onComprar($event)"
+          >
+            <ng-icon name="tablerShoppingBag" size="19" strokeWidth="1.8" aria-hidden="true"></ng-icon>
+            <span>Comprar</span>
+          </button>
+
+          <button
+            hlmBtn
+            variant="outline"
+            size="icon"
+            type="button"
+            class="card-cart-icon-btn spartan-cart-icon-btn shrink-0"
+            title="Adicionar ao carrinho"
+            [attr.aria-label]="'Adicionar ' + item().nome + ' ao carrinho'"
+            [disabled]="processando()"
+            (click)="onAdicionarAoCarrinho($event)"
+          >
+            <ng-icon name="tablerShoppingCartPlus" size="21" strokeWidth="1.8" aria-hidden="true"></ng-icon>
+          </button>
+        } @else {
+          <button hlmBtn variant="secondary" size="default" type="button" class="flex-1 gap-1.5" disabled>
+            <ng-icon name="tablerShoppingCartOff" size="19" strokeWidth="1.8" aria-hidden="true"></ng-icon>
+            <span>Esgotado</span>
+          </button>
+        }
+
+        @if (showRemoveWishlist()) {
+          <button
+            hlmBtn
+            variant="destructive"
+            size="icon"
+            type="button"
+            class="shrink-0"
+            title="Remover dos favoritos"
+            [attr.aria-label]="'Remover ' + item().nome + ' da lista de desejos'"
+            [disabled]="processandoWishlist()"
+            (click)="onRemoverWishlist($event)"
+          >
+            <ng-icon name="tablerTrash" size="20" strokeWidth="1.8" aria-hidden="true"></ng-icon>
+          </button>
+        }
+      } @else {
+        <a
+          hlmBtn
+          variant="default"
+          size="default"
+          class="flex-1 gap-1.5 no-underline"
+          [routerLink]="['/admin/jogo-xadrez/editar', item().id]"
+          aria-label="Editar produto"
+        >
+          <ng-icon name="tablerPencil" size="19" strokeWidth="1.8" aria-hidden="true"></ng-icon>
+          <span>Editar</span>
+        </a>
+      }
+    </div>
+  </div>
+</article>

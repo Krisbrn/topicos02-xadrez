@@ -102,70 +102,16 @@
     } @else {
       <div class="wishlist-grid">
         @for (jogo of listaDesejosService.jogos(); track jogo.id) {
-          <mat-card
-            class="wishlist-card product-card-clickable"
-            appearance="outlined"
-            matRipple
-            [matRippleTrigger]="cardLink"
-          >
-            <app-product-image-placeholder
-              [imagemUrl]="jogo.imagemUrl"
-              [alt]="jogo.nome"
-              variant="card"
-            ></app-product-image-placeholder>
-
-            <mat-card-content class="card-body">
-              <h2 class="product-title">
-                <a #cardLink class="product-card-link" [routerLink]="['/produtos', jogo.id]">{{ jogo.nome }}</a>
-              </h2>
-              <app-product-rating-link
-                [jogoId]="jogo.id"
-                [jogoNome]="jogo.nome"
-                [media]="jogo.mediaAvaliacoes"
-                [total]="jogo.totalAvaliacoes"
-              ></app-product-rating-link>
-              <div class="product-price">{{ formatPrice(jogo.preco) }}</div>
-            </mat-card-content>
-
-            <mat-card-actions class="card-actions">
-              <button
-                mat-flat-button
-                color="primary"
-                type="button"
-                class="cart-action"
-                [disabled]="carrinhoService.processandoJogoId() === jogo.id"
-                (click)="comprarAgora(jogo)"
-              >
-                <mat-icon matButtonIcon>shopping_bag</mat-icon>
-                <span>Comprar</span>
-              </button>
-
-              <button
-                mat-icon-button
-                color="primary"
-                type="button"
-                class="card-cart-icon-btn"
-                matTooltip="Adicionar ao carrinho"
-                [attr.aria-label]="'Adicionar ' + jogo.nome + ' ao carrinho'"
-                [disabled]="carrinhoService.processandoJogoId() === jogo.id"
-                (click)="adicionarAoCarrinho(jogo)"
-              >
-                <mat-icon>add_shopping_cart</mat-icon>
-              </button>
-
-              <button
-                mat-icon-button
-                color="warn"
-                type="button"
-                matTooltip="Remover dos favoritos"
-                [disabled]="listaDesejosService.processandoJogoId() === jogo.id"
-                (click)="remover(jogo)"
-                [attr.aria-label]="'Remover ' + jogo.nome + ' da lista de desejos'"
-              >
-                <mat-icon>delete_outline</mat-icon>
-              </button>
-            </mat-card-actions>
-          </mat-card>
+          <app-product-card-spartan
+            variant="wishlist"
+            [item]="toCardItem(jogo)"
+            [showWishlist]="false"
+            [showRemoveWishlist]="true"
+            [processando]="carrinhoService.processandoJogoId() === jogo.id"
+            (comprar)="comprarAgora(jogo)"
+            (adicionarAoCarrinho)="adicionarAoCarrinho(jogo)"
+            (removerWishlist)="remover(jogo)"
+          ></app-product-card-spartan>
         }
       </div>
     }

@@ -1,0 +1,112 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.spartan-product-card {
+  position: relative;
+  border: 1px solid oklch(0.905 0 0);
+  border-radius: 0.875rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  --media-card-top-radius: 0.8125rem;
+}
+
+.spartan-product-card:hover:not(
+  :has(
+    .card-footer-buttons:hover,
+    .spartan-wishlist-btn:hover,
+    app-product-rating-link:hover
+  )
+) {
+  transform: translateY(-2px);
+  border-color: oklch(0.25 0 0);
+  box-shadow:
+    0 12px 24px -12px rgba(15, 23, 42, 0.2),
+    0 0 0 1px oklch(0.25 0 0 / 12%);
+  --media-image-scale: 1.04;
+  --media-placeholder-scale: 1.05;
+  --media-placeholder-icon-color: oklch(0.25 0 0);
+}
+
+.spartan-product-card:hover:not(
+  :has(
+    .card-footer-buttons:hover,
+    .spartan-wishlist-btn:hover,
+    app-product-rating-link:hover
+  )
+) .product-card-link,
+.spartan-product-card:has(.product-card-link:focus-visible) .product-card-link {
+  color: oklch(0.145 0 0);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.spartan-product-card:hover:not(
+  :has(
+    .card-footer-buttons:hover,
+    .spartan-wishlist-btn:hover,
+    app-product-rating-link:hover
+  )
+) .product-card-link::after {
+  background-color: oklch(0.205 0 0 / 3%);
+}
+
+.spartan-product-card:has(.product-card-link:focus-visible) {
+  border-color: oklch(0.205 0 0);
+  box-shadow: 0 0 0 2px oklch(0.205 0 0);
+}
+
+.spartan-wishlist-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  color: #52525b;
+  border-color: rgba(24, 24, 27, 0.12);
+}
+
+.spartan-wishlist-btn:hover:not(:disabled),
+.spartan-wishlist-btn.is-favorito {
+  color: #e11d48;
+  border-color: rgba(225, 29, 72, 0.28);
+  background-color: #fff1f2;
+}
+
+.spartan-product-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-footer-buttons {
+  position: relative;
+  z-index: 2;
+}
+
+.spartan-cart-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 0.5rem;
+  border-color: oklch(0.87 0 0);
+  color: oklch(0.205 0 0);
+}
+
+.spartan-cart-icon-btn:hover:not(:disabled) {
+  border-color: oklch(0.205 0 0);
+  background-color: oklch(0.955 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spartan-product-card {
+    transition: none;
+  }
+
+  .spartan-product-card:hover {
+    transform: none;
+    --media-image-scale: 1;
+    --media-placeholder-scale: 1;
+  }
+}

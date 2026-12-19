@@ -89,7 +89,7 @@ describe('ListaDesejosComponent', () => {
   it('deve carregar e exibir os jogos salvos na lista de desejos com card clicável e sem botão Ver detalhes', () => {
     expect(listaServiceMock.carregarLista).toHaveBeenCalledTimes(1);
     const text = fixture.nativeElement.textContent as string;
-    const card = fixture.nativeElement.querySelector('.wishlist-card.product-card-clickable.mat-ripple');
+    const card = fixture.nativeElement.querySelector('[data-slot="card"].wishlist-card.product-card-clickable');
     const cardLink: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a.product-card-link');
 
     expect(text).toContain('Lista de Desejos');

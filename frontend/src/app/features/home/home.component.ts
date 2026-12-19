@@ -10,8 +10,6 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 
 import { JogoXadrezClienteDTO } from '../../core/models/catalogo-cliente.model';
@@ -20,11 +18,13 @@ import { CatalogoClienteService } from '../../core/services/catalogo-cliente.ser
 import { AuthService } from '../../core/services/auth.service';
 import { CarrinhoService } from '../../core/services/carrinho.service';
 import { LoadingService } from '../../core/services/loading.service';
-import { ProductImagePlaceholderComponent } from '../../shared/components/product-image-placeholder/product-image-placeholder.component';
 import { CartButtonComponent } from '../../shared/components/cart-button/cart-button.component';
-import { WishlistButtonComponent } from '../../shared/components/wishlist-button/wishlist-button.component';
-import { ProductRatingLinkComponent } from '../../shared/components/product-rating-link/product-rating-link.component';
-import { HeroCouponsComponent } from './hero-coupons/hero-coupons.component';
+import { ProductCardSpartanComponent } from '../../shared/components/product-card-spartan/product-card-spartan.component';
+import {
+  ProductCardItem,
+  mapJogoToProductCard
+} from '../../shared/components/product-card/product-card.model';
+import { HeroClassicBannerComponent } from './hero-classic-banner/hero-classic-banner.component';
 
 export interface PrateleiraTema {
   tema: TemaClienteDTO;
@@ -46,13 +46,9 @@ export interface PrateleiraTema {
     MatProgressBarModule,
     MatProgressSpinnerModule,
     MatMenuModule,
-    MatRippleModule,
-    MatTooltipModule,
-    ProductImagePlaceholderComponent,
     CartButtonComponent,
-    WishlistButtonComponent,
-    ProductRatingLinkComponent,
-    HeroCouponsComponent
+    ProductCardSpartanComponent,
+    HeroClassicBannerComponent
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css']
@@ -84,6 +80,14 @@ export class HomeComponent implements OnInit {
       }))
       .filter((grupo) => grupo.jogos.length > 0);
   });
+
+  readonly temaClassico = computed<TemaClienteDTO | null>(
+    () => this.temas().find((tema) => tema.slug === 'classico') ?? null
+  );
+
+  readonly jogosClassicos = computed<JogoXadrezClienteDTO[]>(() =>
+    this.jogos().filter((jogo) => jogo.tema?.slug === 'classico')
+  );
 
   readonly catalogoPreview = computed(() => this.jogos().slice(0, 4));
 
@@ -179,5 +183,24 @@ export class HomeComponent implements OnInit {
 
   contarJogosPorTema(slug: string): number {
     return this.jogos().filter((j) => j.tema?.slug === slug).length;
+  }
+
+  toPrateleiraCardItem(jogo: JogoXadrezClienteDTO, tema: TemaClienteDTO): ProductCardItem {
+    return mapJogoToProductCard(jogo, {
+      showThemeBadge: true,
+      themeOverride: tema,
+      showBoardBadge: true,
+      showClockBadge: false,
+      showBrand: true
+    });
+  }
+
+  toCatalogoCardItem(jogo: JogoXadrezClienteDTO): ProductCardItem {
+    return mapJogoToProductCard(jogo, {
+      showThemeBadge: false,
+      showBoardBadge: true,
+      showClockBadge: true,
+      showBrand: true
+    });
   }
 }

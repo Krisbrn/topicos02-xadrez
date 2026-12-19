@@ -11,8 +11,6 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 
 import { JogoXadrezClienteDTO } from '../../core/models/catalogo-cliente.model';
@@ -24,8 +22,11 @@ import { LoadingService } from '../../core/services/loading.service';
 import { normalizeText } from '../../shared/utils/string.utils';
 import { ProductImagePlaceholderComponent } from '../../shared/components/product-image-placeholder/product-image-placeholder.component';
 import { CartButtonComponent } from '../../shared/components/cart-button/cart-button.component';
-import { WishlistButtonComponent } from '../../shared/components/wishlist-button/wishlist-button.component';
-import { ProductRatingLinkComponent } from '../../shared/components/product-rating-link/product-rating-link.component';
+import { ProductCardSpartanComponent } from '../../shared/components/product-card-spartan/product-card-spartan.component';
+import {
+  ProductCardItem,
+  mapJogoToProductCard
+} from '../../shared/components/product-card/product-card.model';
 
 @Component({
   selector: 'app-tema-vitrine',
@@ -43,12 +44,9 @@ import { ProductRatingLinkComponent } from '../../shared/components/product-rati
     MatSelectModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
-    MatRippleModule,
-    MatTooltipModule,
     ProductImagePlaceholderComponent,
     CartButtonComponent,
-    WishlistButtonComponent,
-    ProductRatingLinkComponent
+    ProductCardSpartanComponent
   ],
   templateUrl: './tema-vitrine.component.html',
   styleUrls: ['./tema-vitrine.component.css']
@@ -170,5 +168,14 @@ export class TemaVitrineComponent implements OnInit {
 
   formatPrice(value: number): string {
     return this.priceFormatter.format(value ?? 0);
+  }
+
+  toCardItem(jogo: JogoXadrezClienteDTO): ProductCardItem {
+    return mapJogoToProductCard(jogo, {
+      showThemeBadge: false,
+      showBoardBadge: true,
+      showClockBadge: true,
+      showBrand: false
+    });
   }
 }
